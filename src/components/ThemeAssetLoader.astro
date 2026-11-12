@@ -1,0 +1,26 @@
+---
+// Single loader for every seasonal image. Markup declares an asset with
+//   <img data-theme-for="halloween" data-theme-src="/halloween/moon.avif" alt="" ...>
+// (several themes may be listed, separated by spaces). The `src` is only assigned once
+// the matching theme is active, so inactive themes never download anything. Mount it once,
+// at the end of <body>, so every image already exists when it first runs.
+---
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+
+    function activateAssets() {
+      var theme = root.getAttribute('data-theme');
+      document.querySelectorAll('[data-theme-src]').forEach(function (image) {
+        var themes = (image.getAttribute('data-theme-for') || '').split(/\s+/);
+        if (themes.indexOf(theme) === -1) return;
+        image.setAttribute('src', image.getAttribute('data-theme-src'));
+        image.removeAttribute('data-theme-src');
+      });
+    }
+
+    activateAssets();
+    // Stays connected: the visitor can switch themes live without reloading.
+    new MutationObserver(activateAssets).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  })();
+</script>

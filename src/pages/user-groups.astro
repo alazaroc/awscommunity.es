@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SpainMap from '../components/SpainMap.astro';
+import { userGroups } from '../../config/user-groups';
+import snapshot from '../data/events.json';
+import type { CommunityEvent, EventsSnapshot } from '../lib/types';
+import { upcomingEvents, upcomingGroupIds, freshlyDiscoveredGroupIds } from '../lib/events';
+import { t } from '../lib/i18n';
+import { groupChannels, groupLocation } from '../lib/groups';
+import { shortDate } from '../lib/history';
+
+const channelLabels = { website: 'Web oficial', meetup: 'Meetup' };
+
+const snapshotUrl = import.meta.env.PUBLIC_EVENTS_SNAPSHOT_URL || '';
+const activeGroupIds = upcomingGroupIds(snapshot as EventsSnapshot);
+const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
+const upcomingByGroup = upcomingEvents(snapshot as EventsSnapshot)
+  .reduce<Record<string, CommunityEvent[]>>((events, event) => {
+    (events[event.userGroupId] ??= []).push(event);
+    return events;
+  }, {});
+---
+
+<BaseLayout title="AWS User Groups" description="Encuentra los AWS User Groups locales de España y sus próximos eventos.">
+  <header class="page-header">
+    <div class="container groups-showcase">
+      <div>
+        <p class="eyebrow">Encuentra tu comunidad local</p>
+        <h1>{userGroups.length} User Groups. Una comunidad.</h1>
+        <p>Grupos abiertos organizados por personas voluntarias para aprender, compartir experiencias y conectar cerca de ti.</p>
+      </div>
+      <SpainMap id="user-groups-map" activeGroupIds={activeGroupIds} freshGroupIds={freshGroupIds} />
+    </div>
+  </header>
+  <section id="groups-directory" class="section section-soft" style="padding-top:3rem" data-snapshot-url={snapshotUrl}>
+    <div class="container groups-grid">
+      {userGroups.map((group) => {
+        const location = groupLocation(group);
+        const description = group.description
+          ?? `Comunidad local de AWS en ${location}. Sus actividades se publican en sus canales oficiales.`;
+        const nextEvent = upcomingByGroup[group.id]?.[0];
+
+        return (
+          <article class="group-card" id={group.id}>
+            <span class="group-selected-label">Grupo activo</span>
+            <a class="group-map-return" href="#user-groups-map">{t('es', 'mapBack')}</a>
+            <p class="group-region">{group.region}</p>
+            <h2><a href={`#${group.id}`}>{group.name}</a></h2>
+            <p class="group-location">{group.city}</p>
+            <p class="group-description">{description}</p>
+
+            <div class="group-events-note" data-group-events={group.id}>
+              {nextEvent ? (
+                <>
+                  <strong>Próximo evento</strong>
+                  <a href={nextEvent.url} target="_blank" rel="noopener noreferrer">{shortDate(nextEvent)} · {nextEvent.title} ↗</a>
+                </>
+              ) : 'Sin próximos eventos anunciados'}
+            </div>
+
+            {(group.organizers?.length || group.contact) && (
+              <details class="group-details">
+                <summary>Organización y contacto</summary>
+                <div class="group-details-content">
+                  {group.organizers?.length && (
+                    <div class="group-meta-block">
+                      <strong>Organización</strong>
+                      <ul>
+                        {group.organizers.map((organizer) => (
+                          <li>
+                            {organizer.url
+                              ? <a href={organizer.url} target="_blank" rel="noopener noreferrer">{organizer.name} ↗</a>
+                              : organizer.name}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {group.contact && (
+                    <div class="group-meta-block">
+                      <strong>Contacto</strong>
+                      <a href={group.contact.url}>{group.contact.label}</a>
+                    </div>
+                  )}
+                </div>
+              </details>
+            )}
+
+            <div class="group-links">
+              <a href={`/user-groups/${group.id}/`}>Ver eventos y actividad →</a>
+              {groupChannels(group, channelLabels).map((channel) => (
+                <a href={channel.url} target="_blank" rel="noopener noreferrer">{channel.label} ↗</a>
+              ))}
+              {Object.entries(group.socialLinks ?? {}).map(([network, url]) => (
+                <a href={url} target="_blank" rel="noopener noreferrer">{network}</a>
+              ))}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+  <script>
+    import { parseEventsSnapshot, upcomingEvents } from '../lib/events';
+    import { shortDate } from '../lib/history';
+
+    const syncActiveGroup = () => {
+      const activeId = decodeURIComponent(window.location.hash.slice(1));
+      for (const node of document.querySelectorAll<SVGAElement>('.map-node[data-group-id]')) {
+        const isActive = Boolean(activeId) && node.dataset.groupId === activeId;
+        node.classList.toggle('is-active', isActive);
+        if (isActive) node.setAttribute('aria-current', 'location');
+        else node.removeAttribute('aria-current');
+      }
+    };
+
+    syncActiveGroup();
+    window.addEventListener('hashchange', syncActiveGroup);
+
+    const directory = document.querySelector<HTMLElement>('#groups-directory');
+    const url = directory?.dataset.snapshotUrl;
+    if (directory && url) {
+      fetch(url, { headers: { accept: 'application/json' } })
+        .then((response) => response.ok ? response.json() : Promise.reject())
+        .then((value) => {
+          const snapshot = parseEventsSnapshot(value);
+          if (!snapshot) return;
+          const events = upcomingEvents(snapshot);
+          for (const note of directory.querySelectorAll<HTMLElement>('[data-group-events]')) {
+            const nextEvent = events.find((event) => event.userGroupId === note.dataset.groupEvents);
+            note.replaceChildren();
+            if (!nextEvent) {
+              note.append('Sin próximos eventos anunciados');
+              continue;
+            }
+            const heading = document.createElement('strong');
+            heading.textContent = 'Próximo evento';
+            const link = document.createElement('a');
+            link.href = nextEvent.url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = `${shortDate(nextEvent)} · ${nextEvent.title} ↗`;
+            note.append(heading, link);
+          }
+        })
+        .catch(() => {});
+    }
+  </script>
+</BaseLayout>

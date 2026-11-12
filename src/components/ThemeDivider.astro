@@ -1,0 +1,15 @@
+---
+interface Props {
+  halloweenOnly?: boolean;
+}
+
+const { halloweenOnly = false } = Astro.props;
+const asset = (folder: string, file: string) => `${import.meta.env.BASE_URL}${folder}/${file}`.replace(/\/{2,}/g, '/');
+---
+<div class:list={['theme-divider', halloweenOnly && 'theme-divider-halloween-only']} aria-hidden="true">
+  <img class="theme-divider-art" data-theme-for="halloween" data-theme-src={asset('halloween', 'blood-divider.avif')} alt="" width="1376" height="320" loading="lazy" />
+  <img class="theme-divider-art-christmas" data-theme-for="christmas" data-theme-src={asset('christmas', 'garland.avif')} alt="" width="1600" height="193" loading="lazy" />
+  <span class="theme-divider-line"></span>
+  <i></i><i></i><i></i><i></i>
+</div>
+

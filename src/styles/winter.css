@@ -1,0 +1,116 @@
+/* ================================================================================
+   WINTER: a bright, snowy daytime theme. Light and white by design (NOT a night
+   scene like Halloween/Christmas): soft blue-white sky, falling snow, a drift of
+   snow along the foot of the page, and a friendly snowman holding a shovel with a
+   sign that reads "SCALE TO ZERO" — the winter in-joke. Same layout, components and
+   typography as every other theme; only colors and decoration change.
+   Artwork is inline SVG (no downloads); the snow is pure CSS.
+   ============================================================================== */
+[data-theme="winter"] body {
+  background:
+    radial-gradient(90% 60% at 80% -5%, rgba(170, 214, 245, .5), transparent 60%),
+    radial-gradient(70% 50% at 10% 5%, rgba(214, 234, 248, .6), transparent 62%),
+    linear-gradient(180deg, #eaf4fd 0%, #f4f9fd 55%, #e8f2fb 100%);
+  background-attachment: fixed;
+}
+[data-theme="winter"] .section-soft { background: rgba(255, 255, 255, .66); }
+[data-theme="winter"] .event-card,
+[data-theme="winter"] .group-card,
+[data-theme="winter"] .impact-card,
+[data-theme="winter"] .edition-row,
+[data-theme="winter"] .history-table-wrap {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, .86);
+  backdrop-filter: blur(4px);
+}
+[data-theme="winter"] .site-header { border-bottom-color: rgba(42, 105, 160, .14); background: color-mix(in srgb, #f4f9fd 86%, transparent); }
+[data-theme="winter"] .button-primary { background: linear-gradient(135deg, #2f7fd6, #5aa4e8); color: #fff; }
+
+/* A gentle frost cap on every card, same idea as Christmas but cooler/whiter. */
+[data-theme="winter"] .event-card::after,
+[data-theme="winter"] .group-card::after,
+[data-theme="winter"] .impact-card::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 8px; pointer-events: none;
+  background:
+    radial-gradient(circle at 12px 0, #fff 0 8px, transparent 8.5px) 0 0 / 24px 8px repeat-x,
+    linear-gradient(#fff, #fff) 0 0 / 100% 3px no-repeat;
+  opacity: .9;
+}
+
+/* ---- Map: snowy land, blue beacons, red for groups with events ------------------- */
+[data-theme="winter"] .spain-map .map-land,
+[data-theme="winter"] .groups-showcase .spain-map .map-land { fill: var(--land); stroke: rgba(47, 127, 214, .4); stroke-width: 1.3; }
+[data-theme="winter"] .spain-map .connections path { stroke: rgba(47, 127, 214, .32); }
+[data-theme="winter"] .spain-map .connections path.lit { stroke: rgba(214, 69, 80, .6); }
+[data-theme="winter"] .spain-map .node-dot { fill: var(--beacon); stroke: rgba(255, 255, 255, .95); filter: drop-shadow(0 0 5px rgba(47, 127, 214, .7)); }
+[data-theme="winter"] .spain-map .node-ring { stroke: rgba(47, 127, 214, .45); }
+[data-theme="winter"] .spain-map .pulse { fill: rgba(47, 127, 214, .12); stroke: rgba(47, 127, 214, .45); }
+[data-theme="winter"] .spain-map .map-node.has-event .node-dot { fill: var(--beacon-strong); stroke: #fff; filter: drop-shadow(0 0 8px rgba(214, 69, 80, .9)); }
+[data-theme="winter"] .spain-map .map-node.has-event .node-ring { stroke: rgba(214, 69, 80, .6); stroke-width: 3; }
+[data-theme="winter"] .spain-map .map-node.has-event .pulse { fill: rgba(214, 69, 80, .16); stroke: rgba(214, 69, 80, .5); }
+[data-theme="winter"] .spain-map .map-node.is-fresh .node-dot { fill: #d64550; stroke: #fff; filter: drop-shadow(0 0 12px rgba(214, 69, 80, .9)); }
+[data-theme="winter"] .spain-map .map-node.is-fresh .fresh-wave { stroke: rgba(214, 69, 80, .8); stroke-width: 2; opacity: .9; }
+
+/* ---- Divider: a thin icy line with snowflake nodes (no heavy art) ---------------- */
+[data-theme="winter"] .theme-divider { background: transparent; }
+[data-theme="winter"] .theme-divider-line { background: linear-gradient(90deg, transparent, #a9c6dd 12%, #5aa4e8 50%, #a9c6dd 88%, transparent); }
+[data-theme="winter"] .theme-divider i { top: 50%; width: 8px; height: 8px; border-color: #fff; background: #fff; box-shadow: 0 0 0 3px rgba(90, 164, 232, .22); }
+
+/* ================================================================================
+   FIXED ATMOSPHERE (WinterAtmosphere): a daytime snow scene behind the page.
+   ============================================================================== */
+.wi-atmo { display: none; }
+[data-theme="winter"] .wi-atmo { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+[data-theme="winter"] main,
+[data-theme="winter"] .site-header,
+[data-theme="winter"] .site-footer { position: relative; z-index: 1; }
+
+/* Falling snow (two sizes for a little depth). Static dots under reduced motion. */
+[data-theme="winter"] .wi-snow i {
+  position: absolute; top: var(--y, -4vh); left: var(--x);
+  width: var(--size); height: var(--size); border-radius: 50%;
+  background: #fff; box-shadow: 0 0 6px rgba(255, 255, 255, .9);
+}
+[data-theme="winter"] .wi-snow i:nth-child(1) { --x: 5%; --y: 10%; --size: 5px; --duration: 14s; --delay: -2s; }
+[data-theme="winter"] .wi-snow i:nth-child(2) { --x: 13%; --y: 34%; --size: 3px; --duration: 18s; --delay: -11s; }
+[data-theme="winter"] .wi-snow i:nth-child(3) { --x: 22%; --y: 56%; --size: 6px; --duration: 13s; --delay: -6s; }
+[data-theme="winter"] .wi-snow i:nth-child(4) { --x: 31%; --y: 18%; --size: 3px; --duration: 20s; --delay: -14s; }
+[data-theme="winter"] .wi-snow i:nth-child(5) { --x: 41%; --y: 44%; --size: 5px; --duration: 16s; --delay: -8s; }
+[data-theme="winter"] .wi-snow i:nth-child(6) { --x: 51%; --y: 72%; --size: 4px; --duration: 15s; --delay: -4s; }
+[data-theme="winter"] .wi-snow i:nth-child(7) { --x: 60%; --y: 24%; --size: 6px; --duration: 19s; --delay: -10s; }
+[data-theme="winter"] .wi-snow i:nth-child(8) { --x: 69%; --y: 60%; --size: 3px; --duration: 21s; --delay: -16s; }
+[data-theme="winter"] .wi-snow i:nth-child(9) { --x: 78%; --y: 36%; --size: 5px; --duration: 14s; --delay: -3s; }
+[data-theme="winter"] .wi-snow i:nth-child(10) { --x: 86%; --y: 80%; --size: 4px; --duration: 22s; --delay: -13s; }
+[data-theme="winter"] .wi-snow i:nth-child(11) { --x: 93%; --y: 48%; --size: 6px; --duration: 17s; --delay: -7s; }
+[data-theme="winter"] .wi-snow i:nth-child(12) { --x: 18%; --y: 84%; --size: 4px; --duration: 19s; --delay: -9s; }
+[data-theme="winter"] .wi-snow i:nth-child(13) { --x: 37%; --y: 90%; --size: 5px; --duration: 15s; --delay: -12s; }
+[data-theme="winter"] .wi-snow i:nth-child(14) { --x: 74%; --y: 12%; --size: 3px; --duration: 23s; --delay: -5s; }
+
+/* A continuous snow drift along the bottom of the viewport: the "ground". */
+[data-theme="winter"] .wi-drift {
+  position: absolute; left: -2%; right: -2%; bottom: 0; height: clamp(40px, 7vh, 90px);
+  background: radial-gradient(120% 150% at 50% 100%, #ffffff 0 62%, rgba(255,255,255,0) 64%);
+  filter: drop-shadow(0 -6px 14px rgba(150, 195, 225, .35));
+}
+
+/* Snowman: sits at the bottom-left, in the gutter beside the 1180px container so it
+   never covers hero copy. Hidden where the gutter is too narrow (<=1399px). */
+[data-theme="winter"] .wi-snowman {
+  position: absolute; bottom: 10px; left: 8px;
+  width: clamp(0px, calc((100vw - 1180px) / 2 - 10px), 190px); height: auto;
+}
+@media (max-width: 1399px) { [data-theme="winter"] .wi-atmo .wi-snowman { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="winter"] .wi-snow i { top: -4vh; animation: wi-fall var(--duration) linear var(--delay) infinite; }
+  [data-theme="winter"] .wi-snowman .wi-arm-wave { transform-box: fill-box; transform-origin: 85% 60%; animation: wi-wave 3.2s ease-in-out infinite; }
+  [data-theme="winter"] .spain-map .map-node.is-fresh .fresh-wave { animation: wi-fresh-wave 2.6s ease-out infinite; }
+
+  @keyframes wi-fall { to { transform: translate3d(2vw, 110vh, 0); } }
+  @keyframes wi-wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-16deg); } }
+  @keyframes wi-fresh-wave { 0% { transform: scale(1); opacity: .9; } 80% { opacity: 0; } 100% { transform: scale(3.4); opacity: 0; } }
+}
+
+@media (forced-colors: active) {
+  [data-theme="winter"] .wi-atmo { display: none !important; }
+}
