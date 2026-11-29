@@ -149,3 +149,32 @@ describe('parseRemoteOverride', () => {
     expect(parseRemoteOverride(null, now)).toBeNull();
   });
 });
+
+describe('effective theme calendar of a whole year', () => {
+  // [first day, last day, theme] as MM-DD; fails if any window in config/themes.ts moves.
+  const CALENDAR: Array<[string, string, string]> = [
+    ['01-01', '01-06', 'christmas'],
+    ['01-07', '03-19', 'winter'],
+    ['03-20', '06-20', 'default'],
+    ['06-21', '09-21', 'summer'],
+    ['09-22', '10-17', 'autumn'],
+    ['10-18', '11-02', 'halloween'],
+    ['11-03', '12-07', 'autumn'],
+    ['12-08', '12-31', 'christmas'],
+  ];
+
+  for (const year of [2027, 2028]) {
+    it(`resolves every day of ${year} (${year === 2028 ? 'leap' : 'non-leap'} year) to the expected theme`, () => {
+      const actual: Array<[string, string]> = [];
+      for (let time = Date.UTC(year, 0, 1, 12); new Date(time).getUTCFullYear() === year; time += 86_400_000) {
+        actual.push([new Date(time).toISOString().slice(5, 10), themeForDate(new Date(time))]);
+      }
+      const expected = actual.map(([monthDay]) => {
+        const [, , theme] = CALENDAR.find(([from, to]) => monthDay >= from && monthDay <= to)!;
+        return [monthDay, theme];
+      });
+      expect(actual).toEqual(expected);
+      expect(actual).toHaveLength(year === 2028 ? 366 : 365);
+    });
+  }
+});

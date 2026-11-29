@@ -24,7 +24,7 @@ presentation layer: colors, atmosphere and micro-animations; never content or st
 | Theme | Window | Priority | Phase |
 |---|---|---|---|
 | `default` | — (fallback / no JS) | — | 1 |
-| `winter` | 12-21 → 03-19 | low | 1-2 |
+| `winter` | 01-07 → 03-19 | low | 1-2 |
 | `spring` | 03-20 → 06-20 | low | 1-2 |
 | `summer` | 06-21 → 09-21 | low | 1-2 |
 | `autumn` | 09-22 → 10-17 | low | 1-2 |

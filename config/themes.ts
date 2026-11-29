@@ -67,7 +67,7 @@ export const THEMES: ThemeDefinition[] = [
   { name: 'default', priority: 0, hasMotion: false, hasExtraAssets: false },
 
   // Broad seasonal themes (low priority).
-  { name: 'winter', windowKind: 'fixed', window: { start: '12-21', end: '03-19' }, priority: 10, hasMotion: true, hasExtraAssets: false },
+  { name: 'winter', windowKind: 'fixed', window: { start: '01-07', end: '03-19' }, priority: 10, hasMotion: true, hasExtraAssets: false },
   { name: 'summer', windowKind: 'fixed', window: { start: '06-21', end: '09-21' }, priority: 10, hasMotion: false, hasExtraAssets: false },
   { name: 'autumn', windowKind: 'fixed', window: { start: '09-22', end: '12-07' }, priority: 10, hasMotion: false, hasExtraAssets: false },
 

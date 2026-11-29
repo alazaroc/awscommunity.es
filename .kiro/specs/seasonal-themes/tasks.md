@@ -6,7 +6,7 @@ Costume Contest MVP (phases 1-3).
 
 Confirmed decisions: `default` non-themed; `winter` themed and separate; halloween
 `10-18→11-02`; community-day dynamic window with a margin of **-10 / +2
-days** relative to `communityDay.date`; seasonal winter `12-21→03-19`, spring `03-20→06-20`,
+days** relative to `communityDay.date`; seasonal winter `01-07→03-19`, spring `03-20→06-20`,
 summer `06-21→09-21`, autumn `09-22→10-17`; christmas `12-08→01-06`.
 
 ---

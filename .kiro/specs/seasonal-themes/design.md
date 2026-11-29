@@ -74,7 +74,7 @@ export const THEME_NAMES: Set<string>;        // names + aliases, to validate ov
 ```
 
 Proposed fixed windows (adjustable): halloween `10-18`→`11-02`; christmas `12-08`→`01-06`;
-winter `12-21`→`03-19`; spring `03-20`→`06-20`; summer `06-21`→`09-21`;
+winter `01-07`→`03-19`; spring `03-20`→`06-20`; summer `06-21`→`09-21`;
 autumn `09-22`→`12-07`. `community-day` is `windowKind: 'dynamic'`. `default` has no window:
 it is only used as a fallback when no window applies, and as the base state without JavaScript.
 
