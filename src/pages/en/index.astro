@@ -8,14 +8,16 @@ import SectionNavigator from '../../components/SectionNavigator.astro';
 import ThemeDivider from '../../components/ThemeDivider.astro';
 import { communityDay, communityDayEditions } from '../../../config/community-day';
 import { userGroups } from '../../../config/user-groups';
-import { upcomingEvents, upcomingGroupIds, freshlyDiscoveredGroupIds } from '../../lib/events';
-import { t } from '../../lib/i18n';
+import { currentYearInSpain, yearEventTotal, upcomingEvents, upcomingGroupIds, freshlyDiscoveredGroupIds } from '../../lib/events';
+import { t, tCount } from '../../lib/i18n';
 import type { EventsSnapshot } from '../../lib/types';
 import snapshot from '../../data/events.json';
 
 const groupCount = userGroups.length;
 const activeGroupIds = upcomingGroupIds(snapshot as EventsSnapshot);
 const upcomingCount = upcomingEvents(snapshot as EventsSnapshot).length;
+const statsYear = currentYearInSpain();
+const yearEventCount = yearEventTotal(snapshot as EventsSnapshot, communityDayEditions, statsYear);
 const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
 ---
 
@@ -37,8 +39,10 @@ const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
           <p class="eyebrow">The AWS community in Spain</p>
           <h1 id="hero-title">Learn. Share. <span>Connect.</span></h1>
           <p class="hero-lead">Discover what is happening across Spain’s AWS community and find people to keep learning with.</p>
-          <div class="hero-stats" aria-label="Community facts">
-            <span>{groupCount} User Groups</span><span>+10,000 members</span>
+          <div class="hero-stats" aria-label={t('en', 'heroStatsLabel')}>
+            <span>{t('en', 'heroStatGroups', { count: groupCount })}</span>
+            <span>{t('en', 'heroStatMembers')}</span>
+            <span>{tCount('en', 'heroStatEvents', yearEventCount, { count: yearEventCount, year: statsYear })}</span>
           </div>
           <div class="hero-actions">
             <a class="button button-primary" href="/en/events">Explore upcoming events</a>

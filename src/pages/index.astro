@@ -8,13 +8,15 @@ import SectionNavigator from '../components/SectionNavigator.astro';
 import ThemeDivider from '../components/ThemeDivider.astro';
 import { communityDay, communityDayEditions } from '../../config/community-day';
 import { userGroups } from '../../config/user-groups';
-import { t } from '../lib/i18n';
-import { upcomingEvents, upcomingGroupIds, freshlyDiscoveredGroupIds } from '../lib/events';
+import { t, tCount } from '../lib/i18n';
+import { currentYearInSpain, yearEventTotal, upcomingEvents, upcomingGroupIds, freshlyDiscoveredGroupIds } from '../lib/events';
 import type { EventsSnapshot } from '../lib/types';
 import snapshot from '../data/events.json';
 const groupCount = userGroups.length;
 const activeGroupIds = upcomingGroupIds(snapshot as EventsSnapshot);
 const upcomingCount = upcomingEvents(snapshot as EventsSnapshot).length;
+const statsYear = currentYearInSpain();
+const yearEventCount = yearEventTotal(snapshot as EventsSnapshot, communityDayEditions, statsYear);
 const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
 ---
 
@@ -36,8 +38,10 @@ const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
           <p class="eyebrow">La comunidad AWS en España</p>
           <h1 id="hero-title">Aprende. Comparte. <span>Conecta.</span></h1>
           <p class="hero-lead">Descubre qué está pasando en la comunidad AWS de toda España y encuentra personas con las que seguir aprendiendo.</p>
-          <div class="hero-stats" aria-label="Datos de la comunidad">
-            <span>{groupCount} User Groups</span><span>+10.000 miembros</span>
+          <div class="hero-stats" aria-label={t('es', 'heroStatsLabel')}>
+            <span>{t('es', 'heroStatGroups', { count: groupCount })}</span>
+            <span>{t('es', 'heroStatMembers')}</span>
+            <span>{tCount('es', 'heroStatEvents', yearEventCount, { count: yearEventCount, year: statsYear })}</span>
           </div>
           <div class="hero-actions">
             <a class="button button-primary" href="/events">Explorar próximos eventos</a>

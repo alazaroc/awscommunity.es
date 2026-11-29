@@ -173,6 +173,50 @@ export function eventYear(event: CommunityEvent): number {
   return Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: event.timezone }).format(new Date(event.startDate)));
 }
 
+/** Calendar year of `now` in Spain, so the count flips at Spanish midnight on 1 January. */
+export function currentYearInSpain(now: Date = new Date()): number {
+  return Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Europe/Madrid' }).format(now));
+}
+
+/** Number of events (held or upcoming) that start in the given year, in each event's time zone. */
+export function eventsInYear(snapshot: Pick<EventsSnapshot, 'events'>, year: number): number {
+  return snapshot.events.filter((event) => eventYear(event) === year).length;
+}
+
+/** Minimal shape of an annual Community Day edition (see `communityDayEditions`). */
+export interface DatedEdition {
+  date?: string;
+  url: string;
+}
+
+const hostOf = (value: string): string | undefined => {
+  try { return new URL(value).host; } catch { return undefined; }
+};
+
+/**
+ * Total events in a calendar year: User Group events from the snapshot plus the annual
+ * Community Day editions whose `date` (YYYY-MM-DD, Spanish calendar) falls in that year.
+ * Editions without a date are not counted. To avoid double counting if the snapshot ever
+ * includes a Community Day, an edition is skipped when a snapshot event of that year
+ * already points to the edition's site (same host).
+ */
+export function yearEventTotal(
+  snapshot: Pick<EventsSnapshot, 'events'>,
+  editions: readonly DatedEdition[],
+  year: number,
+): number {
+  const snapshotHosts = new Set(
+    snapshot.events.filter((event) => eventYear(event) === year).map((event) => hostOf(event.url)),
+  );
+  const extra = editions.filter(
+    (edition) =>
+      edition.date !== undefined &&
+      Number(edition.date.slice(0, 4)) === year &&
+      !snapshotHosts.has(hostOf(edition.url)),
+  ).length;
+  return eventsInYear(snapshot, year) + extra;
+}
+
 export interface YearActivity {
   year: number;
   held: number;

@@ -1,5 +1,4 @@
 ---
-import ThemeSelector from './ThemeSelector.astro';
 import { localizedPath, switchLocalePath, t, type Locale } from '../lib/i18n';
 
 interface Props {
@@ -21,7 +20,6 @@ const language = locale === 'es' ? 'en' : 'es';
         <span><strong>AWS Community</strong><small>Spain</small></span>
       </a>
       <p>{t(locale, 'footerTagline')}</p>
-      <ThemeSelector locale={locale} />
     </div>
     <div>
       <h2>{t(locale, 'footerExplore')}</h2>

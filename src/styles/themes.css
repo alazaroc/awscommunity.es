@@ -657,3 +657,7 @@
 @media (forced-colors: active) {
   .seasonal-atmosphere { display: none !important; }
 }
+
+/* Themes lift <main> to z-index 1; the header must stay above it (and sticky) so the theme
+   chip menu and the mobile menu are not covered by the page content. */
+html[data-theme] .site-header { position: sticky; z-index: 50; }

@@ -87,6 +87,27 @@ p { margin: 0; }
 .desktop-nav a { position: relative; padding-block: .4rem; color: var(--ink-muted); font-size: .9rem; font-weight: 650; text-decoration: none; }
 .desktop-nav a:hover, .desktop-nav a[aria-current='page'] { color: var(--ink); }
 .desktop-nav a[aria-current='page']::after { content: ''; position: absolute; left: 0; right: 0; bottom: -.3rem; height: 2px; background: var(--accent); }
+.header-end { display: flex; align-items: center; gap: 1.2rem; }
+.chip { position: relative; }
+.chip-button { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .35rem .75rem; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink); background: transparent; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: border-color .15s ease, background-color .15s ease; }
+.chip-button:hover, .chip-button[aria-expanded='true'] { border-color: var(--accent-strong); background: var(--surface-raised); }
+.chip-caret { width: 10px; height: 10px; transition: transform .15s ease; }
+.chip-button[aria-expanded='true'] .chip-caret { transform: rotate(180deg); }
+.chip-menu { position: absolute; top: calc(100% + .5rem); right: 0; z-index: 60; display: grid; min-width: 250px; padding: .4rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); color: var(--ink); background: var(--surface-raised); box-shadow: var(--shadow-lg); }
+.chip-menu[hidden], .chip[hidden] { display: none; }
+.chip-button { text-decoration: none; }
+.language-chip-menu { min-width: 190px; }
+.chip-code { display: inline-grid; place-items: center; min-width: 1.9rem; font-size: .78rem; font-weight: 800; letter-spacing: .02em; }
+.language-chip:not([data-js]) [data-chip-button], .language-chip[data-js] .chip-fallback { display: none; }
+.chip-item { display: flex; align-items: center; gap: .7rem; min-height: 44px; padding: .45rem .7rem; border: 0; border-radius: var(--radius); color: inherit; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.chip-item:hover, .chip-item:focus-visible { background: var(--accent-wash); color: var(--ink); }
+.chip-item[aria-checked='true'] { box-shadow: inset 3px 0 0 var(--accent-strong); font-weight: 800; }
+.chip-item:focus-visible, .chip-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.chip-text { display: grid; line-height: 1.25; }
+.chip-item-note { color: var(--ink-muted); font-size: .72rem; font-weight: 500; }
+.chip-item-note:empty { display: none; }
+.theme-chip-hint { position: absolute; top: calc(100% + .6rem); right: 0; z-index: 61; width: max-content; max-width: min(260px, 100vw - 2rem); padding: .55rem .8rem; border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--ink); background: var(--surface-raised); box-shadow: var(--shadow-lg); font-size: .8rem; font-weight: 650; line-height: 1.35; cursor: pointer; }
+.theme-chip-hint::before { content: ''; position: absolute; top: -6px; right: 1.4rem; width: 10px; height: 10px; border: solid var(--line-strong); border-width: 1px 0 0 1px; background: var(--surface-raised); transform: rotate(45deg); }
 .mobile-nav { display: none; position: relative; }
 .mobile-nav summary { display: grid; gap: 4px; align-content: center; justify-items: center; min-width: 44px; min-height: 44px; cursor: pointer; list-style: none; }
 .mobile-nav summary::-webkit-details-marker { display: none; }
@@ -170,7 +191,7 @@ p { margin: 0; }
 /* Touch: bigger hit area for the dots (CSS r overrides the SVG attribute). */
 @media (max-width: 720px) { .map-node .node-hit { r: 30px; } }
 @keyframes map-pulse { 50% { transform: scale(1.35); opacity: .3; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .map-node .pulse { animation: none; } .button, .map-node .node-dot, .map-node .node-ring, .map-tooltip, .map-pop, .section-navigator { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .map-node .pulse { animation: none; } .button, .map-node .node-dot, .map-node .node-ring, .map-tooltip, .map-pop, .section-navigator, .chip-button, .chip-caret { transition: none; } }
 
 .events-collection { display: grid; gap: 1rem; }
 .event-filters { margin-bottom: 2rem; }
@@ -345,10 +366,6 @@ p { margin: 0; }
 .legal-box { margin-top: 3rem; padding: 1.5rem; border-left: 3px solid var(--accent); background: white; }
 .prose .legal-box h2 { margin-top: 0; }
 .site-footer { padding: 4.5rem 0 1.5rem; color: rgba(255,255,255,.7); background: #101923; }
-.theme-picker { display: flex; align-items: center; gap: .6rem; margin-top: 1.5rem; color: rgba(255,255,255,.72); font-size: .78rem; }
-.theme-picker label { font-weight: 700; }
-.theme-picker select { min-height: 34px; padding: .35rem 1.8rem .35rem .55rem; border: 1px solid rgba(255,255,255,.2); border-radius: var(--radius); color: white; background: rgba(255,255,255,.08); font: inherit; }
-.theme-picker select:focus-visible { outline-color: var(--accent); }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem; }
 .brand-light { color: white; }
 .footer-grid > div:first-child p { max-width: 440px; margin-top: 1.2rem; }
@@ -363,6 +380,11 @@ p { margin: 0; }
 
 @media (max-width: 900px) {
   .desktop-nav { display: none; }.mobile-nav { display: block; }
+  .header-end { gap: .4rem; }
+  .chip { position: static; }
+  .chip-menu { left: .625rem; right: .625rem; top: 100%; min-width: 0; margin-top: .25rem; }
+  .theme-chip-hint { right: .625rem; top: 100%; margin-top: .3rem; }
+  .theme-chip-hint::before { right: 8.2rem; }
   .hero-grid, .groups-showcase, .community-discovery, .promo-grid { grid-template-columns: 1fr; }
   .hero-visual { width: min(100%, 620px); margin-inline: auto; }
   .events-cards, .groups-grid { grid-template-columns: repeat(2, 1fr); }
@@ -370,6 +392,10 @@ p { margin: 0; }
   .footer-grid { grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 2rem; }
 }
 @media (max-width: 640px) {
+  .theme-chip .chip-name, .theme-chip .chip-caret { display: none; }
+  .theme-chip .chip-button { justify-content: center; min-width: 44px; padding-inline: .5rem; font-size: 1.1rem; }
+  .language-chip .chip-button { gap: .3rem; padding-inline: .6rem; }
+  .language-chip .chip-caret { display: none; }
   .footer-grid a:not(.brand), .footer-bottom a { padding-block: .45rem; }
   .container, .narrow { width: min(100% - 1.25rem, 1180px); }
   .section { padding: 4rem 0; }

@@ -1,0 +1,135 @@
+---
+import { t, type Locale } from '../lib/i18n';
+import { formatThemeWindow, themeIcon, themeLabelKey, THEME_CHOICES, THEME_HINT_DURATION_MS, THEME_HINT_STORAGE_KEY } from '../lib/theme-chip';
+import { THEMES, type ThemeName } from '../../config/themes';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'es' } = Astro.props;
+const themeNames = THEMES.map((theme) => theme.name);
+// Name and icon of every theme the chip can show, keyed by theme name; read by the client script.
+const display = Object.fromEntries(
+  [...themeNames, 'auto' as const].map((name) => [name, { icon: themeIcon(name), label: t(locale, themeLabelKey(name)) }]),
+);
+const options = THEME_CHOICES.map((value) => ({
+  value,
+  icon: themeIcon(value),
+  label: t(locale, themeLabelKey(value)),
+  window: value === 'auto' ? null : formatThemeWindow(value as ThemeName, locale),
+}));
+const config = {
+  display,
+  chipTemplate: t(locale, 'themeChip', { theme: '{theme}' }),
+  todayTemplate: t(locale, 'themeToday', { theme: '{theme}' }),
+  hint: t(locale, 'themeHint'),
+  hintKey: THEME_HINT_STORAGE_KEY,
+  hintMs: THEME_HINT_DURATION_MS,
+};
+---
+<div class="chip theme-chip" data-theme-chip data-config={JSON.stringify(config)} hidden>
+  <button type="button" class="chip-button" aria-haspopup="menu" aria-expanded="false" aria-controls="chip-menu" data-chip-button>
+    <span class="chip-icon" aria-hidden="true" data-chip-icon>🎨</span>
+    <span class="chip-name" data-chip-name>{t(locale, 'themeLabel')}</span>
+    <svg class="chip-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5 6 8.5l4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  </button>
+  <div class="chip-menu" id="chip-menu" role="menu" aria-label={t(locale, 'themeLabel')} hidden data-chip-menu>
+    {options.map((option) => (
+      <button type="button" role="menuitemradio" aria-checked="false" class="chip-item" data-value={option.value} tabindex="-1">
+        <span class="chip-icon" aria-hidden="true">{option.icon}</span>
+        <span class="chip-text">
+          <span class="chip-item-name">{option.label}</span>
+          <small class="chip-item-note" data-note={option.window ?? ''}>{option.window}</small>
+        </span>
+      </button>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { shouldShowThemeHint } from '../lib/theme-chip';
+  import { setupChipMenu } from '../lib/chip-menu';
+
+  interface ChipConfig {
+    display: Record<string, { icon: string; label: string }>;
+    chipTemplate: string;
+    todayTemplate: string;
+    hint: string;
+    hintMs: number;
+  }
+  interface SeasonalRuntime { resolveAuto(): string; apply(theme: string): void }
+
+  const root = document.querySelector<HTMLElement>('[data-theme-chip]');
+  if (root) {
+    const config = JSON.parse(root.dataset.config ?? '{}') as ChipConfig;
+    const button = root.querySelector<HTMLButtonElement>('[data-chip-button]')!;
+    const runtime = () => (window as unknown as { seasonalTheme?: SeasonalRuntime }).seasonalTheme;
+    let hintEl: HTMLElement | null = null;
+    let hintTimer = 0;
+
+    const dismissHint = () => {
+      window.clearTimeout(hintTimer);
+      hintEl?.remove();
+      hintEl = null;
+    };
+    const chipMenu = setupChipMenu(root, () => { dismissHint(); refresh(); });
+    const items = chipMenu.items as HTMLButtonElement[];
+
+    const manualChoice = (): string => {
+      try {
+        const stored = window.sessionStorage.getItem('theme-override');
+        return stored && items.some((item) => item.dataset.value === stored) ? stored : 'auto';
+      } catch { return 'auto'; }
+    };
+
+    function refresh() {
+      const active = document.documentElement.getAttribute('data-theme') ?? 'default';
+      const shown = config.display[active] ?? config.display.default;
+      root!.querySelector('[data-chip-icon]')!.textContent = shown.icon;
+      root!.querySelector('[data-chip-name]')!.textContent = shown.label;
+      button.setAttribute('aria-label', config.chipTemplate.replace('{theme}', shown.label));
+      const manual = manualChoice();
+      items.forEach((item) => item.setAttribute('aria-checked', String(item.dataset.value === manual)));
+      const auto = items.find((item) => item.dataset.value === 'auto')!.querySelector('[data-note]')!;
+      const today = runtime()?.resolveAuto() ?? 'default';
+      auto.textContent = config.todayTemplate.replace('{theme}', (config.display[today] ?? config.display.default).label);
+    }
+
+    const choose = (value: string) => {
+      const url = new URL(window.location.href);
+      const seasonal = runtime();
+      try {
+        if (value === 'auto') window.sessionStorage.removeItem('theme-override');
+        else window.sessionStorage.setItem('theme-override', value);
+      } catch { /* storage unavailable: the choice lasts for this page only */ }
+      if (value === 'auto') url.searchParams.delete('theme');
+      else url.searchParams.set('theme', value);
+      if (!seasonal) { window.location.assign(url.toString()); return; }
+      window.history.replaceState(null, '', url.toString());
+      seasonal.apply(value === 'auto' ? seasonal.resolveAuto() : value);
+      chipMenu.close(true);
+    };
+
+    items.forEach((item) => item.addEventListener('click', () => choose(item.dataset.value ?? 'auto')));
+    document.addEventListener('themechange', refresh);
+
+    const showHint = () => {
+      hintEl = document.createElement('div');
+      hintEl.className = 'theme-chip-hint';
+      hintEl.setAttribute('role', 'status');
+      hintEl.textContent = config.hint;
+      hintEl.addEventListener('click', dismissHint);
+      root.append(hintEl);
+      hintTimer = window.setTimeout(dismissHint, config.hintMs);
+    };
+
+    refresh();
+    root.hidden = false;
+    let storage: Storage | null = null;
+    try { storage = window.localStorage; } catch { /* blocked */ }
+    // Demo/dev: add ?hint=1 to any URL to see the first-visit hint again (ignores and leaves the saved flag).
+    const forced = new URLSearchParams(window.location.search).get('hint') === '1';
+    if (shouldShowThemeHint(storage, forced)) showHint();
+  }
+</script>

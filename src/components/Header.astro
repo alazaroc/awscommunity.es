@@ -1,5 +1,7 @@
 ---
-import { localizedPath, switchLocalePath, t, type Locale } from '../lib/i18n';
+import ThemeChip from './ThemeChip.astro';
+import LanguageChip from './LanguageChip.astro';
+import { localizedPath, t, type Locale } from '../lib/i18n';
 import { navLinks } from '../lib/nav';
 
 interface Props {
@@ -9,7 +11,6 @@ interface Props {
 const { locale = 'es' } = Astro.props;
 const currentPath = Astro.url.pathname;
 const links = navLinks(locale, currentPath);
-const language = locale === 'es' ? 'en' : 'es';
 ---
 
 <header class="site-header">
@@ -24,18 +25,29 @@ const language = locale === 'es' ? 'en' : 'es';
       </svg>
       <span><strong>AWS Community</strong><small>Spain</small></span>
     </a>
+    <div class="header-end">
     <nav class="desktop-nav" aria-label={t(locale, 'navEvents')}>
       {links.map((link) => <a href={link.href} aria-current={link.current ? 'page' : undefined}>{link.label}</a>)}
-      <a class="language-link" href={switchLocalePath(currentPath, language)} aria-label={`${t(locale, 'languageLabel')}: ${language === 'en' ? t(locale, 'languageEnglish') : t(locale, 'languageSpanish')}`}>
-        {language === 'en' ? 'EN' : 'ES'}
-      </a>
     </nav>
-    <details class="mobile-nav">
+    <ThemeChip locale={locale} />
+    <LanguageChip locale={locale} />
+    <details class="mobile-nav" data-mobile-nav>
       <summary aria-label={t(locale, 'mobileMenu')}><span></span><span></span><span></span></summary>
       <nav aria-label={t(locale, 'navEvents')}>
         {links.map((link) => <a href={link.href} aria-current={link.current ? 'page' : undefined}>{link.label}</a>)}
-        <a href={switchLocalePath(currentPath, language)}>{language === 'en' ? 'English' : 'Español'}</a>
       </nav>
     </details>
+    </div>
   </div>
 </header>
+
+<script>
+  import { announceHeaderMenuOpen, CHIP_MENU_OPEN_EVENT } from '../lib/chip-menu';
+
+  const mobileNav = document.querySelector<HTMLDetailsElement>('[data-mobile-nav]');
+  if (mobileNav) {
+    // Only one header menu is open at a time: the hamburger and the chip menus close each other.
+    mobileNav.addEventListener('toggle', () => { if (mobileNav.open) announceHeaderMenuOpen(mobileNav); });
+    document.addEventListener(CHIP_MENU_OPEN_EVENT, (event) => { if ((event as CustomEvent).detail !== mobileNav) mobileNav.open = false; });
+  }
+</script>

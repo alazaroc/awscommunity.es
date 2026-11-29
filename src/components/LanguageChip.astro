@@ -1,0 +1,55 @@
+---
+import { switchLocalePath, t, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'es' } = Astro.props;
+const currentPath = Astro.url.pathname;
+const names: Record<Locale, string> = { es: t(locale, 'languageSpanish'), en: t(locale, 'languageEnglish') };
+const options = (['es', 'en'] as const).map((value) => ({
+  value,
+  code: value.toUpperCase(),
+  name: names[value],
+  href: switchLocalePath(currentPath, value),
+  current: value === locale,
+}));
+const other = options.find((option) => !option.current)!;
+const chipLabel = t(locale, 'languageChip', { language: names[locale] });
+---
+<div class="chip language-chip" data-language-chip>
+  <!-- Without JavaScript the chip is a plain link to the other language; the script swaps it for the menu. -->
+  <a class="chip-button chip-fallback" href={other.href} hreflang={other.value} lang={other.value} aria-label={`${t(locale, 'languageLabel')}: ${other.name}`}>
+    <span class="chip-icon" aria-hidden="true">🌐</span>
+    <span class="chip-name">{other.code}</span>
+  </a>
+  <button type="button" class="chip-button" aria-haspopup="menu" aria-expanded="false" aria-controls="language-chip-menu" aria-label={chipLabel} data-chip-button>
+    <span class="chip-icon" aria-hidden="true">🌐</span>
+    <span class="chip-name">{locale.toUpperCase()}</span>
+    <svg class="chip-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5 6 8.5l4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  </button>
+  <div class="chip-menu language-chip-menu" id="language-chip-menu" role="menu" aria-label={t(locale, 'languageLabel')} hidden data-chip-menu>
+    {options.map((option) => (
+      <a class="chip-item" role="menuitemradio" aria-checked={option.current} href={option.href} hreflang={option.value} lang={option.value} tabindex="-1" data-href={option.href}>
+        <span class="chip-icon chip-code" aria-hidden="true">{option.code}</span>
+        <span class="chip-text"><span class="chip-item-name">{option.name}</span></span>
+      </a>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { setupChipMenu } from '../lib/chip-menu';
+
+  const root = document.querySelector<HTMLElement>('[data-language-chip]');
+  if (root) {
+    root.dataset.js = '';
+    const chipMenu = setupChipMenu(root, () => {
+      // Keep the visitor's ?theme= choice when switching language.
+      chipMenu.items.forEach((item) => {
+        item.setAttribute('href', `${item.dataset.href}${window.location.search}${window.location.hash}`);
+      });
+    });
+  }
+</script>
