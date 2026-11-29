@@ -265,7 +265,7 @@ There is no need to duplicate the email, bucket, snapshot URL or CloudFront ID i
 
 ## Contributing
 
-Contributions are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+Contributions are welcome through fork, branch and pull request; `main` is protected and only merged code is deployed. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Author
 
