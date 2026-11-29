@@ -52,9 +52,11 @@
   --surface-raised: #f7ecdd;
   --accent: #f08a24;
   --accent-light: #ffa94d;
-  --accent-strong: #a85600;
+  --accent-strong: #9a4f00;
   --accent-wash: #ffe9cf;
 }
+/* The orange accent is only 2.3:1 on the light surface: use the darker tone for the focus ring (WCAG 1.4.11). */
+[data-theme="summer"] :focus-visible { outline-color: var(--accent-strong); }
 
 /* ---- Autumn: amber/ochre ------------------------------------------------------- */
 [data-theme="autumn"] {
@@ -65,6 +67,9 @@
   --accent-strong: #8a4310;
   --accent-wash: #f3e2cd;
 }
+/* Dark label on --accent (#c2641b) is 3.9:1; the lighter tone reaches 5.4:1 (WCAG AA). */
+[data-theme="autumn"] .button-accent { background: var(--accent-light); }
+[data-theme="autumn"] .button-accent:hover { background: #e9985a; }
 
 /* ================================================================================
    HALLOWEEN — expressive night theme with real artwork, map beacons and atmospheric motion.
@@ -576,10 +581,9 @@
 
 
 
-/* Autumn: a warm canopy and a restrained stream of falling leaves. */
+/* Autumn: warm artwork and a restrained stream of falling leaves. */
 [data-theme="autumn"] body { background: #f6f1ea; }
 [data-theme="autumn"] .season-autumn { color: #b35b22; }
-[data-theme="autumn"] .season-canopy { position: absolute; top: 0; right: 0; width: min(45vw, 500px); }
 [data-theme="autumn"] .season-leaves i { position: absolute; top: -2rem; left: var(--x); width: 15px; height: 24px; border-radius: 100% 0 100% 0; background: var(--leaf); opacity: .7; transform: rotate(var(--rotate)); }
 [data-theme="autumn"] .season-leaves i:nth-child(1) { --x: 7%; --leaf: #c55a26; --rotate: 24deg; --duration: 11s; --delay: -3s; }
 [data-theme="autumn"] .season-leaves i:nth-child(2) { --x: 17%; --leaf: #d08c2f; --rotate: 70deg; --duration: 14s; --delay: -9s; }
@@ -592,30 +596,54 @@
 [data-theme="autumn"] .season-leaves i:nth-child(9) { --x: 92%; --leaf: #d69e31; --rotate: 58deg; --duration: 14s; --delay: -4s; }
 [data-theme="autumn"] .season-leaves i:nth-child(10) { --x: 35%; --leaf: #b65c23; --rotate: 150deg; --duration: 18s; --delay: -15s; }
 
-/* Summer: a soft sun, sea line, palm and hammock, never a full-screen photo. */
+/* Summer: sun, palm and beach prop as AVIF artwork, never a full-screen photo. */
 [data-theme="summer"] body { background: #fdf6ee; }
 [data-theme="summer"] .season-summer { color: #e49a36; }
-[data-theme="summer"] .season-summer-scene { position: absolute; right: -1rem; bottom: 0; width: min(48vw, 520px); opacity: .85; }
 
 [data-theme="halloween"] .theme-divider { height: clamp(5rem, 7vw, 7rem); background: transparent; }
 [data-theme="halloween"] .theme-divider-art { display: block; width: 100%; height: 100%; object-fit: fill; object-position: center; opacity: 1; }
 [data-theme="halloween"] .home-section { padding-top: clamp(1.25rem, 2.5vw, 2rem); }
 [data-theme="halloween"] .theme-divider-line,
 [data-theme="halloween"] .theme-divider i { display: none; }
-[data-theme="autumn"] .theme-divider { background: #f6f1ea; }
-[data-theme="autumn"] .theme-divider-line { background: linear-gradient(90deg, transparent, #d08c2f 12%, #b35b22 50%, #d08c2f 88%, transparent); }
-[data-theme="autumn"] .theme-divider i { top: 50%; width: 11px; height: 8px; border: 0; border-radius: 100% 0 100% 0; background: #c55a26; transform: translate(-50%, -50%) rotate(35deg); }
-[data-theme="summer"] .theme-divider { background: #fdf6ee; }
-[data-theme="summer"] .theme-divider-line { height: 3px; background: linear-gradient(90deg, transparent, #91c9cf 12%, #e49a36 50%, #91c9cf 88%, transparent); }
-[data-theme="summer"] .theme-divider i { top: 50%; width: 12px; height: 6px; border: 0; border-top: 2px solid #2f9da8; border-radius: 50%; background: transparent; transform: translate(-50%, -50%); }
+
+/* ---- Autumn and Summer artwork (AVIF). Side props live in the gutters beside the 1180px
+   container so they never cover copy; corner pieces stay small. ---------------------- */
+.season-assets { position: absolute; inset: 0; }
+.season-assets img { position: absolute; display: block; height: auto; user-select: none; }
+.theme-divider-art-autumn, .theme-divider-art-summer { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+[data-theme="autumn"] .theme-divider, [data-theme="summer"] .theme-divider { height: clamp(2.75rem, 4.5vw, 4rem); background: transparent; }
+[data-theme="autumn"] .theme-divider-art-autumn, [data-theme="summer"] .theme-divider-art-summer { display: block; object-fit: contain; object-position: center; }
+[data-theme="autumn"] .theme-divider-halloween-only, [data-theme="summer"] .theme-divider-halloween-only { display: grid; }
+[data-theme="autumn"] .theme-divider-line, [data-theme="autumn"] .theme-divider i,
+[data-theme="summer"] .theme-divider-line, [data-theme="summer"] .theme-divider i { display: none; }
+
+[data-theme="autumn"] .se-leaf, [data-theme="summer"] .se-sun { top: 8.5rem; right: 2%; width: clamp(90px, 11vw, 190px); filter: drop-shadow(0 6px 14px rgba(179, 91, 34, .3)); }
+[data-theme="summer"] .se-sun { filter: drop-shadow(0 0 22px rgba(255, 190, 70, .55)); }
+[data-theme="autumn"] .se-branch, [data-theme="summer"] .se-shells { top: 8.5rem; left: 0; width: clamp(0px, calc((100vw - 1180px) / 2 - 10px), 150px); }
+[data-theme="autumn"] .se-fox, [data-theme="summer"] .se-palm { bottom: 4px; left: 4px; width: clamp(0px, calc((100vw - 1180px) / 2 - 16px), 200px); filter: drop-shadow(0 6px 10px rgba(120, 80, 40, .3)); }
+[data-theme="autumn"] .se-sign, [data-theme="summer"] .se-umbrella { bottom: 2px; right: 0; width: clamp(0px, calc((100vw - 1180px) / 2 - 10px), 190px); filter: drop-shadow(0 6px 10px rgba(120, 80, 40, .3)); }
+@media (max-width: 1399px) {
+  .season-assets .se-fox, .season-assets .se-sign, .season-assets .se-branch,
+  .season-assets .se-palm, .season-assets .se-umbrella, .season-assets .se-shells { display: none; }
+}
+
+/* The floating section button shares the bottom-right gutter with the corner sign of each
+   themed scene (visible from 1400px). Lift it above the art: the sign grows with the gutter,
+   so the lift does too (measured: tallest sign is Winter, 275px at 1600px; capped with it). */
+@media (min-width: 1400px) {
+  :is([data-theme="summer"], [data-theme="autumn"], [data-theme="christmas"], [data-theme="winter"], [data-theme="halloween"]) .section-navigator {
+    bottom: clamp(7rem, calc((100vw - 1180px) / 2 * 1.25 + 2rem), 18.5rem);
+  }
+  /* Its tombstone is shorter, and a higher button would meet the drifting ghost. */
+  [data-theme="halloween"] .section-navigator { bottom: clamp(7rem, calc((100vw - 1180px) / 2 * 1.25 + 2rem), 14rem); }
+}
 
 @keyframes seasonal-snow { to { transform: translate3d(3vw, 112vh, 0) rotate(180deg); } }
 @keyframes seasonal-aurora { from { transform: translate3d(-2%, 0, 0) scaleX(.98); opacity: .5; } to { transform: translate3d(2%, 2%, 0) scaleX(1.04); opacity: .78; } }
 @keyframes seasonal-leaf { 0% { transform: translate3d(0, -5vh, 0) rotate(var(--rotate)); } 55% { transform: translate3d(5vw, 55vh, 0) rotate(calc(var(--rotate) + 180deg)); } 100% { transform: translate3d(-4vw, 112vh, 0) rotate(calc(var(--rotate) + 360deg)); } }
 
 @media (max-width: 640px) {
-  [data-theme="autumn"] .season-canopy { width: 72vw; opacity: .7; }
-  [data-theme="summer"] .season-summer-scene { right: -5rem; width: 90vw; opacity: .5; }
+  .season-assets .se-leaf, .season-assets .se-sun { width: clamp(70px, 20vw, 110px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

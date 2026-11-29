@@ -5,11 +5,13 @@ import { communityDayCopy, localizedPath, localeTag, t, type Locale } from '../l
 interface Props {
   variant?: 'block' | 'banner' | 'hero';
   showEditionLinks?: boolean;
+  /** Short alternative to the edition list: one link to the Community Day page with all editions. */
+  showAllEditionsLink?: boolean;
   showCta?: boolean;
   locale?: Locale;
 }
 
-const { variant = 'block', showEditionLinks = false, showCta = true, locale = 'es' } = Astro.props;
+const { variant = 'block', showEditionLinks = false, showAllEditionsLink = false, showCta = true, locale = 'es' } = Astro.props;
 const copy = communityDayCopy(locale, communityDay.status);
 const url = getCommunityDayCtaUrl();
 const isExternalUrl = url.startsWith('http');
@@ -50,6 +52,12 @@ const formattedDate = communityDay.date
         {showCta && (
           <a class="button button-accent" href={url} target={isExternalUrl ? '_blank' : undefined} rel={isExternalUrl ? 'noopener noreferrer' : undefined}>
             {copy.cta} <span aria-hidden="true">{isExternalUrl ? '↗' : '→'}</span>
+          </a>
+        )}
+
+        {showAllEditionsLink && (
+          <a class="text-link promo-all-editions" href={localizedPath(locale, '/community-day')}>
+            {t(locale, 'allEditions', { count: communityDayEditions.length, year: communityDayEditions.at(-1)?.year ?? communityDay.year })}
           </a>
         )}
 

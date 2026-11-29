@@ -1,23 +1,28 @@
+---
+// Autumn and Summer scenes. Falling leaves are pure CSS; the illustrated props are AVIFs in
+// /public/autumn and /public/summer, fetched by ThemeAssetLoader only while that theme is
+// active. Decorative (aria-hidden).
+const asset = (folder: string, file: string) => `${import.meta.env.BASE_URL}${folder}/${file}`.replace(/\/{2,}/g, '/');
+---
 <div class="seasonal-atmosphere" aria-hidden="true">
   <div class="season-autumn">
     <div class="season-leaves">
       <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
     </div>
-    <svg class="season-canopy" viewBox="0 0 500 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M455 0c-31 37-63 80-80 137-9 29-15 57-17 83h25c4-48 15-91 35-130 17-34 37-62 60-90H455Z" fill="currentColor" opacity=".32"/>
-      <path d="M26 35c34-25 66-28 95-9 21-29 55-33 82-9 24-25 62-21 80 8 29-14 64-2 76 27 26-3 48 15 51 41H0c1-25 9-43 26-58Z" fill="currentColor" opacity=".22"/>
-    </svg>
+    <div class="season-assets">
+      <img class="se-leaf" data-theme-for="autumn" data-theme-src={asset('autumn', 'leaf.avif')} alt="" width="380" height="373" loading="lazy" />
+      <img class="se-branch" data-theme-for="autumn" data-theme-src={asset('autumn', 'branch.avif')} alt="" width="320" height="304" loading="lazy" />
+      <img class="se-fox" data-theme-for="autumn" data-theme-src={asset('autumn', 'fox.avif')} alt="" width="420" height="575" loading="lazy" />
+      <img class="se-sign" data-theme-for="autumn" data-theme-src={asset('autumn', 'sign.avif')} alt="" width="420" height="539" loading="lazy" />
+    </div>
   </div>
 
   <div class="season-summer">
-    <svg class="season-summer-scene" viewBox="0 0 520 280" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="408" cy="74" r="43" fill="currentColor" opacity=".34"/>
-      <path d="M0 205c96-27 182-24 260 6 89 34 169 28 260-8v77H0v-75Z" fill="currentColor" opacity=".16"/>
-      <path d="M0 226c93-22 170-20 246 7 89 31 176 23 274-14" stroke="currentColor" stroke-width="3" opacity=".3"/>
-      <path d="M94 212c18-70 30-122 37-157M131 55c-27-17-52-18-76-2M132 55c25-22 51-27 78-16M132 56c-1-29 7-49 24-62" stroke="currentColor" stroke-width="8" stroke-linecap="round" opacity=".32"/>
-      <path d="M212 196c31-32 75-32 106 0M212 196h106M226 196l-20 35M305 196l20 35" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity=".3"/>
-      <path d="M346 164h83l-41 53-42-53Z" fill="currentColor" opacity=".2"/>
-      <path d="M388 164v-51" stroke="currentColor" stroke-width="4" opacity=".3"/>
-    </svg>
+    <div class="season-assets">
+      <img class="se-sun" data-theme-for="summer" data-theme-src={asset('summer', 'sun.avif')} alt="" width="380" height="383" loading="lazy" />
+      <img class="se-shells" data-theme-for="summer" data-theme-src={asset('summer', 'shells.avif')} alt="" width="320" height="262" loading="lazy" />
+      <img class="se-palm" data-theme-for="summer" data-theme-src={asset('summer', 'palm.avif')} alt="" width="420" height="549" loading="lazy" />
+      <img class="se-umbrella" data-theme-for="summer" data-theme-src={asset('summer', 'umbrella.avif')} alt="" width="440" height="467" loading="lazy" />
+    </div>
   </div>
 </div>

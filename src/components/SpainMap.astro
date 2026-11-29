@@ -1,7 +1,7 @@
 ---
-import { localeTag, localizedPath, t, type Locale } from '../lib/i18n';
+import { localeTag, t, type Locale } from '../lib/i18n';
 import { userGroups } from '../../config/user-groups';
-import { projectMapCoordinates } from '../lib/map';
+import { mapGroupHref, projectMapCoordinates } from '../lib/map';
 import { upcomingEvents } from '../lib/events';
 import type { CommunityEvent, EventsSnapshot } from '../lib/types';
 import snapshot from '../data/events.json';
@@ -62,6 +62,8 @@ const stars: [number, number, number][] = [
   [640, 150, 1.1], [610, 232, 1], [650, 320, 1.3], [40, 190, 1], [92, 300, 1.2], [300, 440, 1], [420, 470, 1.2],
   [560, 430, 1], [610, 385, 1.3], [24, 355, 1], [330, 18, 0.9],
 ];
+// With the detail popup, a node goes straight to the group page; without it, to the card in the directory.
+const groupHref = (groupId: string) => mapGroupHref(locale, groupId, detail);
 const nodeLabel = (node: (typeof nodes)[number]) => {
   const statuses = [
     activeSet.has(node.id) ? t(locale, 'mapUpcoming') : '',
@@ -109,7 +111,7 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
       {nodes.map((node) => (
         <a
           class:list={['map-node', { 'has-event': activeSet.has(node.id), 'is-fresh': freshSet.has(node.id) }]}
-          href={localizedPath(locale, `/user-groups#${node.id}`)}
+          href={groupHref(node.id)}
           aria-label={nodeLabel(node)}
           data-group-id={node.id}
         >
@@ -119,11 +121,13 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
             <circle class="pulse" r="15" />
             <circle class="node-ring" r="10" />
             <circle class="node-dot" r="6" style={`filter:url(#${id}-glow)`} />
-            <g class="map-tooltip" aria-hidden="true">
-              <rect x="-130" y="-60" width="260" height="44" rx="10" />
-              <path d="M-7 -17L0 -9L7 -17Z" />
-              <text x="0" y="-33">{node.name}</text>
-            </g>
+            {!detail && (
+              <g class="map-tooltip" aria-hidden="true">
+                <rect x="-130" y="-60" width="260" height="44" rx="10" />
+                <path d="M-7 -17L0 -9L7 -17Z" />
+                <text x="0" y="-33">{node.name}</text>
+              </g>
+            )}
           </g>
         </a>
       ))}
@@ -132,8 +136,9 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
   <p class="map-night">{t(locale, 'mapNight')}</p>
   {detail && (
     <p class="map-detail-hint">{t(locale, 'mapSelectHint')}</p>
-    <dialog
-      class="map-dialog"
+    <div
+      class="map-pop"
+      hidden
       data-map-detail
       data-locale-tag={localeTag(locale)}
       data-label-upcoming={t(locale, 'mapUpcoming')}
@@ -161,11 +166,11 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
                 </>
               )}
             </div>
-            <a class="map-card-link" href={localizedPath(locale, `/user-groups#${node.id}`)}>{t(locale, 'mapOpenGroup')} →</a>
+            <a class="map-card-cta" href={groupHref(node.id)}>{t(locale, 'mapOpenGroup')} <span aria-hidden="true">→</span></a>
           </article>
         );
       })}
-    </dialog>
+    </div>
   )}
   {showLegend && (
     <figcaption class="map-legend">
@@ -240,44 +245,93 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
     }
   };
 
-  // Selection: links keep working without JS; with JS the group opens in a modal dialog.
-  const select = (figure: HTMLElement, groupId: string) => {
-    const dialog = figure.querySelector<HTMLDialogElement>('dialog[data-map-detail]');
-    if (!dialog) return;
-    for (const node of figure.querySelectorAll<SVGAElement>('.map-node')) {
-      const on = node.dataset.groupId === groupId;
-      node.classList.toggle('is-active', on);
-      if (on) node.setAttribute('aria-current', 'true'); else node.removeAttribute('aria-current');
-    }
-    for (const card of dialog.querySelectorAll<HTMLElement>('[data-group-card]')) {
-      card.hidden = card.dataset.groupCard !== groupId;
-      if (!card.hidden) dialog.setAttribute('aria-labelledby', card.getAttribute('aria-labelledby') ?? '');
-    }
-    if (!dialog.open) dialog.showModal();
-  };
+  // Each node is a plain link to the group page, so it works without JS. With JS:
+  //  - mouse hover / keyboard focus show a light, non-interactive tooltip (click or Enter navigates);
+  //  - a touch tap opens a card with a "View group" button instead of navigating, and a second tap
+  //    on the same node does not navigate either.
+  const EDGE = 4;
+  const GAP = 14;
+  const TOUCH_POINTERS = new Set(['touch', 'pen']);
 
   for (const figure of document.querySelectorAll<HTMLElement>('.spain-map[data-detail]')) {
-    const dialog = figure.querySelector<HTMLDialogElement>('dialog[data-map-detail]');
-    if (!dialog) continue;
-    figure.addEventListener('click', (event) => {
-      const node = (event.target as Element).closest<SVGAElement>('.map-node[data-group-id]');
-      if (!node) return;
-      event.preventDefault();
-      select(figure, node.dataset.groupId ?? '');
-    });
-    // Escape is handled natively by <dialog>; a click on the backdrop or the close button closes it too.
-    dialog.addEventListener('click', (event) => {
-      const target = event.target as Element;
-      if (target === dialog || target.closest('[data-map-close]')) dialog.close();
-    });
-    // Whatever closed it, return focus to the point the user came from.
-    dialog.addEventListener('close', () => {
-      const active = figure.querySelector<SVGAElement>('.map-node.is-active');
+    const pop = figure.querySelector<HTMLElement>('[data-map-detail]');
+    if (!pop) continue;
+    const nodeOf = (target: EventTarget | null) => (target as Element | null)?.closest<SVGAElement>('.map-node[data-group-id]') ?? null;
+
+    const place = (node: SVGAElement) => {
+      const area = figure.getBoundingClientRect();
+      const dot = node.querySelector('.node-dot')!.getBoundingClientRect();
+      const left = dot.left + dot.width / 2 - area.left - pop.offsetWidth / 2;
+      const above = dot.top - area.top - pop.offsetHeight - GAP;
+      pop.style.left = `${Math.max(EDGE, Math.min(left, area.width - pop.offsetWidth - EDGE))}px`;
+      pop.style.top = `${above >= 0 ? above : dot.bottom - area.top + GAP}px`;
+    };
+
+    const hide = () => {
+      pop.hidden = true;
+      delete pop.dataset.mode;
+      delete pop.dataset.group;
       for (const node of figure.querySelectorAll('.map-node.is-active')) {
         node.classList.remove('is-active');
         node.removeAttribute('aria-current');
       }
+    };
+
+    const show = (node: SVGAElement, mode: 'tip' | 'popup') => {
+      const groupId = node.dataset.groupId ?? '';
+      for (const card of pop.querySelectorAll<HTMLElement>('[data-group-card]')) card.hidden = card.dataset.groupCard !== groupId;
+      pop.hidden = false;
+      pop.dataset.mode = mode;
+      pop.dataset.group = groupId;
+      for (const other of figure.querySelectorAll<SVGAElement>('.map-node')) {
+        const on = mode === 'popup' && other === node;
+        other.classList.toggle('is-active', on);
+        if (on) other.setAttribute('aria-current', 'true'); else other.removeAttribute('aria-current');
+      }
+      place(node);
+    };
+
+    figure.addEventListener('pointerover', (event) => {
+      const node = nodeOf(event.target);
+      if (node && (event as PointerEvent).pointerType === 'mouse' && pop.dataset.mode !== 'popup') show(node, 'tip');
+    });
+    figure.addEventListener('pointerout', (event) => {
+      const node = nodeOf(event.target);
+      if (node && node !== nodeOf((event as PointerEvent).relatedTarget) && (event as PointerEvent).pointerType === 'mouse' && pop.dataset.mode === 'tip') hide();
+    });
+    figure.addEventListener('focusin', (event) => {
+      const node = nodeOf(event.target);
+      if (node?.matches(':focus-visible') && pop.dataset.mode !== 'popup') show(node, 'tip');
+    });
+    figure.addEventListener('focusout', (event) => {
+      if (nodeOf(event.target) && pop.dataset.mode === 'tip') hide();
+    });
+    figure.addEventListener('click', (event) => {
+      const node = nodeOf(event.target);
+      if (!node) return;
+      if (!TOUCH_POINTERS.has((event as PointerEvent).pointerType)) return; // mouse and keyboard follow the link
+      event.preventDefault();
+      if (pop.dataset.mode === 'popup' && pop.dataset.group === node.dataset.groupId) return;
+      show(node, 'popup');
+    });
+    pop.addEventListener('click', (event) => {
+      if (!(event.target as Element).closest('[data-map-close]')) return;
+      const active = figure.querySelector<SVGAElement>('.map-node.is-active');
+      hide();
       active?.focus();
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (pop.dataset.mode === 'popup' && !pop.contains(event.target as Node) && !nodeOf(event.target)) hide();
+    });
+    figure.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || pop.hidden) return;
+      const active = figure.querySelector<SVGAElement>('.map-node.is-active');
+      hide();
+      active?.focus();
+    });
+    window.addEventListener('resize', () => {
+      const node = figure.querySelector<SVGAElement>(`.map-node[data-group-id="${pop.dataset.group}"]`);
+      if (node && !pop.hidden) place(node);
     });
   }
 

@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SpainMap from '../components/SpainMap.astro';
 import EventsList from '../components/EventsList.astro';
+import GroupsStrip from '../components/GroupsStrip.astro';
 import CommunityDayPromo from '../components/CommunityDayPromo.astro';
 import SectionNavigator from '../components/SectionNavigator.astro';
 import ThemeDivider from '../components/ThemeDivider.astro';
@@ -62,15 +63,15 @@ const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
   </section>
 
   <ThemeDivider />
+  <GroupsStrip />
+
+  <ThemeDivider />
   <section id="home-community" data-home-section class="section section-dark home-section" aria-labelledby="groups-title">
     <div class="container community-discovery">
       <div class="community-discovery-content">
         <p class="eyebrow">Cerca de ti</p>
         <h2 id="groups-title">Una comunidad distribuida por toda España</h2>
         <p class="community-discovery-copy">Conecta con profesionales, estudiantes y personas curiosas que comparten conocimiento de forma abierta.</p>
-        <div class="city-cloud">
-          {userGroups.map((group) => <a href={`/user-groups#${group.id}`}>{group.city}</a>)}
-        </div>
         <a class="button button-accent" href="/user-groups">Conocer los {groupCount} User Groups</a>
       </div>
       <aside class="community-network-panel" aria-label={t('es', 'communityNetworkTitle')}>
@@ -94,7 +95,7 @@ const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
     </div>
   </section>
 
-  {communityDay.enabled && <CommunityDayPromo variant="block" showEditionLinks />}
+  {communityDay.enabled && <CommunityDayPromo variant="block" showAllEditionsLink />}
 
   <ThemeDivider />
   <section id="home-impact" data-home-section class="section section-soft home-section" aria-labelledby="impact-title">

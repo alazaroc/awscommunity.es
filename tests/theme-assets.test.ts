@@ -9,6 +9,8 @@ const read = (file: string) => readFileSync(resolve(root, file), 'utf8');
 /** Image weight allowed per theme folder (they load lazily, only while the theme is active). */
 const MAX_THEME_BYTES = 400_000;
 const MAX_CHRISTMAS_BYTES = 350_000;
+const MAX_WINTER_BYTES = 250_000;
+const MAX_SEASON_BYTES = 250_000;
 
 function referencedAssets(component: string, folder: string): string[] {
   const source = read(component);
@@ -26,6 +28,9 @@ describe('seasonal theme assets', () => {
   const cases = [
     { folder: 'halloween', components: ['src/components/HalloweenAtmosphere.astro', 'src/components/ThemeDivider.astro'] },
     { folder: 'christmas', components: ['src/components/ChristmasAtmosphere.astro', 'src/components/ThemeDivider.astro'] },
+    { folder: 'autumn', components: ['src/components/SeasonalAtmosphere.astro', 'src/components/ThemeDivider.astro'] },
+    { folder: 'summer', components: ['src/components/SeasonalAtmosphere.astro', 'src/components/ThemeDivider.astro'] },
+    { folder: 'winter', components: ['src/components/WinterAtmosphere.astro', 'src/components/ThemeDivider.astro'] },
   ];
 
   for (const { folder, components } of cases) {
@@ -41,10 +46,13 @@ describe('seasonal theme assets', () => {
   it('keeps every theme folder within its image budget', () => {
     expect(folderBytes('halloween')).toBeLessThanOrEqual(MAX_THEME_BYTES);
     expect(folderBytes('christmas')).toBeLessThanOrEqual(MAX_CHRISTMAS_BYTES);
+    expect(folderBytes('winter')).toBeLessThanOrEqual(MAX_WINTER_BYTES);
+    expect(folderBytes('autumn')).toBeLessThanOrEqual(MAX_SEASON_BYTES);
+    expect(folderBytes('summer')).toBeLessThanOrEqual(MAX_SEASON_BYTES);
   });
 
   it('never loads a theme image eagerly: assets use data-theme-src and declare their theme', () => {
-    for (const component of ['src/components/HalloweenAtmosphere.astro', 'src/components/ChristmasAtmosphere.astro', 'src/components/ThemeDivider.astro']) {
+    for (const component of ['src/components/HalloweenAtmosphere.astro', 'src/components/ChristmasAtmosphere.astro', 'src/components/WinterAtmosphere.astro', 'src/components/SeasonalAtmosphere.astro', 'src/components/ThemeDivider.astro']) {
       const images = [...read(component).matchAll(/<img\b[^>]*>/g)].map((match) => match[0]);
       for (const image of images) {
         expect(image, component).toMatch(/data-theme-src=/);

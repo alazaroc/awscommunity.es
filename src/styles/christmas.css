@@ -269,7 +269,8 @@
   [data-theme="christmas"] .xm-stars span:nth-child(3n) { animation-delay: 2.3s; }
   [data-theme="christmas"] .xm-snow i { top: -4vh; animation: xm-snow var(--duration) linear var(--delay) infinite; }
   [data-theme="christmas"] .xm-moon { animation: xm-glow 9s ease-in-out infinite; }
-  [data-theme="christmas"] .xm-tree { animation: xm-lights 5s ease-in-out infinite; }
+  /* The tree lights beat in time with the map's fresh-wave, and only while a group has new activity. */
+  [data-theme="christmas"]:has(.map-node.is-fresh) .xm-tree { animation: xm-lights 2.6s ease-out infinite; }
   [data-theme="christmas"] .xm-assets .xm-sleigh { display: block; animation: xm-sleigh 80s linear infinite; }
   [data-theme="christmas"] .spain-map .map-node.has-event .node-dot { animation: xm-twinkle 3.2s ease-in-out infinite; }
   [data-theme="christmas"] .spain-map .map-node.is-fresh .fresh-wave { animation: xm-fresh-wave 2.6s ease-out infinite; }
@@ -278,8 +279,9 @@
   @keyframes xm-snow { to { transform: translate3d(3vw, 112vh, 0); } }
   @keyframes xm-glow { 0%, 100% { opacity: 1; } 50% { opacity: .88; } }
   @keyframes xm-lights {
-    0%, 100% { filter: drop-shadow(0 0 24px rgba(242, 194, 91, .3)); }
-    50% { filter: drop-shadow(0 0 34px rgba(242, 194, 91, .55)); }
+    0% { filter: drop-shadow(0 0 24px rgba(242, 194, 91, .3)); }
+    25% { filter: drop-shadow(0 0 22px rgba(242, 194, 91, .75)) drop-shadow(0 0 6px rgba(255, 245, 210, .6)); }
+    100% { filter: drop-shadow(0 0 24px rgba(242, 194, 91, .3)); }
   }
   @keyframes xm-sleigh {
     0% { transform: translate(0, 0) rotate(-4deg); }

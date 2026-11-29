@@ -1,3 +1,5 @@
+import { localizedPath, type Locale } from './i18n';
+
 export interface MapCoordinates {
   latitude: number;
   longitude: number;
@@ -37,4 +39,9 @@ export function projectMapCoordinates(coordinates: MapCoordinates): MapPoint {
     x: projection.x + ((coordinates.longitude - projection.minLongitude) / projection.longitudeSpan) * projection.width,
     y: projection.y + ((projection.maxLatitude - coordinates.latitude) / projection.latitudeSpan) * projection.height,
   };
+}
+
+/** Where a map node leads: the group's own page for the interactive map, its directory card otherwise. */
+export function mapGroupHref(locale: Locale, groupId: string, detail: boolean): string {
+  return localizedPath(locale, detail ? `/user-groups/${groupId}` : `/user-groups#${groupId}`);
 }

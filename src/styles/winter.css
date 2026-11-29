@@ -1,10 +1,10 @@
 /* ================================================================================
    WINTER: a bright, snowy daytime theme. Light and white by design (NOT a night
    scene like Halloween/Christmas): soft blue-white sky, falling snow, a drift of
-   snow along the foot of the page, and a friendly snowman holding a shovel with a
+   snow along the foot of the page, and a friendly snowman holding a
    sign that reads "SCALE TO ZERO" — the winter in-joke. Same layout, components and
    typography as every other theme; only colors and decoration change.
-   Artwork is inline SVG (no downloads); the snow is pure CSS.
+   Artwork is AVIF in /public/winter, loaded only while the theme is active; the snow is pure CSS.
    ============================================================================== */
 [data-theme="winter"] body {
   background:
@@ -51,10 +51,13 @@
 [data-theme="winter"] .spain-map .map-node.is-fresh .node-dot { fill: #d64550; stroke: #fff; filter: drop-shadow(0 0 12px rgba(214, 69, 80, .9)); }
 [data-theme="winter"] .spain-map .map-node.is-fresh .fresh-wave { stroke: rgba(214, 69, 80, .8); stroke-width: 2; opacity: .9; }
 
-/* ---- Divider: a thin icy line with snowflake nodes (no heavy art) ---------------- */
-[data-theme="winter"] .theme-divider { background: transparent; }
-[data-theme="winter"] .theme-divider-line { background: linear-gradient(90deg, transparent, #a9c6dd 12%, #5aa4e8 50%, #a9c6dd 88%, transparent); }
-[data-theme="winter"] .theme-divider i { top: 50%; width: 8px; height: 8px; border-color: #fff; background: #fff; box-shadow: 0 0 0 3px rgba(90, 164, 232, .22); }
+/* ---- Divider: a ribbon of snowdrifts with icicles (AVIF) ------------------------- */
+.theme-divider-art-winter { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+[data-theme="winter"] .theme-divider { height: clamp(2.75rem, 4.5vw, 4rem); background: transparent; }
+[data-theme="winter"] .theme-divider-halloween-only { display: grid; }
+[data-theme="winter"] .theme-divider-art-winter { display: block; object-fit: contain; object-position: center; }
+[data-theme="winter"] .theme-divider-line,
+[data-theme="winter"] .theme-divider i { display: none; }
 
 /* ================================================================================
    FIXED ATMOSPHERE (WinterAtmosphere): a daytime snow scene behind the page.
@@ -93,24 +96,25 @@
   filter: drop-shadow(0 -6px 14px rgba(150, 195, 225, .35));
 }
 
-/* Snowman: sits at the bottom-left, in the gutter beside the 1180px container so it
-   never covers hero copy. Hidden where the gutter is too narrow (<=1399px). */
-[data-theme="winter"] .wi-snowman {
-  position: absolute; bottom: 10px; left: 8px;
-  width: clamp(0px, calc((100vw - 1180px) / 2 - 10px), 190px); height: auto;
-}
-@media (max-width: 1399px) { [data-theme="winter"] .wi-atmo .wi-snowman { display: none; } }
+/* Artwork (AVIF). Like Christmas, side props live in the gutters beside the 1180px container
+   so they never cover copy; the snowflake and frost corner stay small and soft. */
+[data-theme="winter"] .wi-assets { position: absolute; inset: 0; }
+[data-theme="winter"] .wi-assets img { position: absolute; display: block; height: auto; user-select: none; }
+[data-theme="winter"] .wi-flake { top: 8.5rem; right: 2%; width: clamp(90px, 11vw, 190px); opacity: .85; filter: drop-shadow(0 0 18px rgba(120, 180, 230, .45)); }
+[data-theme="winter"] .wi-frost { top: 8.5rem; left: 0; width: clamp(0px, calc((100vw - 1180px) / 2 - 10px), 150px); opacity: .9; }
+[data-theme="winter"] .wi-snowman { bottom: 4px; left: 4px; width: clamp(0px, calc((100vw - 1180px) / 2 - 16px), 200px); filter: drop-shadow(0 6px 10px rgba(90, 140, 190, .35)); }
+[data-theme="winter"] .wi-sign { bottom: 2px; right: 0; width: clamp(0px, calc((100vw - 1180px) / 2 - 10px), 190px); filter: drop-shadow(0 6px 10px rgba(90, 140, 190, .35)); }
+@media (max-width: 1399px) { [data-theme="winter"] .wi-assets .wi-snowman, [data-theme="winter"] .wi-assets .wi-sign, [data-theme="winter"] .wi-assets .wi-frost { display: none; } }
+@media (max-width: 768px) { [data-theme="winter"] .wi-assets .wi-flake { width: clamp(70px, 20vw, 110px); } }
 
 @media (prefers-reduced-motion: no-preference) {
   [data-theme="winter"] .wi-snow i { top: -4vh; animation: wi-fall var(--duration) linear var(--delay) infinite; }
-  [data-theme="winter"] .wi-snowman .wi-arm-wave { transform-box: fill-box; transform-origin: 85% 60%; animation: wi-wave 3.2s ease-in-out infinite; }
   [data-theme="winter"] .spain-map .map-node.is-fresh .fresh-wave { animation: wi-fresh-wave 2.6s ease-out infinite; }
 
   @keyframes wi-fall { to { transform: translate3d(2vw, 110vh, 0); } }
-  @keyframes wi-wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-16deg); } }
   @keyframes wi-fresh-wave { 0% { transform: scale(1); opacity: .9; } 80% { opacity: 0; } 100% { transform: scale(3.4); opacity: 0; } }
 }
 
 @media (forced-colors: active) {
-  [data-theme="winter"] .wi-atmo { display: none !important; }
+  [data-theme="winter"] .wi-atmo, .theme-divider-art-winter { display: none !important; }
 }
