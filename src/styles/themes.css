@@ -254,7 +254,7 @@
     drop-shadow(0 0 120px rgba(150, 110, 210, .35));
 }
 
-/* Dead tree: bottom-left, graveyard ground. Clean transparent PNG (1312x1199). */
+/* Dead tree: bottom-left, graveyard ground. Transparent AVIF. */
 [data-theme="halloween"] .hw-tree {
   bottom: -2%; left: -1%; width: clamp(160px, 20vw, 320px); z-index: 0;
   filter: drop-shadow(0 0 22px rgba(176, 107, 255, .35));
