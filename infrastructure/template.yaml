@@ -150,7 +150,7 @@ Resources:
     Properties:
       CodeUri: ../
       Handler: backend/handlers/discover.handler
-      Runtime: nodejs22.x
+      Runtime: nodejs26.x
       Architectures: [arm64]
       MemorySize: 256
       Timeout: 300
@@ -190,7 +190,7 @@ Resources:
     Properties:
       CodeUri: ../
       Handler: backend/handlers/admin.handler
-      Runtime: nodejs22.x
+      Runtime: nodejs26.x
       Architectures: [arm64]
       MemorySize: 256
       Timeout: 120
