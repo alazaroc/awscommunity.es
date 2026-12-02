@@ -363,46 +363,30 @@
 }
 [data-theme="halloween"] .spain-map .connections path { stroke: rgba(255, 138, 30, .3); }
 
-/* Beacons glow by default (the map already has a feGaussianBlur filter per node). */
-[data-theme="halloween"] .spain-map .node-dot {
-  fill: var(--beacon);
-  stroke: rgba(255, 224, 180, .9);
-  filter: drop-shadow(0 0 6px rgba(255, 138, 30, .9));
-}
-[data-theme="halloween"] .spain-map .node-ring { stroke: rgba(255, 138, 30, .5); }
-
-/* Kiroween: every group is a little Kiro ghost. Pale lavender by default, orange glow when the city has an event, white when fresh. */
+/* Kiroween: every group is a little Kiro ghost (the dot stays in the DOM, invisible, because the map script measures it).
+   Quiet lavender ghost = no upcoming event. Warm ghost with an orange ring and pulse = upcoming event. White ghost + ripple = fresh. */
 [data-theme="halloween"] .spain-map .node-dot { opacity: 0; }
-[data-theme="halloween"] .spain-map .node-ghost { display: block; transform-box: fill-box; transform-origin: center; transition: transform .18s ease; filter: drop-shadow(0 0 5px rgba(176, 107, 255, .8)); }
-[data-theme="halloween"] .spain-map .node-ghost path { fill: #e9dcff; }
+[data-theme="halloween"] .spain-map .node-ring { stroke: rgba(176, 107, 255, .35); }
+[data-theme="halloween"] .spain-map .node-ghost { display: block; opacity: .8; transform-box: fill-box; transform-origin: center; transition: transform .18s ease; filter: drop-shadow(0 0 4px rgba(176, 107, 255, .6)); }
+[data-theme="halloween"] .spain-map .node-ghost path { fill: #cbb8ee; }
 [data-theme="halloween"] .spain-map .node-ghost circle { fill: #2a1747; }
-[data-theme="halloween"] .spain-map .map-node.has-event .node-ghost { filter: drop-shadow(0 0 7px rgba(255, 138, 30, .95)); }
+[data-theme="halloween"] .spain-map .map-node.has-event .node-ghost { opacity: 1; filter: drop-shadow(0 0 8px rgba(255, 138, 30, 1)); }
 [data-theme="halloween"] .spain-map .map-node.has-event .node-ghost path { fill: #fff1de; }
+[data-theme="halloween"] .spain-map .map-node.is-fresh .node-ghost { filter: drop-shadow(0 0 12px rgba(255, 255, 255, .95)) drop-shadow(0 0 4px rgba(255, 138, 30, 1)); }
 [data-theme="halloween"] .spain-map .map-node.is-fresh .node-ghost path { fill: #fff; }
 [data-theme="halloween"] .spain-map .map-node:hover .node-ghost,
 [data-theme="halloween"] .spain-map .map-node:focus-visible .node-ghost,
 [data-theme="halloween"] .spain-map .map-node.is-active .node-ghost { transform: scale(1.35); }
 @media (prefers-reduced-motion: reduce) { [data-theme="halloween"] .spain-map .node-ghost { transition: none; } }
-[data-theme="halloween"] .spain-map .pulse { fill: rgba(255, 138, 30, .16); stroke: rgba(255, 138, 30, .5); }
+[data-theme="halloween"] .spain-map .pulse { opacity: 0; }
+[data-theme="halloween"] .spain-map .map-node.has-event .pulse { opacity: 1; }
 
-/* Cities WITH upcoming events: spectral violet, brighter — "alive tonight". */
-[data-theme="halloween"] .spain-map .map-node.has-event .node-dot {
-  fill: var(--beacon-strong);
-  stroke: rgba(235, 215, 255, .95);
-  filter: drop-shadow(0 0 10px rgba(176, 107, 255, 1));
-}
-[data-theme="halloween"] .spain-map .map-node.has-event .node-ring { stroke: rgba(176, 107, 255, .7); stroke-width: 3; }
-[data-theme="halloween"] .spain-map .map-node.has-event .pulse { fill: rgba(176, 107, 255, .22); stroke: rgba(176, 107, 255, .6); }
+/* Cities WITH upcoming events: orange ring and pulse around a warm, bright ghost. */
+[data-theme="halloween"] .spain-map .map-node.has-event .node-ring { stroke: rgba(255, 138, 30, .95); stroke-width: 3; }
+[data-theme="halloween"] .spain-map .map-node.has-event .pulse { fill: rgba(255, 138, 30, .2); stroke: rgba(255, 138, 30, .6); }
 
-/* Freshly-discovered activity ("just woke up tonight"): the beacon burns brighter
-   and whiter-hot, and an expanding spectral wave ripples outward — as if the
-   discovery pipeline just lit this city up. Driven by the real `firstSeen`
-   timestamp, so the effect only appears when activity was genuinely new. */
-[data-theme="halloween"] .spain-map .map-node.is-fresh .node-dot {
-  fill: #ffffff;
-  stroke: rgba(235, 215, 255, 1);
-  filter: drop-shadow(0 0 14px rgba(176, 107, 255, 1)) drop-shadow(0 0 4px rgba(255, 255, 255, .9));
-}
+/* Freshly-discovered activity ("just woke up tonight"): the ghost burns white and a wave ripples outward.
+   Driven by the real `firstSeen` timestamp, so it only appears when activity was genuinely new. */
 [data-theme="halloween"] .spain-map .map-node.is-fresh .fresh-wave {
   stroke: rgba(200, 170, 255, .9); stroke-width: 2; opacity: .9;
 }
