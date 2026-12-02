@@ -68,6 +68,17 @@ describe('event history', () => {
     expect(yearActivity(snapshot, 2026, now)).toEqual({ year: 2026, held: 2, upcoming: 1, groups: 3 });
   });
 
+  it('counts Community Day editions outside the snapshot as held or upcoming by date', () => {
+    const editions = [
+      { date: '2026-03-01', url: 'https://held.example.org' },
+      { date: '2026-12-20', url: 'https://later.example.org' },
+      { date: '2025-10-01', url: 'https://other-year.example.org' },
+    ];
+    const snapshot = { events: [event('held', '2026-05-10T17:00:00.000Z')] };
+    const total = yearActivity(snapshot, 2026, new Date('2026-12-01T10:00:00Z'), editions);
+    expect(total).toMatchObject({ held: 2, upcoming: 1, groups: 1 });
+  });
+
   it('groups consecutive events by Spanish month label', () => {
     const months = groupByMonth([
       event('a', '2026-10-20T17:00:00.000Z'),

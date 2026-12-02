@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { THEMES } from '../config/themes';
 import { t } from '../src/lib/i18n';
-import { formatThemeWindow, shouldShowThemeHint, themeIcon, themeLabelKey, THEME_CHOICES, THEME_HINT_STORAGE_KEY } from '../src/lib/theme-chip';
+import { formatThemeWindow, shouldShowThemeHint, themeIcon, themeLabelKey, themeChoicesFromToday, THEME_CHOICES, THEME_HINT_STORAGE_KEY } from '../src/lib/theme-chip';
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const data = { ...initial };
@@ -21,7 +21,7 @@ describe('theme chip names and icons', () => {
   });
 
   it('names the themes per language and falls back to a neutral "Theme" for the default', () => {
-    expect(t('en', themeLabelKey('halloween'))).toBe('Halloween');
+    expect(t('en', themeLabelKey('halloween'))).toBe('Kiroween');
     expect(t('es', themeLabelKey('christmas'))).toBe('Navidad');
     expect(themeIcon('halloween')).toBe('🎃');
     expect(t('es', themeLabelKey('default'))).toBe('Tema');
@@ -31,6 +31,12 @@ describe('theme chip names and icons', () => {
   it('offers automatic plus the five themed modes in calendar order of their windows', () => {
     // Fails if a window in config/themes.ts moves enough to change the order.
     expect([...THEME_CHOICES]).toEqual(['auto', 'winter', 'summer', 'autumn', 'halloween', 'christmas']);
+  });
+
+  it('puts the running theme first and then the next ones to start', () => {
+    expect(themeChoicesFromToday(new Date(2026, 10, 30), 'autumn')).toEqual(['auto', 'autumn', 'christmas', 'winter', 'summer', 'halloween']);
+    expect(themeChoicesFromToday(new Date(2026, 11, 20), 'christmas')).toEqual(['auto', 'christmas', 'winter', 'summer', 'autumn', 'halloween']);
+    expect(themeChoicesFromToday(new Date(2026, 0, 3), 'christmas')[1]).toBe('christmas');
   });
 
   it('does not list the dynamic community-day theme', () => {

@@ -183,6 +183,15 @@ export function eventsInYear(snapshot: Pick<EventsSnapshot, 'events'>, year: num
   return snapshot.events.filter((event) => eventYear(event) === year).length;
 }
 
+/** Events a single User Group held or announced for the given year; cancelled and pending-review events are not counted. */
+export function groupEventsInYear(snapshot: Pick<EventsSnapshot, 'events'>, groupId: string, year: number): number {
+  return snapshot.events.filter((event) =>
+    event.userGroupId === groupId &&
+    (event.status === 'PAST' || PUBLISHABLE.has(event.status)) &&
+    eventYear(event) === year,
+  ).length;
+}
+
 /** Minimal shape of an annual Community Day edition (see `communityDayEditions`). */
 export interface DatedEdition {
   date?: string;
@@ -192,6 +201,23 @@ export interface DatedEdition {
 const hostOf = (value: string): string | undefined => {
   try { return new URL(value).host; } catch { return undefined; }
 };
+
+/** Annual editions of that year that the snapshot does not already cover (matched by host). */
+function editionsOutsideSnapshot(
+  snapshot: Pick<EventsSnapshot, 'events'>,
+  editions: readonly DatedEdition[],
+  year: number,
+): (DatedEdition & { date: string })[] {
+  const snapshotHosts = new Set(
+    snapshot.events.filter((event) => eventYear(event) === year).map((event) => hostOf(event.url)),
+  );
+  return editions.filter(
+    (edition): edition is DatedEdition & { date: string } =>
+      edition.date !== undefined &&
+      Number(edition.date.slice(0, 4)) === year &&
+      !snapshotHosts.has(hostOf(edition.url)),
+  );
+}
 
 /**
  * Total events in a calendar year: User Group events from the snapshot plus the annual
@@ -205,16 +231,7 @@ export function yearEventTotal(
   editions: readonly DatedEdition[],
   year: number,
 ): number {
-  const snapshotHosts = new Set(
-    snapshot.events.filter((event) => eventYear(event) === year).map((event) => hostOf(event.url)),
-  );
-  const extra = editions.filter(
-    (edition) =>
-      edition.date !== undefined &&
-      Number(edition.date.slice(0, 4)) === year &&
-      !snapshotHosts.has(hostOf(edition.url)),
-  ).length;
-  return eventsInYear(snapshot, year) + extra;
+  return eventsInYear(snapshot, year) + editionsOutsideSnapshot(snapshot, editions, year).length;
 }
 
 export interface YearActivity {
@@ -227,17 +244,22 @@ export interface YearActivity {
 /**
  * Aggregate community activity for one calendar year: events already held, upcoming
  * events announced for that year, and how many User Groups organized them. It is a
- * community-wide total; it never breaks the figures down per group.
+ * community-wide total; it never breaks the figures down per group. Annual Community Day
+ * editions outside the snapshot are included, so the figure matches the home page.
  */
 export function yearActivity(
   snapshot: Pick<EventsSnapshot, 'events'>,
   year: number,
   now: Date = new Date(),
+  editions: readonly DatedEdition[] = [],
 ): YearActivity {
   const held = pastEvents(snapshot, now).filter((event) => eventYear(event) === year);
   const upcoming = upcomingEvents(snapshot, now).filter((event) => eventYear(event) === year);
   const groups = new Set([...held, ...upcoming].map((event) => event.userGroupId));
-  return { year, held: held.length, upcoming: upcoming.length, groups: groups.size };
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(now);
+  const extra = editionsOutsideSnapshot(snapshot, editions, year);
+  const extraHeld = extra.filter((edition) => edition.date <= today).length;
+  return { year, held: held.length + extraHeld, upcoming: upcoming.length + extra.length - extraHeld, groups: groups.size };
 }
 
 /** Groups events by localized "month year" label, preserving the input order. */

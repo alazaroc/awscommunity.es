@@ -1,8 +1,7 @@
 ---
 // Fixed, full-viewport Halloween atmosphere. Two layers:
 //  1. A pure-CSS night mood (deep glow, twinkling stars, drifting fog, vignette).
-//  2. Real figurative artwork (moon, bats, ghost, spider, cobweb, pumpkin,
-//     tombstone, dead tree) dropped into `.hw-assets`, positioned and animated
+//  2. Real figurative artwork (moon, ghost, tombstone, dead tree) dropped into `.hw-assets`, positioned and animated
 //     via themes.css.
 // All artwork lives in /public/halloween as compact AVIFs. The whole block is
 // decorative (aria-hidden) and only shown under [data-theme="halloween"] via CSS.
@@ -26,34 +25,21 @@ const asset = (file: string) => `${import.meta.env.BASE_URL}halloween/${file}`.r
   <div class="hw-haze"></div>
   <!-- Vignette to focus the eye and add dread -->
   <div class="hw-vignette"></div>
+  <img class="hw-landscape" data-theme-for="halloween" data-theme-src={asset('landscape.avif')} alt="" width="1920" height="285" loading="lazy" />
 
   <!-- Real figurative assets -->
   <div class="hw-assets">
     <img class="hw-moon" data-theme-for="halloween" data-theme-src={asset('moon.avif')} alt="" width="512" height="512" loading="eager" fetchpriority="low" />
-    <img class="hw-cobweb" data-theme-for="halloween" data-theme-src={asset('cobweb.avif')} alt="" width="512" height="512" loading="lazy" />
     <!-- Tombstone: bottom-right graveyard prop. The epitaph ("R.I.P. us-east-1",
          a community in-joke about AWS's perennial outage region) is engraved into
          the artwork itself — no overlaid HTML text. -->
     <div class="hw-tombstone-wrap">
       <img class="hw-tombstone" data-theme-for="halloween" data-theme-src={asset('tombstone.avif')} alt="" width="1254" height="1254" loading="lazy" />
     </div>
-    <img class="hw-ghost" data-theme-for="halloween" data-theme-src={asset('ghost-spectral.avif')} alt="" width="1312" height="1199" loading="lazy" />
+    <!-- Kiro ghost with pumpkin: floats top-left. -->
+    <img class="hw-ghost" data-theme-for="halloween" data-theme-src={asset('ghost.avif')} alt="" width="360" height="402" loading="lazy" />
     <!-- Dead tree anchored at the bottom-left, like graveyard ground. -->
     <img class="hw-tree" data-theme-for="halloween" data-theme-src={asset('tree.avif')} alt="" width="1312" height="1199" loading="lazy" />
-    <!-- Carved pumpkin: sits in front of the tree, bobbing gently like the ghost. -->
-    <img class="hw-pumpkin" data-theme-for="halloween" data-theme-src={asset('pumpkin.avif')} alt="" width="512" height="512" loading="lazy" />
-    <!-- Hanging spider: wrapper swings from the top. -->
-    <div class="hw-spider-wrap"><img class="hw-spider" data-theme-for="halloween" data-theme-src={asset('spider.avif')} alt="" width="1312" height="1199" loading="lazy" /></div>
-    <!-- Flying bats: a flapping pair crossing the sky. Both frames stacked;
-         CSS cross-fades them for a wing-flap, the wrapper flies across. -->
-    <div class="hw-bat hw-bat-1">
-      <img class="hw-bat-frame hw-bat-frame-up" data-theme-for="halloween" data-theme-src={asset('bat-up.avif')} alt="" width="512" height="512" loading="lazy" />
-      <img class="hw-bat-frame hw-bat-frame-down" data-theme-for="halloween" data-theme-src={asset('bat-down.avif')} alt="" width="512" height="512" loading="lazy" />
-    </div>
-    <div class="hw-bat hw-bat-2">
-      <img class="hw-bat-frame hw-bat-frame-up" data-theme-for="halloween" data-theme-src={asset('bat-up.avif')} alt="" width="512" height="512" loading="lazy" />
-      <img class="hw-bat-frame hw-bat-frame-down" data-theme-for="halloween" data-theme-src={asset('bat-down.avif')} alt="" width="512" height="512" loading="lazy" />
-    </div>
   </div>
 </div>
 

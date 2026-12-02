@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import GroupMark from '../../../components/GroupMark.astro';
 import EventsList from '../../../components/EventsList.astro';
 import EventHistory from '../../../components/EventHistory.astro';
 import { userGroups } from '../../../../config/user-groups';
@@ -22,6 +23,7 @@ const description = groupDescription(group.id, 'en', group.description ?? `Local
   <header class="page-header">
     <div class="container">
       <a class="back-link" href={localizedPath('en', `/user-groups/#${group.id}`)}>← All User Groups</a>
+      <GroupMark groupId={group.id} />
       <p class="eyebrow">{group.region}</p>
       <h1>{group.name}</h1>
       <p class="group-page-location">{group.city}</p>
@@ -30,6 +32,23 @@ const description = groupDescription(group.id, 'en', group.description ?? `Local
         {channels.map((channel) => <a href={channel.url} target="_blank" rel="noopener noreferrer">{channel.label} ↗</a>)}
         {Object.entries(group.socialLinks ?? {}).map(([network, url]) => <a href={url} target="_blank" rel="noopener noreferrer">{network}</a>)}
       </div>
+      {(group.organizers?.length || group.contact) && (
+        <div class="group-details-content group-page-meta">
+          {group.organizers?.length && (
+            <div class="group-meta-block">
+              <strong>Organised by</strong>
+              <ul>
+                {group.organizers.map((organizer) => (
+                  <li>{organizer.url ? <a href={organizer.url} target="_blank" rel="noopener noreferrer">{organizer.name} ↗</a> : organizer.name}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {group.contact && (
+            <div class="group-meta-block"><strong>Contact</strong><a href={group.contact.url}>{group.contact.label}</a></div>
+          )}
+        </div>
+      )}
     </div>
   </header>
   <section class="section section-soft" aria-labelledby="upcoming-heading">

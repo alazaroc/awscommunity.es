@@ -20,10 +20,38 @@ const latestEdition = communityDayEditions[0];
 const formattedDate = communityDay.date
   ? new Intl.DateTimeFormat(localeTag(locale), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' }).format(new Date(communityDay.date))
   : undefined;
+// Runs right after the banner so a dismissed one never flashes. It remembers the dismissal for this exact message
+// (a new announcement shows the banner again) and publishes the banner's bottom edge as --promo-bottom, which the
+// fixed corner artwork uses to stay clear of it while it is on screen and to move up once it scrolls away.
+const dismissScript = `
+    (function () {
+      var banner = document.querySelector('.promo-banner');
+      if (!banner) return;
+      var KEY = 'promo-dismissed';
+      var root = document.documentElement;
+      try { if (localStorage.getItem(KEY) === banner.dataset.promoKey) { banner.remove(); return; } } catch (e) {}
+      var frame = 0;
+      function publish() {
+        frame = 0;
+        root.style.setProperty('--promo-bottom', Math.max(0, Math.round(banner.getBoundingClientRect().bottom)) + 'px');
+      }
+      function schedule() { if (!frame) frame = requestAnimationFrame(publish); }
+      publish();
+      addEventListener('scroll', schedule, { passive: true });
+      addEventListener('resize', schedule);
+      banner.querySelector('.promo-banner-close').addEventListener('click', function () {
+        try { localStorage.setItem(KEY, banner.dataset.promoKey); } catch (e) {}
+        banner.remove();
+        root.style.setProperty('--promo-bottom', '0px');
+        var main = document.getElementById('main-content');
+        if (main) { main.setAttribute('tabindex', '-1'); main.focus({ preventScroll: true }); }
+      });
+    })();
+`;
 ---
 
 {variant === 'banner' ? (
-  <aside class="community-day-promo promo-banner" aria-label={`AWS Community Day Spain ${communityDay.year}`}>
+  <aside class="community-day-promo promo-banner" aria-label={`AWS Community Day Spain ${communityDay.year}`} data-promo-key={`${communityDay.year}:${copy.message}`}>
     <div class="container promo-banner-inner">
       <div class="promo-banner-message">
         <span>AWS Community Day Spain {communityDay.year}</span>
@@ -37,8 +65,10 @@ const formattedDate = communityDay.date
           </a>
         )}
       </nav>
+      <button type="button" class="promo-banner-close" aria-label={t(locale, 'dismissBanner')}><span aria-hidden="true">×</span></button>
     </div>
   </aside>
+  <script is:inline set:html={dismissScript}></script>
 ) : (
   <section class:list={['community-day-promo', `promo-${variant}`]} aria-labelledby={`community-day-${variant}`}>
     <div class="promo-grid container">
@@ -49,16 +79,19 @@ const formattedDate = communityDay.date
           <p class="promo-meta">{communityDay.location}{communityDay.location && formattedDate && ' · '}{formattedDate}</p>
         )}
         <p>{copy.message}. {locale === 'en' ? 'The main annual gathering created by and for the AWS community in Spain.' : 'El principal encuentro anual creado por y para la comunidad AWS en España.'}</p>
-        {showCta && (
-          <a class="button button-accent" href={url} target={isExternalUrl ? '_blank' : undefined} rel={isExternalUrl ? 'noopener noreferrer' : undefined}>
-            {copy.cta} <span aria-hidden="true">{isExternalUrl ? '↗' : '→'}</span>
-          </a>
-        )}
-
-        {showAllEditionsLink && (
-          <a class="text-link promo-all-editions" href={localizedPath(locale, '/community-day')}>
-            {t(locale, 'allEditions', { count: communityDayEditions.length, year: communityDayEditions.at(-1)?.year ?? communityDay.year })}
-          </a>
+        {(showCta || showAllEditionsLink) && (
+          <div class="promo-actions">
+            {showCta && (
+              <a class="button button-accent" href={url} target={isExternalUrl ? '_blank' : undefined} rel={isExternalUrl ? 'noopener noreferrer' : undefined}>
+                {copy.cta} <span aria-hidden="true">{isExternalUrl ? '↗' : '→'}</span>
+              </a>
+            )}
+            {showAllEditionsLink && (
+              <a class="text-link promo-all-editions" href={localizedPath(locale, '/community-day')}>
+                {t(locale, 'allEditions', { count: communityDayEditions.length, year: communityDayEditions.at(-1)?.year ?? communityDay.year })}
+              </a>
+            )}
+          </div>
         )}
 
         {showEditionLinks && (

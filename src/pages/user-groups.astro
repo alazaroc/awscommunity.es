@@ -1,15 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import GroupMark from '../components/GroupMark.astro';
 import SpainMap from '../components/SpainMap.astro';
 import { userGroups } from '../../config/user-groups';
 import snapshot from '../data/events.json';
 import type { CommunityEvent, EventsSnapshot } from '../lib/types';
 import { upcomingEvents, upcomingGroupIds, freshlyDiscoveredGroupIds } from '../lib/events';
 import { t } from '../lib/i18n';
-import { groupChannels, groupLocation } from '../lib/groups';
 import { shortDate } from '../lib/history';
-
-const channelLabels = { website: 'Web oficial', meetup: 'Meetup' };
 
 const snapshotUrl = import.meta.env.PUBLIC_EVENTS_SNAPSHOT_URL || '';
 const activeGroupIds = upcomingGroupIds(snapshot as EventsSnapshot);
@@ -35,20 +33,14 @@ const upcomingByGroup = upcomingEvents(snapshot as EventsSnapshot)
   <section id="groups-directory" class="section section-soft" style="padding-top:3rem" data-snapshot-url={snapshotUrl}>
     <div class="container groups-grid">
       {userGroups.map((group) => {
-        const location = groupLocation(group);
-        const description = group.description
-          ?? `Comunidad local de AWS en ${location}. Sus actividades se publican en sus canales oficiales.`;
         const nextEvent = upcomingByGroup[group.id]?.[0];
-
         return (
           <article class="group-card" id={group.id}>
             <span class="group-selected-label">Grupo activo</span>
             <a class="group-map-return" href="#user-groups-map">{t('es', 'mapBack')}</a>
+            <GroupMark groupId={group.id} />
             <p class="group-region">{group.region}</p>
             <h2><a href={`#${group.id}`}>{group.name}</a></h2>
-            <p class="group-location">{group.city}</p>
-            <p class="group-description">{description}</p>
-
             <div class="group-events-note" data-group-events={group.id}>
               {nextEvent ? (
                 <>
@@ -58,42 +50,8 @@ const upcomingByGroup = upcomingEvents(snapshot as EventsSnapshot)
               ) : 'Sin próximos eventos anunciados'}
             </div>
 
-            {(group.organizers?.length || group.contact) && (
-              <details class="group-details">
-                <summary>Organización y contacto</summary>
-                <div class="group-details-content">
-                  {group.organizers?.length && (
-                    <div class="group-meta-block">
-                      <strong>Organización</strong>
-                      <ul>
-                        {group.organizers.map((organizer) => (
-                          <li>
-                            {organizer.url
-                              ? <a href={organizer.url} target="_blank" rel="noopener noreferrer">{organizer.name} ↗</a>
-                              : organizer.name}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {group.contact && (
-                    <div class="group-meta-block">
-                      <strong>Contacto</strong>
-                      <a href={group.contact.url}>{group.contact.label}</a>
-                    </div>
-                  )}
-                </div>
-              </details>
-            )}
-
             <div class="group-links">
               <a href={`/user-groups/${group.id}/`}>Ver eventos y actividad →</a>
-              {groupChannels(group, channelLabels).map((channel) => (
-                <a href={channel.url} target="_blank" rel="noopener noreferrer">{channel.label} ↗</a>
-              ))}
-              {Object.entries(group.socialLinks ?? {}).map(([network, url]) => (
-                <a href={url} target="_blank" rel="noopener noreferrer">{network}</a>
-              ))}
             </div>
           </article>
         );

@@ -2,7 +2,7 @@
 import { localeTag, t, type Locale } from '../lib/i18n';
 import { userGroups } from '../../config/user-groups';
 import { mapGroupHref, projectMapCoordinates } from '../lib/map';
-import { upcomingEvents } from '../lib/events';
+import { currentYearInSpain, groupEventsInYear, upcomingEvents } from '../lib/events';
 import type { CommunityEvent, EventsSnapshot } from '../lib/types';
 import snapshot from '../data/events.json';
 
@@ -53,6 +53,8 @@ const nextEventByGroup = new Map<string, CommunityEvent>();
 for (const event of upcomingEvents(snapshot as EventsSnapshot)) {
   if (!nextEventByGroup.has(event.userGroupId)) nextEventByGroup.set(event.userGroupId, event);
 }
+const statsYear = currentYearInSpain();
+const yearEventsLabel = (count: number) => t(locale, count === 1 ? 'mapYearEventsOne' : 'mapYearEvents', { count, year: statsYear });
 const eventDate = (event: CommunityEvent) => new Intl.DateTimeFormat(localeTag(locale), {
   weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: event.timezone,
 }).format(new Date(event.startDate));
@@ -69,7 +71,8 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
     activeSet.has(node.id) ? t(locale, 'mapUpcoming') : '',
     freshSet.has(node.id) ? t(locale, 'mapFresh') : '',
   ].filter(Boolean);
-  const base = t(locale, 'viewGroup', { name: node.name });
+  // With the detail card a node opens that card; without it, it is a plain link.
+  const base = t(locale, detail ? 'mapShowGroup' : 'viewGroup', { name: node.name });
   return statuses.length ? `${base} · ${statuses.join(' · ')}` : base;
 };
 ---
@@ -91,8 +94,6 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
     <g class="map-sky" aria-hidden="true">
       <rect x="0" y="0" width="680" height="500" fill={`url(#${id}-sky)`} />
       {stars.map(([x, y, r]) => <circle class="map-star" cx={x} cy={y} r={r} />)}
-      <path class="map-bat" transform="translate(548 118) scale(.9)" d="M0 4C-3 0-6-5-16-4C-13-1-13 2-11 5C-8 3-5 4-3 8L0 5L3 8C5 4 8 3 11 5C13 2 13-1 16-4C6-5 3 0 0 4Z" />
-      <path class="map-bat" transform="translate(88 112) scale(.65) rotate(-12)" d="M0 4C-3 0-6-5-16-4C-13-1-13 2-11 5C-8 3-5 4-3 8L0 5L3 8C5 4 8 3 11 5C13 2 13-1 16-4C6-5 3 0 0 4Z" />
     </g>
 
     <!-- Simplified from Natural Earth 1:50m public-domain boundary data. -->
@@ -116,7 +117,7 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
           data-group-id={node.id}
         >
           <g transform={`translate(${node.x.toFixed(1)} ${node.y.toFixed(1)})`}>
-            <circle class="node-hit" r="20" />
+            <circle class="node-hit" r="22" />
             <circle class="fresh-wave" r="10" />
             <circle class="pulse" r="15" />
             <circle class="node-ring" r="10" />
@@ -142,16 +143,20 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
       data-map-detail
       data-locale-tag={localeTag(locale)}
       data-label-upcoming={t(locale, 'mapUpcoming')}
+      data-year={statsYear}
+      data-label-year-events={t(locale, 'mapYearEvents')}
+      data-label-year-event-one={t(locale, 'mapYearEventsOne')}
       data-label-none={t(locale, 'mapNoEvents')}
       data-label-none-help={t(locale, 'mapNoEventsHelp')}
     >
       {nodes.map((node) => {
         const next = nextEventByGroup.get(node.id);
         return (
-          <article class="map-card" data-group-card={node.id} aria-labelledby={`${id}-${node.id}-title`} hidden>
+          <section class="map-card" data-group-card={node.id} aria-labelledby={`${id}-${node.id}-title`} hidden>
             <button type="button" class="map-card-close" data-map-close aria-label={t(locale, 'mapClose')}>×</button>
             <p class="map-card-region">{node.city === node.region ? node.region : `${node.city} · ${node.region}`}</p>
-            <h3 class="map-card-title" id={`${id}-${node.id}-title`}>{node.name}</h3>
+            <h2 class="map-card-title" id={`${id}-${node.id}-title`}>{node.name}</h2>
+            <p class="map-card-count" data-map-count>{yearEventsLabel(groupEventsInYear(snapshot as EventsSnapshot, node.id, statsYear))}</p>
             <div class="map-card-event" data-map-event>
               {next ? (
                 <>
@@ -167,7 +172,7 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
               )}
             </div>
             <a class="map-card-cta" href={groupHref(node.id)}>{t(locale, 'mapOpenGroup')} <span aria-hidden="true">→</span></a>
-          </article>
+          </section>
         );
       })}
     </div>
@@ -188,7 +193,7 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
 </figure>
 
 <script>
-  import { freshlyDiscoveredGroupIds, upcomingEvents, upcomingGroupIds } from '../lib/events';
+  import { currentYearInSpain, freshlyDiscoveredGroupIds, groupEventsInYear, upcomingEvents, upcomingGroupIds } from '../lib/events';
   import type { CommunityEvent, EventsSnapshot } from '../lib/types';
 
   const NO_BREAK = ' ';
@@ -211,7 +216,7 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
       line.classList.toggle('lit', active.has(line.dataset.from ?? '') || active.has(line.dataset.to ?? ''));
     }
     const next = nextEvents(snapshot);
-    for (const detail of document.querySelectorAll<HTMLElement>('[data-map-detail]')) renderEvents(detail, next);
+    for (const detail of document.querySelectorAll<HTMLElement>('[data-map-detail]')) renderEvents(detail, next, snapshot);
   };
 
   const element = (tag: string, className: string, text: string) => {
@@ -222,11 +227,15 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
   };
 
   // Rebuilds each card's event block from the refreshed snapshot (text nodes only, no innerHTML).
-  const renderEvents = (detail: HTMLElement, next: Map<string, CommunityEvent>) => {
-    const { labelUpcoming = '', labelNone = '', labelNoneHelp = '', localeTag = 'es-ES' } = detail.dataset;
+  const renderEvents = (detail: HTMLElement, next: Map<string, CommunityEvent>, snapshot: EventsSnapshot) => {
+    const { labelUpcoming = '', labelNone = '', labelNoneHelp = '', labelYearEvents = '', labelYearEventOne = '', localeTag = 'es-ES' } = detail.dataset;
+    const year = currentYearInSpain();
     for (const card of detail.querySelectorAll<HTMLElement>('[data-group-card]')) {
       const box = card.querySelector<HTMLElement>('[data-map-event]');
       if (!box) continue;
+      const count = groupEventsInYear(snapshot, card.dataset.groupCard ?? '', year);
+      const counter = card.querySelector<HTMLElement>('[data-map-count]');
+      if (counter) counter.textContent = (count === 1 ? labelYearEventOne : labelYearEvents).replace('{count}', String(count)).replace('{year}', String(year));
       const event = next.get(card.dataset.groupCard ?? '');
       box.replaceChildren();
       if (!event) {
@@ -246,19 +255,27 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
   };
 
   // Each node is a plain link to the group page, so it works without JS. With JS:
-  //  - mouse hover / keyboard focus show a light, non-interactive tooltip (click or Enter navigates);
-  //  - a touch tap opens a card with a "View group" button instead of navigating, and a second tap
-  //    on the same node does not navigate either.
+  //  - mouse hover / keyboard focus show a light, non-interactive tooltip;
+  //  - a click, tap or Enter pins the card with a "View group" button instead of navigating, on every
+  //    device; a second click on the same node does not navigate either.
   const EDGE = 4;
   const GAP = 14;
-  const TOUCH_POINTERS = new Set(['touch', 'pen']);
 
   for (const figure of document.querySelectorAll<HTMLElement>('.spain-map[data-detail]')) {
     const pop = figure.querySelector<HTMLElement>('[data-map-detail]');
     if (!pop) continue;
     const nodeOf = (target: EventTarget | null) => (target as Element | null)?.closest<SVGAElement>('.map-node[data-group-id]') ?? null;
 
+    // On phones a pinned card is a bottom sheet (see .map-pop in global.css): the map is too small to hold it,
+    // and the hero clips whatever hangs below it, which cut off the button.
+    const isSheet = () => pop.dataset.mode === 'popup' && matchMedia('(max-width: 768px)').matches;
+
     const place = (node: SVGAElement) => {
+      if (isSheet()) {
+        pop.style.left = '';
+        pop.style.top = '';
+        return;
+      }
       const area = figure.getBoundingClientRect();
       const dot = node.querySelector('.node-dot')!.getBoundingClientRect();
       const left = dot.left + dot.width / 2 - area.left - pop.offsetWidth / 2;
@@ -279,7 +296,11 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
 
     const show = (node: SVGAElement, mode: 'tip' | 'popup') => {
       const groupId = node.dataset.groupId ?? '';
-      for (const card of pop.querySelectorAll<HTMLElement>('[data-group-card]')) card.hidden = card.dataset.groupCard !== groupId;
+      for (const card of pop.querySelectorAll<HTMLElement>('[data-group-card]')) {
+        card.hidden = card.dataset.groupCard !== groupId;
+        // A pinned card is announced as a dialog; the hover tooltip stays a plain, non-interactive box.
+        if (!card.hidden && mode === 'popup') card.setAttribute('role', 'dialog'); else card.removeAttribute('role');
+      }
       pop.hidden = false;
       pop.dataset.mode = mode;
       pop.dataset.group = groupId;
@@ -309,10 +330,11 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
     figure.addEventListener('click', (event) => {
       const node = nodeOf(event.target);
       if (!node) return;
-      if (!TOUCH_POINTERS.has((event as PointerEvent).pointerType)) return; // mouse and keyboard follow the link
       event.preventDefault();
-      if (pop.dataset.mode === 'popup' && pop.dataset.group === node.dataset.groupId) return;
-      show(node, 'popup');
+      const alreadyPinned = pop.dataset.mode === 'popup' && pop.dataset.group === node.dataset.groupId;
+      if (!alreadyPinned) show(node, 'popup');
+      // Move focus into the card so keyboard and screen reader users land on its link; Escape returns to the node.
+      pop.querySelector<HTMLElement>(`[data-group-card="${node.dataset.groupId}"] .map-card-cta`)?.focus({ preventScroll: true });
     });
     pop.addEventListener('click', (event) => {
       if (!(event.target as Element).closest('[data-map-close]')) return;

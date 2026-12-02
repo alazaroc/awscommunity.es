@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currentYearInSpain, eventsInYear, yearEventTotal } from '../src/lib/events';
+import { currentYearInSpain, eventsInYear, groupEventsInYear, yearEventTotal } from '../src/lib/events';
 import { tCount, switchLocalePath, t } from '../src/lib/i18n';
 import type { CommunityEvent } from '../src/lib/types';
 
@@ -19,6 +19,29 @@ describe('eventsInYear', () => {
 
   it('uses the event time zone at the year boundary', () => {
     expect(eventsInYear({ events: [at('2025-12-31T23:30:00.000Z')] }, 2026)).toBe(1);
+  });
+});
+
+describe('groupEventsInYear', () => {
+  const event = (userGroupId: string, startDate: string, status: string) => ({ userGroupId, startDate, status, timezone: 'Europe/Madrid' }) as CommunityEvent;
+  const snapshot = {
+    events: [
+      event('madrid', '2026-03-10T18:00:00.000Z', 'PAST'),
+      event('madrid', '2026-12-10T18:00:00.000Z', 'AUTO_PUBLISHED'),
+      event('madrid', '2026-04-10T18:00:00.000Z', 'CANCELLED'),
+      event('madrid', '2026-05-10T18:00:00.000Z', 'PENDING_REVIEW'),
+      event('madrid', '2025-03-10T18:00:00.000Z', 'PAST'),
+      event('sevilla', '2026-03-10T18:00:00.000Z', 'PAST'),
+    ],
+  };
+
+  it('counts held and announced events of one group in the year', () => {
+    expect(groupEventsInYear(snapshot, 'madrid', 2026)).toBe(2);
+    expect(groupEventsInYear(snapshot, 'sevilla', 2026)).toBe(1);
+  });
+
+  it('returns 0 for a group without events', () => {
+    expect(groupEventsInYear(snapshot, 'galicia', 2026)).toBe(0);
   });
 });
 

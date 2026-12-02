@@ -21,7 +21,7 @@
   --sky: var(--ink);
   --land: var(--ink);
   --beacon: var(--accent);
-  --beacon-strong: var(--accent-light);
+  --beacon-strong: #1fb6a6; /* teal: groups with upcoming events, distinct from the orange base */
   --beacon-fresh: #ffffff;
   --legend-surface: rgba(255, 255, 255, .72);
   --fog: transparent;

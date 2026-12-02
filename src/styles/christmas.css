@@ -99,7 +99,6 @@
 [data-theme="christmas"] .hero h1,
 [data-theme="christmas"] .section-heading h2,
 [data-theme="christmas"] .groups-showcase h2,
-[data-theme="christmas"] .community-discovery h2,
 [data-theme="christmas"] .page-header h1,
 [data-theme="christmas"] .promo-copy h1,
 [data-theme="christmas"] .promo-copy h2 {
@@ -107,19 +106,11 @@
 }
 [data-theme="christmas"] .hero-lead,
 [data-theme="christmas"] .section-heading p,
-[data-theme="christmas"] .groups-showcase p,
-[data-theme="christmas"] .community-discovery-copy {
+[data-theme="christmas"] .groups-showcase p {
   text-shadow: 0 1px 10px rgba(var(--night-shadow), .8);
 }
 
-/* Red and white, the Christmas signature: candy-cane stripe under the header and a
-   scalloped snow cap on every card (it only paints inside the card's rounded box). */
-[data-theme="christmas"] .site-header { border-bottom-color: transparent; }
-[data-theme="christmas"] .site-header::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 4px; pointer-events: none;
-  background: repeating-linear-gradient(-45deg, #e5594f 0 10px, #f6f8f4 10px 20px);
-  opacity: .9;
-}
+/* Scalloped snow cap on every card (it only paints inside the card's rounded box). */
 [data-theme="christmas"] .event-card::after,
 [data-theme="christmas"] .group-card::after,
 [data-theme="christmas"] .impact-card::after {
@@ -169,7 +160,6 @@
 /* ---- Divider: snowy garland (shown on every divider, like Halloween's drip) ------- */
 .theme-divider-art-christmas { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
 [data-theme="christmas"] .theme-divider { height: clamp(3rem, 5vw, 4.5rem); background: transparent; }
-[data-theme="christmas"] .theme-divider-halloween-only { display: grid; }
 [data-theme="christmas"] .theme-divider-art-christmas { display: block; object-fit: contain; object-position: center; }
 [data-theme="christmas"] .theme-divider-line,
 [data-theme="christmas"] .theme-divider i { display: none; }
@@ -219,48 +209,46 @@
 [data-theme="christmas"] .xm-snow i:nth-child(11) { --x: 94%; --y: 46%; --size: 4px; --duration: 17s; --delay: -6s; }
 [data-theme="christmas"] .xm-snow i:nth-child(12) { --x: 18%; --y: 84%; --size: 4px; --duration: 19s; --delay: -10s; }
 
-/* Snowy ground in the side gutters, so the tree, gift and sign stand on something. It never
+/* Snowy ground in the side gutters, so the tree and sign stand on something. It never
    reaches the text column: its width follows the space left beside the 1180px container. */
 [data-theme="christmas"] .xm-ground { position: absolute; bottom: 0; height: clamp(34px, 6vh, 64px); width: clamp(0px, calc((100vw - 1180px) / 2 + 10px), 320px);
   background: radial-gradient(110% 130% at 50% 100%, #f7fbfe 0 58%, transparent 60%);
   filter: drop-shadow(0 -4px 10px rgba(130, 190, 220, .3)); }
-[data-theme="christmas"] .xm-ground-left { left: 0; }
-[data-theme="christmas"] .xm-ground-right { right: 0; }
+/* The inner edge fades out, so the snow melts into the night instead of ending in a hard vertical cut. */
+[data-theme="christmas"] .xm-ground-left { left: 0; -webkit-mask-image: linear-gradient(to right, #000 55%, transparent); mask-image: linear-gradient(to right, #000 55%, transparent); }
+[data-theme="christmas"] .xm-ground-right { right: 0; -webkit-mask-image: linear-gradient(to left, #000 55%, transparent); mask-image: linear-gradient(to left, #000 55%, transparent); }
+
+/* Snowy village behind everything, along the bottom edge. Low opacity so the copy that scrolls over it stays readable. */
+[data-theme="christmas"] .xm-village { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; opacity: .45; user-select: none; }
 
 /* ---- Artwork ------------------------------------------------------------------- */
 [data-theme="christmas"] .xm-assets { position: absolute; inset: 0; }
 [data-theme="christmas"] .xm-assets img { position: absolute; display: block; height: auto; user-select: none; }
 
-/* Moon wreath: top-right, large and soft (same slot as Halloween's moon). */
+/* Moon: top-right, below the header and banner (same band as every other theme's corner prop). */
 [data-theme="christmas"] .xm-moon {
-  top: -4%; right: 1%; width: clamp(180px, 23vw, 380px);
+  top: max(8.5rem, calc(var(--promo-bottom, 0px) + 1rem)); right: 1%; width: clamp(110px, 9vw, 160px);
   filter: drop-shadow(0 0 60px rgba(246, 213, 142, .4)) drop-shadow(0 0 120px rgba(80, 160, 150, .3));
 }
-/* Holly: top-left corner (the cobweb's slot). */
-/* Holly: left gutter below the banner; it only exists where the gutter beside the 1180px container is wide enough. */
-[data-theme="christmas"] .xm-holly { top: 8.5rem; left: 0; width: clamp(0px, calc((100vw - 1180px) / 2 - 10px), 140px); opacity: .92; filter: drop-shadow(0 0 18px rgba(0, 0, 0, .5)); }
-/* Tree: bottom-left, where Halloween has its dead tree. Like the holly it lives in the gutter beside the 1180px container, so it never covers copy. */
-[data-theme="christmas"] .xm-tree {
-  bottom: -2%; left: -1%; width: clamp(0px, calc((100vw - 1180px) / 2 - 10px), 260px);
+/* Santa: bottom-left, standing on the snow. He lives in the gutter beside the 1180px container, so he never covers copy. */
+[data-theme="christmas"] .xm-santa {
+  bottom: 0; left: 0; width: clamp(0px, calc((100vw - 1180px) / 2 - 6px), 200px);
   filter: drop-shadow(0 0 24px rgba(242, 194, 91, .3));
 }
-/* Gift: rests at the foot of the tree, only in the left gutter beside the 1180px container. */
-[data-theme="christmas"] .xm-gift {
-  bottom: -1%; left: 4px; width: clamp(0px, calc((100vw - 1180px) / 2 - 16px), 150px); z-index: 1;
-  filter: drop-shadow(0 0 22px rgba(242, 194, 91, .35));
-}
-@media (max-width: 1399px) { [data-theme="christmas"] .xm-assets .xm-gift { display: none; } }
 /* Deploy-freeze sign: bottom-right, the in-joke prop (the tombstone's slot). */
 [data-theme="christmas"] .xm-sign { bottom: -3%; right: 0; width: clamp(0px, calc((100vw - 1180px) / 2 + 30px), 190px); filter: drop-shadow(0 0 22px rgba(80, 160, 150, .35)); }
+/* Elf: sits in front of the sign's lower-left corner, as in the reference scene. */
+[data-theme="christmas"] .xm-elf { bottom: 0; right: clamp(0px, calc((100vw - 1180px) / 4), 100px); width: clamp(0px, calc((100vw - 1180px) / 4), 100px); filter: drop-shadow(0 0 16px rgba(0, 0, 0, .45)); }
 /* Sleigh crosses the sky slowly; parked out of view unless motion is allowed. */
-[data-theme="christmas"] .xm-assets .xm-sleigh { display: none; top: 16%; left: -20%; width: clamp(130px, 14vw, 230px); opacity: .9; filter: drop-shadow(0 0 16px rgba(242, 194, 91, .45)); will-change: transform; }
+[data-theme="christmas"] .xm-assets .xm-sleigh { display: none; top: 22%; left: -20%; width: clamp(190px, 19vw, 320px); opacity: 0; filter: drop-shadow(0 0 16px rgba(242, 194, 91, .45)); will-change: transform; }
 
 @media (max-width: 768px) {
-  [data-theme="christmas"] .xm-assets .xm-tree,
-  [data-theme="christmas"] .xm-assets .xm-gift,
-  [data-theme="christmas"] .xm-assets .xm-sign,
-  [data-theme="christmas"] .xm-assets .xm-sleigh { display: none; }
-  [data-theme="christmas"] .xm-assets .xm-moon { width: clamp(130px, 34vw, 180px); top: -2%; right: -3%; }
+  [data-theme="christmas"] .xm-assets .xm-santa,
+  [data-theme="christmas"] .xm-assets .xm-elf,
+  [data-theme="christmas"] .xm-assets .xm-sign { display: none; }
+  /* The sleigh stays (it only appears when motion is allowed), smaller and under the banner. */
+  [data-theme="christmas"] .xm-assets .xm-sleigh { top: 26%; width: 150px; }
+  [data-theme="christmas"] .xm-assets .xm-moon { top: max(5.5rem, calc(var(--promo-bottom, 0px) + .75rem)); right: -3%; width: clamp(90px, 26vw, 110px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -269,8 +257,8 @@
   [data-theme="christmas"] .xm-stars span:nth-child(3n) { animation-delay: 2.3s; }
   [data-theme="christmas"] .xm-snow i { top: -4vh; animation: xm-snow var(--duration) linear var(--delay) infinite; }
   [data-theme="christmas"] .xm-moon { animation: xm-glow 9s ease-in-out infinite; }
-  /* The tree lights beat in time with the map's fresh-wave, and only while a group has new activity. */
-  [data-theme="christmas"]:has(.map-node.is-fresh) .xm-tree { animation: xm-lights 2.6s ease-out infinite; }
+  /* Santa's glow beats in time with the map's fresh-wave, and only while a group has new activity. */
+  [data-theme="christmas"]:has(.map-node.is-fresh) .xm-santa { animation: xm-lights 2.6s ease-out infinite; }
   [data-theme="christmas"] .xm-assets .xm-sleigh { display: block; animation: xm-sleigh 80s linear infinite; }
   [data-theme="christmas"] .spain-map .map-node.has-event .node-dot { animation: xm-twinkle 3.2s ease-in-out infinite; }
   [data-theme="christmas"] .spain-map .map-node.is-fresh .fresh-wave { animation: xm-fresh-wave 2.6s ease-out infinite; }
@@ -283,10 +271,12 @@
     25% { filter: drop-shadow(0 0 22px rgba(242, 194, 91, .75)) drop-shadow(0 0 6px rgba(255, 245, 210, .6)); }
     100% { filter: drop-shadow(0 0 24px rgba(242, 194, 91, .3)); }
   }
+  /* One crossing every 80s: it enters and leaves fully off-screen and fades at both ends, so it is never seen half-cut at rest. */
   @keyframes xm-sleigh {
-    0% { transform: translate(0, 0) rotate(-4deg); }
-    50% { transform: translate(70vw, -5vh) rotate(-2deg); }
-    100% { transform: translate(140vw, 2vh) rotate(-4deg); }
+    0% { transform: translate(0, 0) rotate(-4deg); opacity: 0; }
+    3% { opacity: .9; }
+    30% { opacity: .9; }
+    34%, 100% { transform: translate(140vw, -3vh) rotate(-3deg); opacity: 0; }
   }
   @keyframes xm-fresh-wave {
     0% { transform: scale(1); opacity: .9; }

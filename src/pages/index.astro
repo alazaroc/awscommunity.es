@@ -9,12 +9,11 @@ import ThemeDivider from '../components/ThemeDivider.astro';
 import { communityDay, communityDayEditions } from '../../config/community-day';
 import { userGroups } from '../../config/user-groups';
 import { t, tCount } from '../lib/i18n';
-import { currentYearInSpain, yearEventTotal, upcomingEvents, upcomingGroupIds, freshlyDiscoveredGroupIds } from '../lib/events';
+import { currentYearInSpain, yearEventTotal, upcomingGroupIds, freshlyDiscoveredGroupIds } from '../lib/events';
 import type { EventsSnapshot } from '../lib/types';
 import snapshot from '../data/events.json';
 const groupCount = userGroups.length;
 const activeGroupIds = upcomingGroupIds(snapshot as EventsSnapshot);
-const upcomingCount = upcomingEvents(snapshot as EventsSnapshot).length;
 const statsYear = currentYearInSpain();
 const yearEventCount = yearEventTotal(snapshot as EventsSnapshot, communityDayEditions, statsYear);
 const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
@@ -23,10 +22,7 @@ const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
 <BaseLayout>
   <SectionNavigator />
   {communityDay.enabled && communityDay.promotionMode === 'banner' && (
-    <>
-      <CommunityDayPromo variant="banner" />
-      <ThemeDivider halloweenOnly />
-    </>
+    <CommunityDayPromo variant="banner" />
   )}
 
   {communityDay.enabled && communityDay.promotionMode === 'hero' ? (
@@ -38,11 +34,11 @@ const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
           <p class="eyebrow">La comunidad AWS en España</p>
           <h1 id="hero-title">Aprende. Comparte. <span>Conecta.</span></h1>
           <p class="hero-lead">Descubre qué está pasando en la comunidad AWS de toda España y encuentra personas con las que seguir aprendiendo.</p>
-          <div class="hero-stats" aria-label={t('es', 'heroStatsLabel')}>
-            <span>{t('es', 'heroStatGroups', { count: groupCount })}</span>
-            <span>{t('es', 'heroStatMembers')}</span>
-            <span>{tCount('es', 'heroStatEvents', yearEventCount, { count: yearEventCount, year: statsYear })}</span>
-          </div>
+          <ul class="hero-stats" role="list" aria-label={t('es', 'heroStatsLabel')}>
+            <li>{t('es', 'heroStatGroups', { count: groupCount })}</li>
+            <li>{t('es', 'heroStatMembers')}</li>
+            <li>{tCount('es', 'heroStatEvents', yearEventCount, { count: yearEventCount, year: statsYear })}</li>
+          </ul>
           <div class="hero-actions">
             <a class="button button-primary" href="/events">Explorar próximos eventos</a>
             <a class="button button-secondary" href="/user-groups">Encontrar mi User Group</a>
@@ -69,47 +65,5 @@ const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
   <ThemeDivider />
   <GroupsStrip />
 
-  <ThemeDivider />
-  <section id="home-community" data-home-section class="section section-dark home-section" aria-labelledby="groups-title">
-    <div class="container community-discovery">
-      <div class="community-discovery-content">
-        <p class="eyebrow">Cerca de ti</p>
-        <h2 id="groups-title">Una comunidad distribuida por toda España</h2>
-        <p class="community-discovery-copy">Conecta con profesionales, estudiantes y personas curiosas que comparten conocimiento de forma abierta.</p>
-        <a class="button button-accent" href="/user-groups">Conocer los {groupCount} User Groups</a>
-      </div>
-      <aside class="community-network-panel" aria-label={t('es', 'communityNetworkTitle')}>
-        <div class="community-network-art" aria-hidden="true">
-          <svg viewBox="0 0 420 220" role="presentation">
-            <path d="M62 151 128 78l86 71 73-108 72 86" />
-            <path d="m62 151 105-17 47 15 73-61" />
-            <path d="m128 78 86-7 73 47" />
-            <circle cx="62" cy="151" r="8" /><circle cx="128" cy="78" r="8" /><circle cx="214" cy="149" r="11" />
-            <circle cx="287" cy="41" r="8" /><circle cx="359" cy="127" r="8" /><circle cx="167" cy="134" r="6" />
-          </svg>
-        </div>
-        <p class="community-network-kicker">{t('es', 'communityNetworkTitle')}</p>
-        <p class="community-network-description">{t('es', 'communityNetworkDescription')}</p>
-        <div class="community-network-stats">
-          <span><strong>{groupCount}</strong>{t('es', 'communityNetworkGroups')}</span>
-          <span><strong>10k+</strong>{t('es', 'communityNetworkMembers')}</span>
-          <span><strong>{upcomingCount}</strong>{t('es', upcomingCount === 1 ? 'communityNetworkEventOne' : 'communityNetworkEvents')}</span>
-        </div>
-      </aside>
-    </div>
-  </section>
-
   {communityDay.enabled && <CommunityDayPromo variant="block" showAllEditionsLink />}
-
-  <ThemeDivider />
-  <section id="home-impact" data-home-section class="section section-soft home-section" aria-labelledby="impact-title">
-    <div class="container">
-      <div class="section-heading"><div><p class="eyebrow">Impacto colectivo</p><h2 id="impact-title">Construido por la comunidad</h2><p>Personas voluntarias creando espacios donde aprender y conectar durante todo el año.</p></div></div>
-      <div class="impact-grid">
-        <article class="impact-card"><strong>{groupCount}</strong><p>AWS User Groups conectando comunidades locales.</p></article>
-        <article class="impact-card"><strong>10k+</strong><p>Miembros compartiendo experiencia y conocimiento.</p></article>
-        <article class="impact-card"><strong>{communityDayEditions.length}</strong><p>Ediciones del AWS Community Day Spain desde 2023.</p></article>
-      </div>
-    </div>
-  </section>
 </BaseLayout>

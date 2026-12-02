@@ -1,4 +1,5 @@
 ---
+import BrandMark from './BrandMark.astro';
 import ThemeChip from './ThemeChip.astro';
 import LanguageChip from './LanguageChip.astro';
 import { localizedPath, t, type Locale } from '../lib/i18n';
@@ -16,24 +17,18 @@ const links = navLinks(locale, currentPath);
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href={localizedPath(locale, '/')} aria-label={t(locale, 'homeLabel')}>
-      <svg class="brand-mark" viewBox="0 0 42 42" aria-hidden="true">
-        <circle cx="21" cy="21" r="18" fill="none" stroke="currentColor" stroke-width="2" />
-        <circle cx="13" cy="19" r="3" />
-        <circle cx="27" cy="13" r="3" />
-        <circle cx="29" cy="28" r="3" />
-        <path d="M15.7 17.5 24.2 14M15.5 21l11 5.5M27.5 16l1 9" fill="none" stroke="currentColor" stroke-width="2" />
-      </svg>
+      <BrandMark />
       <span><strong>AWS Community</strong><small>Spain</small></span>
     </a>
     <div class="header-end">
-    <nav class="desktop-nav" aria-label={t(locale, 'navEvents')}>
+    <nav class="desktop-nav" aria-label={t(locale, 'navMain')}>
       {links.map((link) => <a href={link.href} aria-current={link.current ? 'page' : undefined}>{link.label}</a>)}
     </nav>
     <ThemeChip locale={locale} />
     <LanguageChip locale={locale} />
     <details class="mobile-nav" data-mobile-nav>
       <summary aria-label={t(locale, 'mobileMenu')}><span></span><span></span><span></span></summary>
-      <nav aria-label={t(locale, 'navEvents')}>
+      <nav aria-label={t(locale, 'navMain')}>
         {links.map((link) => <a href={link.href} aria-current={link.current ? 'page' : undefined}>{link.label}</a>)}
       </nav>
     </details>

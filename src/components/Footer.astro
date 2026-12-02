@@ -1,4 +1,5 @@
 ---
+import BrandMark from './BrandMark.astro';
 import { localizedPath, switchLocalePath, t, type Locale } from '../lib/i18n';
 
 interface Props {
@@ -12,11 +13,7 @@ const language = locale === 'es' ? 'en' : 'es';
   <div class="container footer-grid">
     <div>
       <a class="brand brand-light" href={localizedPath(locale, '/')}>
-        <svg class="brand-mark" viewBox="0 0 42 42" aria-hidden="true">
-          <circle cx="21" cy="21" r="18" fill="none" stroke="currentColor" stroke-width="2" />
-          <circle cx="13" cy="19" r="3" /><circle cx="27" cy="13" r="3" /><circle cx="29" cy="28" r="3" />
-          <path d="M15.7 17.5 24.2 14M15.5 21l11 5.5M27.5 16l1 9" fill="none" stroke="currentColor" stroke-width="2" />
-        </svg>
+      <BrandMark />
         <span><strong>AWS Community</strong><small>Spain</small></span>
       </a>
       <p>{t(locale, 'footerTagline')}</p>
@@ -32,7 +29,7 @@ const language = locale === 'es' ? 'en' : 'es';
       <a href="mailto:hello@awscommunity.es">{t(locale, 'footerContact')}</a>
       <a href="https://www.linkedin.com/company/awscommspain/" rel="me noreferrer">LinkedIn</a>
       <a href="https://www.youtube.com/@AWSCommunitySpain" rel="me noreferrer">YouTube</a>
-      <a class="footer-language" href={switchLocalePath(Astro.url.pathname, language)}>{language === 'en' ? 'Español' : 'English'}</a>
+      <a class="footer-language" href={switchLocalePath(Astro.url.pathname, language)} lang={language} hreflang={language}>{language === 'en' ? 'English' : 'Español'}</a>
     </div>
     <div>
       <h2>{t(locale, 'footerOpenSource')}</h2>

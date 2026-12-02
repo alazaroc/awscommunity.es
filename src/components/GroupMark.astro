@@ -1,0 +1,9 @@
+---
+interface Props {
+  groupId: string;
+}
+
+const { groupId } = Astro.props;
+const icon = `${import.meta.env.BASE_URL}groups/${groupId}.avif`.replace(/\/{2,}/g, '/');
+---
+<span class="group-mark" aria-hidden="true"><i style={`--group-icon: url(${icon})`}></i></span>

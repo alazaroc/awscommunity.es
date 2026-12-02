@@ -48,7 +48,7 @@ const config = {
 </div>
 
 <script>
-  import { shouldShowThemeHint } from '../lib/theme-chip';
+  import { shouldShowThemeHint, themeChoicesFromToday } from '../lib/theme-chip';
   import { setupChipMenu } from '../lib/chip-menu';
 
   interface ChipConfig {
@@ -73,6 +73,13 @@ const config = {
       hintEl?.remove();
       hintEl = null;
     };
+    // The built order is by calendar; show the running theme first and then the upcoming ones.
+    const menuEl = root.querySelector<HTMLElement>('[data-chip-menu]')!;
+    const nowTheme = runtime()?.resolveAuto() ?? 'default';
+    themeChoicesFromToday(new Date(), nowTheme).forEach((value) => {
+      const item = menuEl.querySelector(`[data-value="${value}"]`);
+      if (item) menuEl.append(item);
+    });
     const chipMenu = setupChipMenu(root, () => { dismissHint(); refresh(); });
     const items = chipMenu.items as HTMLButtonElement[];
 

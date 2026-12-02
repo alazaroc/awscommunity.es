@@ -21,6 +21,26 @@ const FIXED_THEMES_IN_CALENDAR_ORDER = THEMES
 export const THEME_CHOICES = ['auto', ...FIXED_THEMES_IN_CALENDAR_ORDER] as ['auto', ...ThemeName[]];
 export type ThemeChoice = 'auto' | ThemeName;
 
+const DAYS_PER_YEAR = 365;
+const MS_PER_DAY = 86_400_000;
+const dayOfYear = (month: number, day: number) => Date.UTC(2001, month - 1, day) / MS_PER_DAY;
+
+/**
+ * Menu order seen by the visitor: 'auto', the theme running today, then the others by how soon
+ * their window starts (the next one first). `current` is the theme auto mode resolves to today.
+ */
+export function themeChoicesFromToday(today: Date, current: string): ThemeChoice[] {
+  const todayIndex = dayOfYear(today.getMonth() + 1, today.getDate());
+  const daysUntilStart = (name: ThemeName) => {
+    const [month, day] = getThemeDefinition(name)!.window!.start.split('-').map(Number);
+    return (dayOfYear(month, day) - todayIndex + DAYS_PER_YEAR) % DAYS_PER_YEAR;
+  };
+  const themes = FIXED_THEMES_IN_CALENDAR_ORDER.filter((name) => name !== current);
+  themes.sort((a, b) => daysUntilStart(a) - daysUntilStart(b));
+  const first = FIXED_THEMES_IN_CALENDAR_ORDER.includes(current as ThemeName) ? [current as ThemeName] : [];
+  return ['auto', ...first, ...themes];
+}
+
 const THEME_ICONS: Record<ThemeName | 'auto', string> = {
   auto: '📅',
   default: '🎨',

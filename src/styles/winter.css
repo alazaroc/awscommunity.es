@@ -54,7 +54,6 @@
 /* ---- Divider: a ribbon of snowdrifts with icicles (AVIF) ------------------------- */
 .theme-divider-art-winter { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
 [data-theme="winter"] .theme-divider { height: clamp(2.75rem, 4.5vw, 4rem); background: transparent; }
-[data-theme="winter"] .theme-divider-halloween-only { display: grid; }
 [data-theme="winter"] .theme-divider-art-winter { display: block; object-fit: contain; object-position: center; }
 [data-theme="winter"] .theme-divider-line,
 [data-theme="winter"] .theme-divider i { display: none; }
@@ -96,16 +95,7 @@
   filter: drop-shadow(0 -6px 14px rgba(150, 195, 225, .35));
 }
 
-/* Artwork (AVIF). Like Christmas, side props live in the gutters beside the 1180px container
-   so they never cover copy; the snowflake and frost corner stay small and soft. */
-[data-theme="winter"] .wi-assets { position: absolute; inset: 0; }
-[data-theme="winter"] .wi-assets img { position: absolute; display: block; height: auto; user-select: none; }
-[data-theme="winter"] .wi-flake { top: 8.5rem; right: 2%; width: clamp(90px, 11vw, 190px); opacity: .85; filter: drop-shadow(0 0 18px rgba(120, 180, 230, .45)); }
-[data-theme="winter"] .wi-frost { top: 8.5rem; left: 0; width: clamp(0px, calc((100vw - 1180px) / 2 - 10px), 150px); opacity: .9; }
-[data-theme="winter"] .wi-snowman { bottom: 4px; left: 4px; width: clamp(0px, calc((100vw - 1180px) / 2 - 16px), 200px); filter: drop-shadow(0 6px 10px rgba(90, 140, 190, .35)); }
-[data-theme="winter"] .wi-sign { bottom: 2px; right: 0; width: clamp(0px, calc((100vw - 1180px) / 2 - 10px), 190px); filter: drop-shadow(0 6px 10px rgba(90, 140, 190, .35)); }
-@media (max-width: 1399px) { [data-theme="winter"] .wi-assets .wi-snowman, [data-theme="winter"] .wi-assets .wi-sign, [data-theme="winter"] .wi-assets .wi-frost { display: none; } }
-@media (max-width: 768px) { [data-theme="winter"] .wi-assets .wi-flake { width: clamp(70px, 20vw, 110px); } }
+/* Corner props use the shared .season-assets slots in themes.css. */
 
 @media (prefers-reduced-motion: no-preference) {
   [data-theme="winter"] .wi-snow i { top: -4vh; animation: wi-fall var(--duration) linear var(--delay) infinite; }
@@ -118,3 +108,7 @@
 @media (forced-colors: active) {
   [data-theme="winter"] .wi-atmo, .theme-divider-art-winter { display: none !important; }
 }
+
+/* Lighter blue so the dark label keeps AA contrast. */
+[data-theme="winter"] .button-accent { background: #5da0ea; }
+[data-theme="winter"] .button-accent:hover { background: #7db6f0; }

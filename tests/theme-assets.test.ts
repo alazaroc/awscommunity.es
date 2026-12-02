@@ -52,13 +52,21 @@ describe('seasonal theme assets', () => {
   });
 
   it('never loads a theme image eagerly: assets use data-theme-src and declare their theme', () => {
-    for (const component of ['src/components/HalloweenAtmosphere.astro', 'src/components/ChristmasAtmosphere.astro', 'src/components/WinterAtmosphere.astro', 'src/components/SeasonalAtmosphere.astro', 'src/components/ThemeDivider.astro']) {
+    for (const component of ['src/components/HalloweenAtmosphere.astro', 'src/components/ChristmasAtmosphere.astro', 'src/components/WinterAtmosphere.astro', 'src/components/SeasonalAtmosphere.astro', 'src/components/ThemeDivider.astro', 'src/components/ThemeCommunity.astro']) {
       const images = [...read(component).matchAll(/<img\b[^>]*>/g)].map((match) => match[0]);
       for (const image of images) {
         expect(image, component).toMatch(/data-theme-src=/);
         expect(image, component).toMatch(/data-theme-for="[a-z -]+"/);
         expect(image, component).not.toMatch(/\ssrc=/);
       }
+    }
+  });
+
+  it('ships one community illustration per seasonal theme within budget', () => {
+    const files = [...read('src/components/ThemeCommunity.astro').matchAll(/asset\('([^']+\.avif)'\)/g)].map((match) => match[1]);
+    expect(files).toHaveLength(5);
+    for (const file of files) {
+      expect(statSync(resolve(root, 'public/community', file)).size, file).toBeLessThanOrEqual(80_000);
     }
   });
 });
