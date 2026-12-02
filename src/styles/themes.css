@@ -466,8 +466,8 @@
 
 
 
-[data-theme="halloween"] .theme-divider { height: clamp(5rem, 7vw, 7rem); background: transparent; }
-[data-theme="halloween"] .theme-divider-art { display: block; width: 100%; height: 100%; object-fit: fill; object-position: center; opacity: 1; }
+[data-theme="halloween"] .theme-divider { height: clamp(4rem, 6vw, 6rem); background: transparent; }
+[data-theme="halloween"] .theme-divider-art { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; opacity: 1; }
 [data-theme="halloween"] .home-section { padding-top: clamp(1.25rem, 2.5vw, 2rem); }
 [data-theme="halloween"] .theme-divider-line,
 [data-theme="halloween"] .theme-divider i { display: none; }
