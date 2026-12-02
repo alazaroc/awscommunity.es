@@ -146,6 +146,7 @@ p { margin: 0; }
 .map-node .node-hit { fill: transparent; pointer-events: all; }
 .map-node .node-dot { fill: var(--accent); stroke: white; stroke-width: 2; transition: transform .18s ease, fill .18s ease; transform-box: fill-box; transform-origin: center; }
 .map-node .node-ring { fill: none; stroke: transparent; stroke-width: 2; transition: stroke .18s ease, stroke-width .18s ease, transform .18s ease; transform-box: fill-box; transform-origin: center; }
+.map-node .node-ghost { display: none; }
 .map-node .pulse { fill: rgba(255,153,0,.12); stroke: rgba(255,153,0,.45); stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: map-pulse 3s ease-in-out infinite; }
 /* Freshly-discovered activity: an expanding wave ring that only renders when the
    node carries .is-fresh. Hidden (and inert) everywhere by default; themes opt in. */

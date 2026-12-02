@@ -122,6 +122,11 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
             <circle class="pulse" r="15" />
             <circle class="node-ring" r="10" />
             <circle class="node-dot" r="6" style={`filter:url(#${id}-glow)`} />
+            <!-- Kiroween only: a small Kiro ghost replaces the dot (the dot stays in the DOM, invisible, for card positioning). -->
+            <g class="node-ghost" aria-hidden="true">
+              <path d="M-8 8V-1A8 8 0 0 1 8 -1V8L5.3 5.6L2.7 8L0 5.6L-2.7 8L-5.3 5.6Z" />
+              <circle cx="-3" cy="-1.5" r="1.4" /><circle cx="3" cy="-1.5" r="1.4" />
+            </g>
             {!detail && (
               <g class="map-tooltip" aria-hidden="true">
                 <rect x="-130" y="-60" width="260" height="44" rx="10" />
