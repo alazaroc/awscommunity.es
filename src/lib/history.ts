@@ -44,6 +44,9 @@ export function archiveByYear(events: CommunityEvent[], locale: Locale = 'es'): 
 /** City as the site writes it: one spelling per place (see canonicalCity). */
 export const cityLabel = canonicalCity;
 
+/** On a group's own page the group's city is implied, so only events held elsewhere name their city. */
+export const showsCity = (eventCity: string, groupCity?: string): boolean => !groupCity || canonicalCity(eventCity) !== canonicalCity(groupCity);
+
 export const shortDate = (event: CommunityEvent, locale: Locale = 'es') => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'es-ES', {
   day: 'numeric', month: 'short', timeZone: event.timezone,
 }).format(new Date(event.startDate)).replace('.', '');

@@ -8,7 +8,7 @@ import { communityDayEventEditions } from '../../config/community-day';
 import type { EventsSnapshot } from '../lib/types';
 import { archiveEvents, eventYear, isUpcoming } from '../lib/events';
 import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay } from '../lib/community-day-events';
-import { archiveByYear, cityLabel, currentYear, dayOfMonth } from '../lib/history';
+import { archiveByYear, cityLabel, currentYear, dayOfMonth, showsCity } from '../lib/history';
 import { canonicalCity } from '../lib/city';
 import { localeTag, localizedPath, t, type Locale } from '../lib/i18n';
 
@@ -16,6 +16,7 @@ interface Props { locale?: Locale; groupId?: string; }
 const { locale = 'es', groupId } = Astro.props;
 const typedSnapshot = snapshot as EventsSnapshot;
 const source = groupId ? typedSnapshot : withCommunityDay(typedSnapshot, communityDayEventEditions());
+const groupCity = userGroups.find((group) => group.id === groupId)?.city;
 const now = new Date();
 const events = archiveEvents(source, now, groupId);
 const years = archiveByYear(events, locale);
@@ -58,6 +59,7 @@ const countText = (total: number, upcoming: number) =>
 <event-archive
   data-snapshot-url={snapshotUrl}
   data-group-id={groupId ?? ''}
+  data-group-city={groupCity ?? ''}
   data-locale={locale}
   data-groups={JSON.stringify(groups)}
   data-editions={JSON.stringify(communityDayEventEditions())}
@@ -121,7 +123,7 @@ const countText = (total: number, upcoming: number) =>
                     )}
                     <a class="history-title" href={event.url} target="_blank" rel="noopener noreferrer">{event.title} <span aria-hidden="true">↗</span></a>
                     <p class="history-meta">
-                      <span class="history-city">{cityLabel(event.city)}</span>
+                      {showsCity(event.city, groupCity) && <span class="history-city">{cityLabel(event.city)}</span>}
                       {isUpcoming(event, now) && !event.allDay && <span>{time(event.startDate, event.timezone)}</span>}
                       {!groupId && (event.userGroupId === COMMUNITY_DAY_ID
                         ? <a href={localizedPath(locale, '/#home-community-day')}>{groups[COMMUNITY_DAY_ID]}</a>
@@ -141,7 +143,7 @@ const countText = (total: number, upcoming: number) =>
 <script>
   import { archiveEvents, eventYear, filterEvents, isUpcoming, parseEventsSnapshot } from '../lib/events';
   import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay, type CommunityDayEdition } from '../lib/community-day-events';
-  import { archiveByYear, cityLabel, currentYear, dayOfMonth } from '../lib/history';
+  import { archiveByYear, cityLabel, currentYear, dayOfMonth, showsCity } from '../lib/history';
 import { canonicalCity } from '../lib/city';
   import { loadSnapshot } from '../lib/snapshot-client';
   import { localeTag, localizedPath, type Locale } from '../lib/i18n';
@@ -167,12 +169,14 @@ import { canonicalCity } from '../lib/city';
     private source?: EventsSnapshot;
     private locale: Locale = 'es';
     private groupId = '';
+    private groupCity = '';
     private groups: Record<string, string> = {};
     private copy = {} as Copy;
 
     connectedCallback() {
       this.locale = this.dataset.locale === 'en' ? 'en' : 'es';
       this.groupId = this.dataset.groupId ?? '';
+      this.groupCity = this.dataset.groupCity ?? '';
       this.groups = JSON.parse(this.dataset.groups ?? '{}');
       this.copy = JSON.parse(this.dataset.copy ?? '{}');
       this.source = parseEventsSnapshot(JSON.parse(this.dataset.static ?? '{}'));
@@ -296,7 +300,7 @@ import { canonicalCity } from '../lib/city';
       arrow.setAttribute('aria-hidden', 'true');
       title.append(arrow);
       const meta = element('p', 'history-meta');
-      meta.append(element('span', 'history-city', cityLabel(event.city)));
+      if (showsCity(event.city, this.groupCity)) meta.append(element('span', 'history-city', cityLabel(event.city)));
       if (upcoming && !event.allDay) {
         meta.append(element('span', '', new Intl.DateTimeFormat(localeTag(this.locale), { hour: '2-digit', minute: '2-digit', timeZone: event.timezone }).format(new Date(event.startDate))));
       }

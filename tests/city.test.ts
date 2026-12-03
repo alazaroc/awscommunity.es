@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { canonicalCity } from '../src/lib/city';
+import { showsCity } from '../src/lib/history';
 import { filterEvents } from '../src/lib/events';
 import type { CommunityEvent } from '../src/lib/types';
 
@@ -27,4 +28,13 @@ describe('city filter', () => {
     const events = [event('Alacant'), event('Alicante'), event('Madrid')];
     expect(filterEvents(events, { city: 'Alicante' })).toHaveLength(2);
   });
+});
+
+describe('showsCity', () => {
+  it('names every city outside a group page', () => expect(showsCity('Madrid')).toBe(true));
+  it('hides the group city, whatever its spelling', () => {
+    expect(showsCity('Alacant', 'Alicante')).toBe(false);
+    expect(showsCity('Burjassot', 'Valencia')).toBe(false);
+  });
+  it('keeps events held elsewhere', () => expect(showsCity('Gijón', 'Madrid')).toBe(true));
 });
