@@ -1,0 +1,303 @@
+---
+// Every event, announced and already held, newest first and grouped by year and month, with one set of
+// filters for all of them. Announced events are shown lighter with an "Upcoming" label. The static HTML is
+// the fallback; the browser re-renders it from the live S3 snapshot and applies the filters.
+import snapshot from '../data/events.json';
+import { userGroups } from '../../config/user-groups';
+import { communityDayEventEditions } from '../../config/community-day';
+import type { EventsSnapshot } from '../lib/types';
+import { archiveEvents, eventYear, isUpcoming } from '../lib/events';
+import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay } from '../lib/community-day-events';
+import { archiveByYear, cityLabel, currentYear, dayOfMonth } from '../lib/history';
+import { localeTag, localizedPath, t, type Locale } from '../lib/i18n';
+
+interface Props { locale?: Locale; groupId?: string; }
+const { locale = 'es', groupId } = Astro.props;
+const typedSnapshot = snapshot as EventsSnapshot;
+const source = groupId ? typedSnapshot : withCommunityDay(typedSnapshot, communityDayEventEditions());
+const now = new Date();
+const events = archiveEvents(source, now, groupId);
+const years = archiveByYear(events, locale);
+const thisYear = currentYear(now);
+const groups: Record<string, string> = { ...Object.fromEntries(userGroups.map((group) => [group.id, group.name])), [COMMUNITY_DAY_ID]: 'AWS Community Day Spain' };
+const groupOptions = Object.entries(groups).filter(([id]) => events.some((event) => event.userGroupId === id));
+const cityOptions = [...new Set(events.map((event) => event.city))].sort((a, b) => cityLabel(a).localeCompare(cityLabel(b), localeTag(locale)));
+const yearOptions = [...new Set(events.map(eventYear))];
+const snapshotUrl = import.meta.env.PUBLIC_EVENTS_SNAPSHOT_URL || '';
+const time = (iso: string, timezone: string) => new Intl.DateTimeFormat(localeTag(locale), { hour: '2-digit', minute: '2-digit', timeZone: timezone }).format(new Date(iso));
+const updated = new Intl.DateTimeFormat(localeTag(locale), { dateStyle: 'medium', timeZone: 'Europe/Madrid' }).format(new Date(typedSnapshot.generatedAt));
+const upcomingCount = events.filter((event) => isUpcoming(event, now)).length;
+const copy = {
+  upcoming: t(locale, 'archiveUpcoming'),
+  count: t(locale, 'filterResults'),
+  countOne: t(locale, 'filterResultsOne'),
+  countUpcoming: t(locale, 'archiveUpcomingCount'),
+  countUpcomingOne: t(locale, 'archiveUpcomingCountOne'),
+  noResults: t(locale, 'noFilterResults'),
+  empty: t(locale, groupId ? 'noPast' : 'noRecent'),
+  updated: t(locale, 'snapshotUpdated'),
+  allGroups: t(locale, 'allGroups'),
+  allCities: t(locale, 'allCities'),
+  allYears: t(locale, 'allYears'),
+};
+const eventCount = (count: number) => (count === 1 ? copy.countOne : copy.count).replace('{count}', String(count));
+const countText = (total: number, upcoming: number) =>
+  [eventCount(total), upcoming ? (upcoming === 1 ? copy.countUpcomingOne : copy.countUpcoming).replace('{count}', String(upcoming)) : ''].filter(Boolean).join(' · ');
+---
+
+<event-archive
+  data-snapshot-url={snapshotUrl}
+  data-group-id={groupId ?? ''}
+  data-locale={locale}
+  data-groups={JSON.stringify(groups)}
+  data-editions={JSON.stringify(communityDayEventEditions())}
+  data-static={JSON.stringify(source)}
+  data-copy={JSON.stringify(copy)}
+>
+  <form class="archive-filters" data-archive-filters role="search">
+    <label class="filter-search">
+      <span>{t(locale, 'searchEvents')}</span>
+      <input type="search" name="query" placeholder={t(locale, 'searchPlaceholder')} autocomplete="off" />
+    </label>
+    {!groupId && (
+      <label>
+        <span>{t(locale, 'filterGroup')}</span>
+        <select name="group">
+          <option value="">{copy.allGroups}</option>
+          {groupOptions.map(([id, name]) => <option value={id}>{name}</option>)}
+        </select>
+      </label>
+    )}
+    <label>
+      <span>{t(locale, 'filterCity')}</span>
+      <select name="city">
+        <option value="">{copy.allCities}</option>
+        {cityOptions.map((city) => <option value={city}>{cityLabel(city)}</option>)}
+      </select>
+    </label>
+    <label>
+      <span>{t(locale, 'filterYear')}</span>
+      <select name="year">
+        <option value="">{copy.allYears}</option>
+        {yearOptions.map((year) => <option value={year}>{year}</option>)}
+      </select>
+    </label>
+    <button type="reset" class="filter-reset">{t(locale, 'clearFilters')}</button>
+  </form>
+  <p class="archive-status">
+    <span data-archive-count aria-live="polite">{countText(events.length, upcomingCount)}</span>
+    <span>{copy.updated}: <time data-archive-updated datetime={typedSnapshot.generatedAt}>{updated}</time></span>
+  </p>
+
+  <div class="history-timeline">
+    {years.length === 0 ? (
+      <div class="empty-state"><span aria-hidden="true">○</span><p><strong>{copy.empty}</strong></p></div>
+    ) : years.map((year, index) => (
+      <details class="history-year" data-year={year.year} open={index === 0 || year.year >= thisYear}>
+        <summary>{year.year} <small>{eventCount(year.count)}</small></summary>
+        {year.months.map((month) => (
+          <section class="history-month" aria-label={month.label}>
+            <h3 class="events-month">{month.label}</h3>
+            <ol>
+              {month.events.map((event) => (
+                <li class:list={{ 'is-community-day': isCommunityDayEvent(event), 'is-upcoming': isUpcoming(event, now) }}>
+                  <time class="history-day" datetime={event.startDate}>{dayOfMonth(event, locale)}</time>
+                  <div>
+                    {(isUpcoming(event, now) || isCommunityDayEvent(event)) && (
+                      <p class="history-badges">
+                        {isUpcoming(event, now) && <span class="upcoming-badge">{copy.upcoming}</span>}
+                        {isCommunityDayEvent(event) && <span class="community-day-badge">AWS Community Day</span>}
+                      </p>
+                    )}
+                    <a class="history-title" href={event.url} target="_blank" rel="noopener noreferrer">{event.title} <span aria-hidden="true">↗</span></a>
+                    <p class="history-meta">
+                      <span class="history-city">{cityLabel(event.city)}</span>
+                      {isUpcoming(event, now) && !event.allDay && <span>{time(event.startDate, event.timezone)}</span>}
+                      {!groupId && (event.userGroupId === COMMUNITY_DAY_ID
+                        ? <a href={localizedPath(locale, '/#home-community-day')}>{groups[COMMUNITY_DAY_ID]}</a>
+                        : <a href={localizedPath(locale, `/user-groups/${event.userGroupId}/`)}>{groups[event.userGroupId] ?? event.userGroupId}</a>)}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </details>
+    ))}
+  </div>
+</event-archive>
+
+<script>
+  import { archiveEvents, eventYear, filterEvents, isUpcoming, parseEventsSnapshot } from '../lib/events';
+  import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay, type CommunityDayEdition } from '../lib/community-day-events';
+  import { archiveByYear, cityLabel, currentYear, dayOfMonth } from '../lib/history';
+  import { loadSnapshot } from '../lib/snapshot-client';
+  import { localeTag, localizedPath, type Locale } from '../lib/i18n';
+  import type { CommunityEvent, EventsSnapshot } from '../lib/types';
+
+  interface Copy { upcoming: string; count: string; countOne: string; countUpcoming: string; countUpcomingOne: string; noResults: string; empty: string; updated: string; allGroups: string; allCities: string; allYears: string }
+
+  function element<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function anchor(href: string, text: string, external = false): HTMLAnchorElement {
+    const link = element('a', '', text);
+    link.href = href;
+    if (external) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+    return link;
+  }
+
+  class EventArchive extends HTMLElement {
+    private source?: EventsSnapshot;
+    private locale: Locale = 'es';
+    private groupId = '';
+    private groups: Record<string, string> = {};
+    private copy = {} as Copy;
+
+    connectedCallback() {
+      this.locale = this.dataset.locale === 'en' ? 'en' : 'es';
+      this.groupId = this.dataset.groupId ?? '';
+      this.groups = JSON.parse(this.dataset.groups ?? '{}');
+      this.copy = JSON.parse(this.dataset.copy ?? '{}');
+      this.source = parseEventsSnapshot(JSON.parse(this.dataset.static ?? '{}'));
+      const form = this.querySelector<HTMLFormElement>('[data-archive-filters]');
+      form?.addEventListener('input', () => this.render());
+      form?.addEventListener('change', () => this.render());
+      form?.addEventListener('submit', (event) => event.preventDefault());
+      form?.addEventListener('reset', () => requestAnimationFrame(() => this.render()));
+      // The page may be older than today: re-split announced and held events with the current date.
+      this.render();
+      const url = this.dataset.snapshotUrl;
+      if (!url) return;
+      const editions = JSON.parse(this.dataset.editions ?? '[]') as CommunityDayEdition[];
+      loadSnapshot(url).then((snapshot) => {
+        if (!snapshot) return;
+        this.source = this.groupId ? snapshot : withCommunityDay(snapshot, editions);
+        const updated = this.querySelector<HTMLTimeElement>('[data-archive-updated]');
+        if (updated) {
+          updated.dateTime = snapshot.generatedAt;
+          updated.textContent = new Intl.DateTimeFormat(localeTag(this.locale), { dateStyle: 'medium', timeZone: 'Europe/Madrid' }).format(new Date(snapshot.generatedAt));
+        }
+        this.refreshOptions();
+        this.render();
+      });
+    }
+
+    private eventCount(count: number): string {
+      return (count === 1 ? this.copy.countOne : this.copy.count).replace('{count}', String(count));
+    }
+
+    private events(): CommunityEvent[] {
+      return this.source ? archiveEvents(this.source, new Date(), this.groupId || undefined) : [];
+    }
+
+    private refreshOptions() {
+      const events = this.events();
+      const fill = (name: string, all: string, values: [string, string][]) => {
+        const select = this.querySelector<HTMLSelectElement>(`select[name="${name}"]`);
+        if (!select) return;
+        const current = select.value;
+        select.replaceChildren(new Option(all, ''), ...values.map(([value, label]) => new Option(label, value)));
+        select.value = values.some(([value]) => value === current) ? current : '';
+      };
+      fill('group', this.copy.allGroups, Object.entries(this.groups).filter(([id]) => events.some((event) => event.userGroupId === id)));
+      fill('city', this.copy.allCities, [...new Set(events.map((event) => event.city))]
+        .sort((a, b) => cityLabel(a).localeCompare(cityLabel(b), localeTag(this.locale)))
+        .map((city) => [city, cityLabel(city)]));
+      fill('year', this.copy.allYears, [...new Set(events.map(eventYear))].map((year) => [String(year), String(year)]));
+    }
+
+    private render() {
+      const form = this.querySelector<HTMLFormElement>('[data-archive-filters]');
+      const data = new FormData(form ?? undefined);
+      const value = (name: string) => String(data.get(name) ?? '');
+      const filtering = ['query', 'group', 'city', 'year'].some((name) => value(name).trim());
+      const now = new Date();
+      const selected = filterEvents(this.events(), {
+        query: value('query'),
+        userGroupId: value('group') || undefined,
+        city: value('city') || undefined,
+        year: Number(value('year')) || undefined,
+        groupNames: this.groups,
+      });
+      const upcoming = selected.filter((event) => isUpcoming(event, now)).length;
+      const count = this.querySelector('[data-archive-count]');
+      if (count) {
+        count.textContent = selected.length
+          ? [this.eventCount(selected.length), upcoming ? (upcoming === 1 ? this.copy.countUpcomingOne : this.copy.countUpcoming).replace('{count}', String(upcoming)) : ''].filter(Boolean).join(' · ')
+          : this.copy.noResults;
+      }
+      const timeline = this.querySelector('.history-timeline');
+      const openBefore = new Map([...this.querySelectorAll<HTMLDetailsElement>('details[data-year]')].map((node) => [node.dataset.year, node.open]));
+      const thisYear = currentYear(now);
+      const years = archiveByYear(selected, this.locale).map((year, index) => {
+        const details = element('details', 'history-year');
+        details.dataset.year = String(year.year);
+        details.open = filtering || (openBefore.get(String(year.year)) ?? (index === 0 || year.year >= thisYear));
+        const summary = element('summary', '', `${year.year} `);
+        summary.append(element('small', '', this.eventCount(year.count)));
+        details.append(summary);
+        for (const month of year.months) {
+          const section = element('section', 'history-month');
+          section.setAttribute('aria-label', month.label);
+          const list = element('ol');
+          list.append(...month.events.map((event) => this.item(event, now)));
+          section.append(element('h3', 'events-month', month.label), list);
+          details.append(section);
+        }
+        return details;
+      });
+      if (years.length) timeline?.replaceChildren(...years);
+      else {
+        const empty = element('div', 'empty-state');
+        const text = element('p');
+        text.append(element('strong', '', filtering ? this.copy.noResults : this.copy.empty));
+        const icon = element('span', '', '○');
+        icon.setAttribute('aria-hidden', 'true');
+        empty.append(icon, text);
+        timeline?.replaceChildren(empty);
+      }
+    }
+
+    private item(event: CommunityEvent, now: Date): HTMLLIElement {
+      const upcoming = isUpcoming(event, now);
+      const communityDay = isCommunityDayEvent(event);
+      const item = element('li');
+      item.classList.toggle('is-upcoming', upcoming);
+      item.classList.toggle('is-community-day', communityDay);
+      const day = element('time', 'history-day', dayOfMonth(event, this.locale));
+      day.dateTime = event.startDate;
+      const body = element('div');
+      if (upcoming || communityDay) {
+        const badges = element('p', 'history-badges');
+        if (upcoming) badges.append(element('span', 'upcoming-badge', this.copy.upcoming));
+        if (communityDay) badges.append(element('span', 'community-day-badge', 'AWS Community Day'));
+        body.append(badges);
+      }
+      const title = anchor(event.url, `${event.title} `, true);
+      title.className = 'history-title';
+      const arrow = element('span', '', '↗');
+      arrow.setAttribute('aria-hidden', 'true');
+      title.append(arrow);
+      const meta = element('p', 'history-meta');
+      meta.append(element('span', 'history-city', cityLabel(event.city)));
+      if (upcoming && !event.allDay) {
+        meta.append(element('span', '', new Intl.DateTimeFormat(localeTag(this.locale), { hour: '2-digit', minute: '2-digit', timeZone: event.timezone }).format(new Date(event.startDate))));
+      }
+      if (!this.groupId) {
+        meta.append(event.userGroupId === COMMUNITY_DAY_ID
+          ? anchor(localizedPath(this.locale, '/#home-community-day'), this.groups[COMMUNITY_DAY_ID] ?? '')
+          : anchor(localizedPath(this.locale, `/user-groups/${encodeURIComponent(event.userGroupId)}/`), this.groups[event.userGroupId] ?? event.userGroupId));
+      }
+      body.append(title, meta);
+      item.append(day, body);
+      return item;
+    }
+  }
+  if (!customElements.get('event-archive')) customElements.define('event-archive', EventArchive);
+</script>

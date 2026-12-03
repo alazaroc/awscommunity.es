@@ -29,6 +29,7 @@ for (const event of upcomingEvents(snapshot as EventsSnapshot)) {
       <div>
         <p class="eyebrow">{t(locale, 'groupsStripEyebrow')}</p>
         <h2 id="groups-strip-title">{t(locale, 'groupsStripTitle')}</h2>
+        <p>{t(locale, 'groupsStripLead')}</p>
       </div>
     </div>
     <ThemeCommunity />
@@ -40,10 +41,12 @@ for (const event of upcomingEvents(snapshot as EventsSnapshot)) {
           <li>
             <a class="groups-strip-card" href={localizedPath(locale, `/user-groups/${group.id}`)}>
               <GroupMark groupId={group.id} />
-              <strong>{group.city}</strong>
-              {group.region !== group.city && (<><span class="sr-only">, </span><small>{group.region}</small></>)}
-              <span class="groups-strip-count" data-group-count={group.id}><b>{count}</b> <span>{yearUnit(count)}</span></span>
-              {next && <span class="groups-strip-next">{`${t(locale, 'groupsStripNext')} · ${shortDate(next, locale)}`}</span>}
+              <span class="groups-strip-text">
+                <strong>{group.city}</strong>
+                <small>{group.region !== group.city ? group.region : group.name}</small>
+                <span class="groups-strip-count" data-group-count={group.id}><b>{count}</b> <span>{yearUnit(count)}</span></span>
+                {next && <span class="groups-strip-next">{`${t(locale, 'groupsStripNext')} · ${shortDate(next, locale)}`}</span>}
+              </span>
             </a>
           </li>
         );

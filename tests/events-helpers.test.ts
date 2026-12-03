@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eventMonthKey, filterEvents, upcomingEvents, upcomingGroupIds, freshlyDiscoveredGroupIds } from '../src/lib/events';
+import { archiveEvents, filterEvents, upcomingEvents, upcomingGroupIds, freshlyDiscoveredGroupIds } from '../src/lib/events';
 import type { CommunityEvent } from '../src/lib/types';
 
 const now = new Date('2026-06-01T00:00:00Z');
@@ -57,14 +57,31 @@ describe('event filters', () => {
     expect(filterEvents(events, { query: 'CAMPUS' }).map((item) => item.id)).toEqual(['madrid']);
   });
 
-  it('combines group, city and local month filters', () => {
-    expect(eventMonthKey(events[1])).toBe('2026-08');
-    expect(filterEvents(events, { userGroupId: 'malaga', city: 'Málaga', month: '2026-08', groupNames: groups }).map((item) => item.id)).toEqual(['malaga']);
-    expect(filterEvents(events, { userGroupId: 'malaga', month: '2026-09', groupNames: groups })).toEqual([]);
+  it('combines group, city and year filters', () => {
+    expect(filterEvents(events, { userGroupId: 'malaga', city: 'Málaga', year: 2026, groupNames: groups }).map((item) => item.id)).toEqual(['malaga']);
+    expect(filterEvents(events, { userGroupId: 'malaga', year: 2025, groupNames: groups })).toEqual([]);
   });
 
   it('returns all events when filters are cleared', () => {
     expect(filterEvents(events, { groupNames: groups })).toEqual(events);
+  });
+});
+
+describe('archiveEvents', () => {
+  it('joins announced and held events newest first, without cancelled or pending ones', () => {
+    const snapshot = { events: [
+      event({ id: 'held', status: 'PAST', startDate: '2026-03-01T18:00:00+01:00' }),
+      event({ id: 'next', startDate: '2026-07-01T18:00:00+02:00' }),
+      event({ id: 'later', startDate: '2026-09-01T18:00:00+02:00' }),
+      event({ id: 'pending', status: 'PENDING_REVIEW' }),
+      event({ id: 'cancelled', status: 'CANCELLED', startDate: '2026-02-01T18:00:00+01:00' }),
+    ] };
+    expect(archiveEvents(snapshot, now).map((e) => e.id)).toEqual(['later', 'next', 'held']);
+  });
+
+  it('keeps only one group when asked', () => {
+    const snapshot = { events: [event({ id: 'm' }), event({ id: 'b', userGroupId: 'barcelona' })] };
+    expect(archiveEvents(snapshot, now, 'barcelona').map((e) => e.id)).toEqual(['b']);
   });
 });
 

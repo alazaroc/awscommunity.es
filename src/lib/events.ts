@@ -74,18 +74,10 @@ export function upcomingEvents(
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
 }
 
-/** Calendar month key in the event's own time zone, used by the month filter. */
-export function eventMonthKey(event: CommunityEvent): string {
-  const parts = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: event.timezone }).formatToParts(new Date(event.startDate));
-  const year = parts.find((part) => part.type === 'year')?.value ?? '';
-  const month = parts.find((part) => part.type === 'month')?.value ?? '';
-  return `${year}-${month}`;
-}
-
 export interface EventFilterOptions {
   userGroupId?: string;
   city?: string;
-  month?: string;
+  year?: number;
   query?: string;
   groupNames?: Record<string, string>;
 }
@@ -100,7 +92,7 @@ export function filterEvents(events: CommunityEvent[], options: EventFilterOptio
   return events.filter((event) => {
     if (options.userGroupId && event.userGroupId !== options.userGroupId) return false;
     if (options.city && event.city !== options.city) return false;
-    if (options.month && eventMonthKey(event) !== options.month) return false;
+    if (options.year && eventYear(event) !== options.year) return false;
     if (!query) return true;
     const haystack = searchValue([
       event.title,
@@ -167,6 +159,23 @@ export function pastEvents(
       (!since || new Date(event.startDate) >= since),
     )
     .sort((a, b) => b.startDate.localeCompare(a.startDate));
+}
+
+/** Whether an event has not ended yet: announced and still to come (or happening now). */
+export const isUpcoming = (event: CommunityEvent, now: Date = new Date()) => !hasEnded(event, now);
+
+/**
+ * Every event the archive shows, newest first: the announced upcoming ones and those already held.
+ * Cancelled and pending-review events are left out, as in the history.
+ */
+export function archiveEvents(
+  snapshot: Pick<EventsSnapshot, 'events'>,
+  now: Date = new Date(),
+  groupId?: string,
+): CommunityEvent[] {
+  const upcoming = upcomingEvents(snapshot, now, groupId);
+  const held = pastEvents(snapshot, now, { groupId });
+  return [...upcoming, ...held].sort((a, b) => b.startDate.localeCompare(a.startDate));
 }
 
 /** Calendar year of an event's start, in the event's own time zone. */

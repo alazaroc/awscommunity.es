@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { groupByMonth, pastEvents, yearActivity } from '../src/lib/events';
-import { archiveByYear, cityLabel, eventPlace, historyByYear, speakerNames, yearCaption } from '../src/lib/history';
+import { archiveByYear, cityLabel, historyByYear } from '../src/lib/history';
 import type { CommunityEvent } from '../src/lib/types';
 
 const event = (id: string, startDate: string, overrides: Partial<CommunityEvent> = {}): CommunityEvent => ({
@@ -104,14 +104,6 @@ describe('history presentation helpers', () => {
       [2026, ['a', 'b']],
       [2025, ['c']],
     ]);
-  });
-
-  it('formats captions, places and speakers without inventing data', () => {
-    expect(yearCaption(2026, 1)).toBe('2026 · 1 evento');
-    expect(yearCaption(2026, 7)).toBe('2026 · 7 eventos');
-    expect(eventPlace(event('a', '2026-03-01T17:00:00.000Z', { venue: 'Impact Hub' }))).toBe('Impact Hub · Zaragoza');
-    expect(eventPlace(event('a', '2026-03-01T17:00:00.000Z'))).toBe('Zaragoza');
-    expect(speakerNames(event('a', '2026-03-01T17:00:00.000Z'))).toBe('');
   });
 
   it('keeps every year in the archive, newest first, with months inside each year', () => {

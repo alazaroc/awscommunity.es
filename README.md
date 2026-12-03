@@ -47,7 +47,7 @@ User Groups publish on different channels (Meetup and their own sites), which ma
 
 - **Upcoming events** discovered daily from public sources, with history since 2026.
 - **Interactive map and a card per User Group on the home page** (the directory), with the number of events in the current year; keyboard accessible and working without JavaScript.
-- **Event history**: a page per User Group (`/user-groups/<id>/`) with its past events by year, plus the current year's community-wide totals and, on `/events/`, the full history of every year (the current year open, earlier years kept). AWS Community Day appears there highlighted, with its date and city, from `config/community-day.ts`; see the Community Day section below. Like the upcoming agenda, they are refreshed in the browser from the live S3 snapshot (the static HTML is only the no-JavaScript fallback), so events move into the history as soon as they end, with no rebuild.
+- **Event archive**: `/events/` lists every event, announced and already held, newest first by year and month, with one set of filters (search, group, city, year). Announced events are shown lighter and marked as upcoming. Each User Group page (`/user-groups/<id>/`) shows the same archive for that group, plus its yearly and total counts. AWS Community Day appears highlighted, with its date and city, from `config/community-day.ts`; see the Community Day section below. Everything is refreshed in the browser from the live S3 snapshot (the static HTML is only the no-JavaScript fallback), so events move from upcoming to held as soon as they end, with no rebuild.
 - **Private moderation**: anything ambiguous is not published; it goes to a review queue managed with a CLI.
 - **Configurable AWS Community Day promotion**, without copying content from the yearly sites.
 - **Seasonal themes** (winter, christmas, summer, autumn, community-day and Halloween) through a theme system that never alters layout or accessibility. Try `?theme=halloween`.
@@ -225,12 +225,12 @@ The Scheduler uses `cron(0 21 * * ? *)` with the `Europe/Madrid` time zone, so i
 
 ## Community Day
 
-This site does not run AWS Community Day Spain; every edition has its own website and this one only links to it. The home page has a slim band under the hero (next edition, plus a link to relive the latest one) and, at the bottom, the list of previous editions. There is no separate `/community-day` page (it redirects to the band). Editions with a date also appear, highlighted, in the event lists and in the yearly history.
+This site does not run AWS Community Day Spain; every edition has its own website and this one only links to it. The home page has one Community Day section at the bottom: what the event is, the next edition and every previous one. There is no separate `/community-day` page (it redirects to that section). Editions with a date also appear, highlighted, in the event lists and in the yearly history.
 
 [`config/community-day.ts`](config/community-day.ts) is the single source:
 
-1. Until the next edition publishes its website, `communityDay` only has the `year` and the band says the city and date are not announced yet.
-2. When the edition has a website, set `communityDay.url`; the band then links to it. Add `location` and `date` (YYYY-MM-DD) once announced and the edition also shows up in the upcoming events.
+1. Until the next edition publishes its website, `communityDay` only has the `year` and the section says the city and date are not announced yet.
+2. When the edition has a website, set `communityDay.url`; the next-edition row then links to it. Add `location` and `date` (YYYY-MM-DD) once announced and the edition also shows up in the upcoming events.
 3. After the event, move it to the top of `communityDayEditions` and set `communityDay` to the following year.
 
 Do not copy agenda, speakers or tickets into this site. Run the configuration test and the build after changing it.

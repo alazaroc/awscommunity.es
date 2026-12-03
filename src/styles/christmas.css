@@ -52,16 +52,15 @@
 [data-theme="christmas"] .section-dark,
 [data-theme="christmas"] .hero { background: transparent; }
 [data-theme="christmas"] .section-dark { color: var(--ink); }
-[data-theme="christmas"] .event-filters fieldset,
-[data-theme="christmas"] .event-filters select,
+[data-theme="christmas"] .archive-filters input,
+[data-theme="christmas"] .archive-filters select,
 [data-theme="christmas"] .filter-reset { border-color: var(--line); background: var(--night-input); color: var(--ink); }
-[data-theme="christmas"] .event-filters select option { color: var(--ink); background: #10202e; }
+[data-theme="christmas"] .archive-filters select option { color: var(--ink); background: #10202e; }
 [data-theme="christmas"] .event-fresh { color: #08121c; background: var(--beacon-fresh); }
 
 [data-theme="christmas"] .event-card,
-[data-theme="christmas"] .impact-card,
-[data-theme="christmas"] .edition-row,
-[data-theme="christmas"] .history-table-wrap {
+[data-theme="christmas"] .group-facts,
+[data-theme="christmas"] .edition-row {
   background: linear-gradient(160deg, var(--night-panel-a), var(--night-panel-b));
   border-color: var(--line);
   color: var(--ink);
@@ -69,8 +68,7 @@
   overflow: hidden;
   backdrop-filter: blur(6px);
 }
-[data-theme="christmas"] .history-table-wrap { overflow-x: auto; }
-[data-theme="christmas"] .impact-card { border-top-color: var(--accent); }
+[data-theme="christmas"] .group-facts { border-top-color: var(--accent); }
 [data-theme="christmas"] .site-header {
   background: color-mix(in srgb, var(--sky) 72%, transparent);
   border-bottom-color: var(--line);
@@ -80,14 +78,12 @@
 [data-theme="christmas"] .empty-state { border-color: var(--line-strong); background: var(--night-wash); backdrop-filter: blur(6px); }
 [data-theme="christmas"] .legal-box { background: var(--surface-raised); border-left-color: var(--accent); }
 
-[data-theme="christmas"] .promo-block { background: var(--night-wash); }
 [data-theme="christmas"] .site-footer { background: var(--night-footer); backdrop-filter: blur(6px); }
 
 /* Headings keep their contrast when the fixed moon or glow drifts behind them. */
 [data-theme="christmas"] .hero h1,
 [data-theme="christmas"] .section-heading h2,
-[data-theme="christmas"] .page-header h1,
-[data-theme="christmas"] .promo-copy h2 {
+[data-theme="christmas"] .page-header h1 {
   text-shadow: 0 2px 18px rgba(var(--night-shadow), .85), 0 1px 3px rgba(var(--night-shadow), .9);
 }
 [data-theme="christmas"] .hero-lead,
@@ -97,7 +93,7 @@
 
 /* Scalloped snow cap on every card (it only paints inside the card's rounded box). */
 [data-theme="christmas"] .event-card::after,
-[data-theme="christmas"] .impact-card::after {
+[data-theme="christmas"] .group-facts::after {
   content: ''; position: absolute; top: 0; left: 0; right: 0; height: 9px; pointer-events: none;
   background:
     radial-gradient(circle at 12px 0, #fff 0 8px, transparent 8.5px) 0 0 / 24px 9px repeat-x,

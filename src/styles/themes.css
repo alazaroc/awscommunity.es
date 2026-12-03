@@ -32,9 +32,8 @@
 [data-theme="winter"] .section-dark { color: #f3f9fd; background: #22436a; }
 [data-theme="winter"] .section-soft { background: rgba(225, 237, 246, .78); }
 [data-theme="winter"] .event-card,
-[data-theme="winter"] .impact-card,
-[data-theme="winter"] .edition-row,
-[data-theme="winter"] .history-table-wrap {
+[data-theme="winter"] .group-facts,
+[data-theme="winter"] .edition-row {
   border-color: var(--line);
   background: rgba(247, 251, 254, .82);
 }
@@ -90,16 +89,15 @@
 [data-theme="halloween"] .hero { background: transparent; }
 /* section-dark uses white text in the base design; it already reads on the night. */
 [data-theme="halloween"] .section-dark { color: var(--ink); }
-[data-theme="halloween"] .event-filters fieldset,
-[data-theme="halloween"] .event-filters select,
+[data-theme="halloween"] .archive-filters input,
+[data-theme="halloween"] .archive-filters select,
 [data-theme="halloween"] .filter-reset { border-color: var(--line); background: rgba(20, 15, 38, .72); color: var(--ink); }
-[data-theme="halloween"] .event-filters select option { color: var(--ink); background: #140f26; }
+[data-theme="halloween"] .archive-filters select option { color: var(--ink); background: #140f26; }
 [data-theme="halloween"] .event-fresh { color: #0a0713; background: var(--beacon-fresh); }
 
 [data-theme="halloween"] .event-card,
-[data-theme="halloween"] .impact-card,
-[data-theme="halloween"] .edition-row,
-[data-theme="halloween"] .history-table-wrap {
+[data-theme="halloween"] .group-facts,
+[data-theme="halloween"] .edition-row {
   background: linear-gradient(160deg, rgba(32, 23, 58, .82), rgba(18, 13, 34, .82));
   border-color: var(--line);
   color: var(--ink);
@@ -116,15 +114,12 @@
   border-color: var(--line);
   color: var(--ink);
 }
-/* Tables must stay horizontally scrollable on small screens. */
-[data-theme="halloween"] .history-table-wrap { overflow-x: auto; }
-[data-theme="halloween"] .impact-card { border-top-color: var(--accent); }
+[data-theme="halloween"] .group-facts { border-top-color: var(--accent); }
 [data-theme="halloween"] .button-primary { background: linear-gradient(135deg, #ff7a1a, #b06bff); color: #0a0713; }
 [data-theme="halloween"] .empty-state { border-color: var(--line-strong); background: rgba(20, 15, 38, .5); backdrop-filter: blur(6px); }
 
 /* Community Day band + footer hardcode dark navy; make them translucent so the
    fixed night scene reads continuously behind them too. */
-[data-theme="halloween"] .promo-block { background: rgba(10, 7, 19, .55); }
 [data-theme="halloween"] .site-footer { background: rgba(7, 4, 15, .72); backdrop-filter: blur(6px); }
 
 /* Cobweb accent in a corner of each card (pure CSS, subtle). */
@@ -148,8 +143,7 @@
    moon/glow drifts behind them (keeps WCAG contrast without darkening the scene). */
 [data-theme="halloween"] .hero h1,
 [data-theme="halloween"] .section-heading h2,
-[data-theme="halloween"] .page-header h1,
-[data-theme="halloween"] .promo-copy h2 {
+[data-theme="halloween"] .page-header h1 {
   text-shadow: 0 2px 18px rgba(7, 4, 15, .85), 0 1px 3px rgba(7, 4, 15, .9);
 }
 [data-theme="halloween"] .hero-lead,

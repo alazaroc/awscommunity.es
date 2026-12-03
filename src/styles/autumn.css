@@ -15,7 +15,7 @@
   --land: #4a2c1c;            /* chestnut */
   --beacon: #ec8b3f;          /* every group: light orange, readable on chestnut */
   --beacon-strong: #f2c14e;   /* groups with upcoming events: golden yellow */
-  --band: #2f1d12;            /* dark bands: banner, footer, promo */
+  --band: #2f1d12;            /* dark bands: footer */
 }
 
 [data-theme="autumn"] body {
@@ -26,12 +26,11 @@
 }
 [data-theme="autumn"] .site-header { border-bottom-color: rgba(194, 100, 27, .28); }
 [data-theme="autumn"] .section-dark { background: var(--band); }
-[data-theme="autumn"] .promo-block,
 [data-theme="autumn"] .site-footer { background: var(--band); }
 
 /* Cards: warm paper with an amber edge on top. */
 [data-theme="autumn"] .event-card,
-[data-theme="autumn"] .impact-card,
+[data-theme="autumn"] .group-facts,
 [data-theme="autumn"] .edition-row {
   border-color: var(--line);
   background: rgba(255, 251, 245, .92);

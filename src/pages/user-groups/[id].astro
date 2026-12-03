@@ -1,84 +1,20 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import GroupMark from '../../components/GroupMark.astro';
-import EventsList from '../../components/EventsList.astro';
-import EventHistory from '../../components/EventHistory.astro';
+import GroupProfile from '../../components/GroupProfile.astro';
 import { userGroups } from '../../../config/user-groups';
 import type { UserGroup } from '../../lib/types';
-import { groupChannels, groupLocation } from '../../lib/groups';
+import { groupLocation } from '../../lib/groups';
 
 export function getStaticPaths() {
   return userGroups.map((group) => ({ params: { id: group.id }, props: { group } }));
 }
 
-interface Props {
-  group: UserGroup;
-}
-
+interface Props { group: UserGroup; }
 const { group } = Astro.props;
-const location = groupLocation(group);
-const channels = groupChannels(group, { website: 'Web oficial', meetup: 'Meetup' });
 const description = group.description
-  ?? `Comunidad local de AWS en ${location}. Sus actividades se publican en sus canales oficiales.`;
+  ?? `Comunidad local de AWS en ${groupLocation(group)}. Sus actividades se publican en sus canales oficiales.`;
 ---
 
-<BaseLayout title={group.name} description={`Próximos eventos e historial de actividad de ${group.name}.`}>
-  <header class="page-header">
-    <div class="container">
-      <a class="back-link" href="/#home-groups">← Todos los User Groups</a>
-      <GroupMark groupId={group.id} />
-      <p class="eyebrow">{group.region}</p>
-      <h1>{group.name}</h1>
-      <p class="group-page-location">{group.city}</p>
-      <p class="group-page-description">{description}</p>
-      <div class="group-links">
-        {channels.map((channel) => <a href={channel.url} target="_blank" rel="noopener noreferrer">{channel.label} ↗</a>)}
-        {Object.entries(group.socialLinks ?? {}).map(([network, url]) => (
-          <a href={url} target="_blank" rel="noopener noreferrer">{network}</a>
-        ))}
-      </div>
-      {(group.organizers?.length || group.contact) && (
-        <div class="group-details-content group-page-meta">
-          {group.organizers?.length && (
-            <div class="group-meta-block">
-              <strong>Organización</strong>
-              <ul>
-                {group.organizers.map((organizer) => (
-                  <li>{organizer.url ? <a href={organizer.url} target="_blank" rel="noopener noreferrer">{organizer.name} ↗</a> : organizer.name}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {group.contact && (
-            <div class="group-meta-block"><strong>Contacto</strong><a href={group.contact.url}>{group.contact.label}</a></div>
-          )}
-        </div>
-      )}
-    </div>
-  </header>
-
-  <section class="section section-soft" aria-labelledby="upcoming-heading">
-    <div class="container">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Agenda</p>
-          <h2 id="upcoming-heading">Próximos eventos</h2>
-        </div>
-      </div>
-      <EventsList groupId={group.id} />
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="history-heading">
-    <div class="container">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Historial</p>
-          <h2 id="history-heading">Eventos anteriores</h2>
-          <p>Eventos ya celebrados, tal y como figuran en sus páginas públicas. Solo se muestran eventos verificados.</p>
-        </div>
-      </div>
-      <EventHistory groupId={group.id} />
-    </div>
-  </section>
+<BaseLayout title={group.name} description={`Eventos anunciados y celebrados de ${group.name}.`}>
+  <GroupProfile group={group} description={description} />
 </BaseLayout>

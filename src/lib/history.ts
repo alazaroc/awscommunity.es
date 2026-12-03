@@ -44,11 +44,6 @@ export function archiveByYear(events: CommunityEvent[], locale: Locale = 'es'): 
 const CITY_NAMES: Record<string, string> = { Bilbo: 'Bilbao' };
 export const cityLabel = (city: string): string => CITY_NAMES[city] ?? city;
 
-export const yearCaption = (year: number, count: number, locale: Locale = 'es') => {
-  if (locale === 'en') return `${year} · ${count} ${count === 1 ? 'event' : 'events'}`;
-  return `${year} · ${count} ${count === 1 ? 'evento' : 'eventos'}`;
-};
-
 export const shortDate = (event: CommunityEvent, locale: Locale = 'es') => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'es-ES', {
   day: 'numeric', month: 'short', timeZone: event.timezone,
 }).format(new Date(event.startDate)).replace('.', '');
@@ -56,8 +51,3 @@ export const shortDate = (event: CommunityEvent, locale: Locale = 'es') => new I
 export const dayOfMonth = (event: CommunityEvent, locale: Locale = 'es') => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'es-ES', {
   day: '2-digit', timeZone: event.timezone,
 }).format(new Date(event.startDate));
-
-export const eventPlace = (event: CommunityEvent) => [event.venue, cityLabel(event.city)].filter(Boolean).join(' · ');
-
-/** Speaker names as published; empty when the source provided none (never inferred). */
-export const speakerNames = (event: CommunityEvent) => event.speakers?.map((speaker) => speaker.name).join(', ') ?? '';

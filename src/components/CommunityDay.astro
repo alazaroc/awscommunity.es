@@ -1,0 +1,39 @@
+---
+// AWS Community Day Spain in one place: what it is, the next edition and every previous one. The site does
+// not run the event: each edition has its own website, and the next one shows a city and date once announced.
+import { communityDay, communityDayEditions } from '../../config/community-day';
+import { editionDate } from '../lib/community-day-events';
+import { t, type Locale } from '../lib/i18n';
+
+interface Props { locale?: Locale; }
+const { locale = 'es' } = Astro.props;
+const next = [communityDay.location, editionDate(communityDay.date, locale)].filter(Boolean).join(' · ') || t(locale, 'communityDayTbd');
+---
+
+<section id="home-community-day" data-home-section class="section home-section" aria-labelledby="community-day-title">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">{t(locale, 'communityDayEyebrow')}</p>
+        <h2 id="community-day-title">AWS Community Day Spain</h2>
+        <p>{t(locale, 'communityDayWhat')} {t(locale, 'communityDayEditionsLead')}</p>
+      </div>
+    </div>
+    <ol class="editions-list" role="list">
+      <li class="edition-row is-next">
+        <strong>{communityDay.year}</strong>
+        <span><b>{t(locale, 'nextEdition')}</b> · {next}</span>
+        {communityDay.url
+          ? <a class="button button-accent" href={communityDay.url} target="_blank" rel="noopener noreferrer">{t(locale, 'visitWebsite')} <span aria-hidden="true">↗</span></a>
+          : <i aria-hidden="true"></i>}
+      </li>
+      {communityDayEditions.map((edition) => (
+        <li class="edition-row">
+          <strong>{edition.year}</strong>
+          <span>{[edition.location, editionDate(edition.date, locale)].filter(Boolean).join(' · ')}</span>
+          <a href={edition.url} target="_blank" rel="noopener noreferrer" aria-label={`${t(locale, 'visitWebsite')}: AWS Community Day Spain ${edition.year}`}>{t(locale, 'visitWebsite')} <span aria-hidden="true">↗</span></a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
