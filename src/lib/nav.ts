@@ -21,7 +21,7 @@ export function navLinks(locale: Locale, currentPath: string): NavLink[] {
     { path: '/', label: t(locale, 'navHome'), exact: true },
     { path: '/events', label: t(locale, 'navEvents'), exact: false },
     { path: '/user-groups', href: '/#home-groups', label: t(locale, 'navGroups'), exact: false },
-    { path: '/community-day', label: t(locale, 'navCommunityDay'), exact: false },
+    { path: '/#home-community-day', label: t(locale, 'navCommunityDay'), exact: false },
   ];
   return entries.map(({ path, href: target = path, label, exact }) => {
     const current = isCurrentPath(currentPath, localizedPath(locale, path), exact);

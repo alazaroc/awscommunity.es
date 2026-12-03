@@ -39,7 +39,7 @@ scripts/
 
 src/                     Astro website
   layouts/BaseLayout.astro
-  components/            Header, Footer, EventsList, EventHistory, RecentEvents, YearActivity, SpainMap, CommunityDayPromo, ThemeSelector
+  components/            Header, Footer, EventsList, EventHistory, RecentEvents, YearActivity, SpainMap, CommunityDayBand, CommunityDayEditions, ThemeSelector
   pages/                 index, events, user-groups (+ user-groups/[id] history), community-day, about, 404
   lib/                   Shared model and utilities
   styles/                Tokens, global styles and themes

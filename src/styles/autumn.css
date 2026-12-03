@@ -25,10 +25,8 @@
   background-attachment: fixed;
 }
 [data-theme="autumn"] .site-header { border-bottom-color: rgba(194, 100, 27, .28); }
-[data-theme="autumn"] .section-dark,
-[data-theme="autumn"] .promo-banner { background: var(--band); }
+[data-theme="autumn"] .section-dark { background: var(--band); }
 [data-theme="autumn"] .promo-block,
-[data-theme="autumn"] .promo-hero,
 [data-theme="autumn"] .site-footer { background: var(--band); }
 
 /* Cards: warm paper with an amber edge on top. */

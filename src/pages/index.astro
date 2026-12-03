@@ -3,10 +3,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SpainMap from '../components/SpainMap.astro';
 import EventsList from '../components/EventsList.astro';
 import GroupsStrip from '../components/GroupsStrip.astro';
-import CommunityDayPromo from '../components/CommunityDayPromo.astro';
+import CommunityDayBand from '../components/CommunityDayBand.astro';
+import CommunityDayEditions from '../components/CommunityDayEditions.astro';
 import SectionNavigator from '../components/SectionNavigator.astro';
 import ThemeDivider from '../components/ThemeDivider.astro';
-import { communityDay, communityDayEditions } from '../../config/community-day';
+import { communityDayEventEditions } from '../../config/community-day';
 import { userGroups } from '../../config/user-groups';
 import { t, tCount } from '../lib/i18n';
 import { currentYearInSpain, yearEventTotal, upcomingGroupIds, freshlyDiscoveredGroupIds } from '../lib/events';
@@ -15,41 +16,35 @@ import snapshot from '../data/events.json';
 const groupCount = userGroups.length;
 const activeGroupIds = upcomingGroupIds(snapshot as EventsSnapshot);
 const statsYear = currentYearInSpain();
-const yearEventCount = yearEventTotal(snapshot as EventsSnapshot, communityDayEditions, statsYear);
+const yearEventCount = yearEventTotal(snapshot as EventsSnapshot, communityDayEventEditions(), statsYear);
 const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
 ---
 
 <BaseLayout>
   <SectionNavigator />
-  {communityDay.enabled && communityDay.promotionMode === 'banner' && (
-    <CommunityDayPromo variant="banner" />
-  )}
-
-  {communityDay.enabled && communityDay.promotionMode === 'hero' ? (
-    <CommunityDayPromo variant="hero" />
-  ) : (
-    <section id="home-hero" data-home-section class="hero" aria-labelledby="hero-title">
-      <div class="container hero-grid">
-        <div>
-          <p class="eyebrow">La comunidad AWS en España</p>
-          <h1 id="hero-title">Aprende. Comparte. <span>Conecta.</span></h1>
-          <p class="hero-lead">Descubre qué está pasando en la comunidad AWS de toda España y encuentra personas con las que seguir aprendiendo.</p>
-          <ul class="hero-stats" role="list" aria-label={t('es', 'heroStatsLabel')}>
-            <li>{t('es', 'heroStatGroups', { count: groupCount })}</li>
-            <li>{t('es', 'heroStatMembers')}</li>
-            <li>{tCount('es', 'heroStatEvents', yearEventCount, { count: yearEventCount, year: statsYear })}</li>
-          </ul>
-          <div class="hero-actions">
-            <a class="button button-primary" href="/events">Explorar próximos eventos</a>
-            <a class="button button-secondary" href="/#home-groups">Encontrar mi User Group</a>
-          </div>
-        </div>
-        <div class="hero-visual">
-          <SpainMap id="hero-map" activeGroupIds={activeGroupIds} freshGroupIds={freshGroupIds} detail />
+  <section id="home-hero" data-home-section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">La comunidad AWS en España</p>
+        <h1 id="hero-title">Aprende. Comparte. <span>Conecta.</span></h1>
+        <p class="hero-lead">Descubre qué está pasando en la comunidad AWS de toda España y encuentra personas con las que seguir aprendiendo.</p>
+        <ul class="hero-stats" role="list" aria-label={t('es', 'heroStatsLabel')}>
+          <li>{t('es', 'heroStatGroups', { count: groupCount })}</li>
+          <li>{t('es', 'heroStatMembers')}</li>
+          <li>{tCount('es', 'heroStatEvents', yearEventCount, { count: yearEventCount, year: statsYear })}</li>
+        </ul>
+        <div class="hero-actions">
+          <a class="button button-primary" href="/events">Explorar próximos eventos</a>
+          <a class="button button-secondary" href="/#home-groups">Encontrar mi User Group</a>
         </div>
       </div>
-    </section>
-  )}
+      <div class="hero-visual">
+        <SpainMap id="hero-map" activeGroupIds={activeGroupIds} freshGroupIds={freshGroupIds} detail />
+      </div>
+    </div>
+  </section>
+
+  <CommunityDayBand />
 
   <ThemeDivider />
   <section id="home-upcoming" data-home-section class="section home-section" aria-labelledby="upcoming-title">
@@ -65,5 +60,5 @@ const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
   <ThemeDivider />
   <GroupsStrip />
 
-  {communityDay.enabled && <CommunityDayPromo variant="block" homeSection showAllEditionsLink />}
+  <CommunityDayEditions />
 </BaseLayout>

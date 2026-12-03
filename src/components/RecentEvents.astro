@@ -3,7 +3,7 @@
 // earlier years stay one click away. Static HTML is a fallback; the browser re-renders it from the live S3 snapshot.
 import snapshot from '../data/events.json';
 import { userGroups } from '../../config/user-groups';
-import { communityDayEditions } from '../../config/community-day';
+import { communityDayEventEditions } from '../../config/community-day';
 import type { EventsSnapshot } from '../lib/types';
 import { pastEvents } from '../lib/events';
 import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay } from '../lib/community-day-events';
@@ -12,7 +12,7 @@ import { localizedPath, t, type Locale } from '../lib/i18n';
 
 interface Props { locale?: Locale; }
 const { locale = 'es' } = Astro.props;
-const years = archiveByYear(pastEvents(withCommunityDay(snapshot as EventsSnapshot, communityDayEditions), new Date()), locale);
+const years = archiveByYear(pastEvents(withCommunityDay(snapshot as EventsSnapshot, communityDayEventEditions()), new Date()), locale);
 const groupNames = Object.fromEntries(userGroups.map((group) => [group.id, group.name]));
 const snapshotUrl = import.meta.env.PUBLIC_EVENTS_SNAPSHOT_URL || '';
 const copy = { noRecent: t(locale, 'noRecent'), communityDay: 'AWS Community Day', communityDayName: 'AWS Community Day Spain' };
@@ -21,7 +21,7 @@ const copy = { noRecent: t(locale, 'noRecent'), communityDay: 'AWS Community Day
 <recent-events
   data-snapshot-url={snapshotUrl}
   data-groups={JSON.stringify(groupNames)}
-  data-editions={JSON.stringify(communityDayEditions)}
+  data-editions={JSON.stringify(communityDayEventEditions())}
   data-locale={locale}
   data-copy={JSON.stringify(copy)}
 >
@@ -44,7 +44,7 @@ const copy = { noRecent: t(locale, 'noRecent'), communityDay: 'AWS Community Day
                     <p class="history-meta">
                       <span class="history-city">{cityLabel(event.city)}</span>
                       {event.userGroupId === COMMUNITY_DAY_ID
-                        ? <a href={localizedPath(locale, '/community-day')}>{copy.communityDayName}</a>
+                        ? <a href={localizedPath(locale, '/#home-community-day')}>{copy.communityDayName}</a>
                         : <a href={localizedPath(locale, `/user-groups/${event.userGroupId}/`)}>{groupNames[event.userGroupId] ?? event.userGroupId}</a>}
                     </p>
                   </div>
@@ -106,7 +106,7 @@ const copy = { noRecent: t(locale, 'noRecent'), communityDay: 'AWS Community Day
     city.className = 'history-city';
     city.textContent = cityLabel(event.city);
     meta.append(city, ' ', event.userGroupId === COMMUNITY_DAY_ID
-      ? link(localizedPath(locale, '/community-day'), copy.communityDayName)
+      ? link(localizedPath(locale, '/#home-community-day'), copy.communityDayName)
       : link(localizedPath(locale, `/user-groups/${encodeURIComponent(event.userGroupId)}/`), groupName));
 
     body.append(title, meta);

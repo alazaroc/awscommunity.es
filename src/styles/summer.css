@@ -29,10 +29,8 @@
 }
 [data-theme="summer"] .season-summer { color: #e49a36; }
 [data-theme="summer"] .site-header { border-bottom-color: rgba(240, 138, 36, .3); }
-[data-theme="summer"] .section-dark,
-[data-theme="summer"] .promo-banner { background: var(--band); }
+[data-theme="summer"] .section-dark { background: var(--band); }
 [data-theme="summer"] .promo-block,
-[data-theme="summer"] .promo-hero,
 [data-theme="summer"] .site-footer { background: var(--band); }
 
 /* Cards: light sand with an aqua edge on top. */

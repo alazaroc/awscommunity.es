@@ -122,23 +122,10 @@
 [data-theme="halloween"] .button-primary { background: linear-gradient(135deg, #ff7a1a, #b06bff); color: #0a0713; }
 [data-theme="halloween"] .empty-state { border-color: var(--line-strong); background: rgba(20, 15, 38, .5); backdrop-filter: blur(6px); }
 
-/* Community Day banner: it hardcodes background:var(--ink) (light in halloween),
-   so give it a proper dark translucent panel with legible text. */
-[data-theme="halloween"] .promo-banner {
-  background: linear-gradient(90deg, rgba(32, 23, 58, .82), rgba(18, 13, 34, .82));
-  border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(8px);
-}
-[data-theme="halloween"] .promo-banner-message strong { color: var(--ink); }
-[data-theme="halloween"] .promo-banner-message span { color: var(--accent-light); }
-[data-theme="halloween"] .promo-banner-actions a { color: var(--ink); }
-[data-theme="halloween"] .promo-banner-actions a:last-child { color: var(--ink-muted); }
-/* promo block/hero + footer hardcode dark navy; make them translucent so the
+/* Community Day band + footer hardcode dark navy; make them translucent so the
    fixed night scene reads continuously behind them too. */
-[data-theme="halloween"] .promo-block,
-[data-theme="halloween"] .promo-hero { background: rgba(10, 7, 19, .55); }
+[data-theme="halloween"] .promo-block { background: rgba(10, 7, 19, .55); }
 [data-theme="halloween"] .site-footer { background: rgba(7, 4, 15, .72); backdrop-filter: blur(6px); }
-[data-theme="halloween"] .promo-art { border-color: var(--line); background: radial-gradient(circle, rgba(176,107,255,.22), transparent 60%); }
 
 /* Cobweb accent in a corner of each card (pure CSS, subtle). */
 [data-theme="halloween"] .event-card::after {
@@ -162,7 +149,6 @@
 [data-theme="halloween"] .hero h1,
 [data-theme="halloween"] .section-heading h2,
 [data-theme="halloween"] .page-header h1,
-[data-theme="halloween"] .promo-copy h1,
 [data-theme="halloween"] .promo-copy h2 {
   text-shadow: 0 2px 18px rgba(7, 4, 15, .85), 0 1px 3px rgba(7, 4, 15, .9);
 }
@@ -238,11 +224,11 @@
 [data-theme="halloween"] .hw-assets { position: absolute; inset: 0; }
 [data-theme="halloween"] .hw-assets img { position: absolute; display: block; height: auto; user-select: none; }
 
-/* Moon: top-right, below the header and banner (same band as every other theme's corner prop). The artwork (full moon wrapped in purple
+/* Moon: top-right, below the header (same band as every other theme's corner prop). The artwork (full moon wrapped in purple
    clouds, transparent background) reads cleanly on the night sky — no mask needed.
    A soft double glow blends its edges into the surrounding haze. */
 [data-theme="halloween"] .hw-moon {
-  top: max(5.5rem, calc(var(--promo-bottom, 0px) + 1rem)); right: 1%; width: clamp(150px, 15vw, 250px);
+  top: 5.5rem; right: 1%; width: clamp(150px, 15vw, 250px);
   filter:
     drop-shadow(0 0 60px rgba(255, 200, 120, .45))
     drop-shadow(0 0 120px rgba(150, 110, 210, .35));
@@ -272,9 +258,9 @@
 /* ---- Mobile: keep the landscape and the moon; hide props that would sit under the copy ---- */
 @media (max-width: 768px) {
   [data-theme="halloween"] .hw-assets .hw-tombstone-wrap { display: none; }
-  /* Clear of the header and, while it is on screen, of the Community Day banner (--promo-bottom is kept up to date by the banner script). */
+  /* Clear of the header. */
   [data-theme="halloween"] .hw-assets .hw-broom { top: 30%; width: 110px; }
-  [data-theme="halloween"] .hw-assets .hw-moon { width: clamp(90px, 26vw, 110px); top: max(5.5rem, calc(var(--promo-bottom, 0px) + .75rem)); right: -3%; }
+  [data-theme="halloween"] .hw-assets .hw-moon { width: clamp(90px, 26vw, 110px); top: 5.5rem; right: -3%; }
 }
 
 /* Hero: keep the interactive map as hero in halloween too (coherent with other themes). */
@@ -473,7 +459,7 @@
 [data-theme="summer"] .theme-divider-line, [data-theme="summer"] .theme-divider i { display: none; }
 
 /* Four corner slots shared by Autumn, Summer and Winter; each theme only picks the art and its shadow. */
-.season-assets .slot-tr { top: max(5.5rem, calc(var(--promo-bottom, 0px) + 1rem)); right: 2%; width: clamp(70px, 7vw, 120px); }
+.season-assets .slot-tr { top: 5.5rem; right: 2%; width: clamp(70px, 7vw, 120px); }
 .season-assets .slot-bl { --ar: .93; bottom: 4px; left: 4px; width: clamp(0px, min(calc(var(--corner-h) * var(--ar)), calc(var(--gutter) - 16px)), 240px); }
 [data-theme="summer"] .season-assets .slot-bl { --ar: .71; }
 [data-theme="winter"] .season-assets .slot-bl { --ar: .83; }
@@ -500,8 +486,8 @@
 
 
 @media (max-width: 768px) {
-  /* Clear of the header and, while it is on screen, of the Community Day banner (--promo-bottom is kept up to date by the banner script). */
-  .season-assets .slot-tr { top: max(5.5rem, calc(var(--promo-bottom, 0px) + .75rem)); width: clamp(56px, 15vw, 76px); }
+  /* Clear of the header. */
+  .season-assets .slot-tr { top: 5.5rem; width: clamp(56px, 15vw, 76px); }
 }
 
 /* On phones the strip is cropped to a fixed height, showing the most recognisable part of each scene

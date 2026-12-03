@@ -193,7 +193,7 @@ export function groupEventsInYear(snapshot: Pick<EventsSnapshot, 'events'>, grou
   ).length;
 }
 
-/** Minimal shape of an annual Community Day edition (see `communityDayEditions`). */
+/** Minimal shape of an annual Community Day edition (see `communityDayEventEditions`). */
 export interface DatedEdition {
   date?: string;
   url: string;

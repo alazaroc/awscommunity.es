@@ -2,11 +2,12 @@
 // User Group events. The editions live in config/community-day.ts; nothing here is scraped or invented.
 
 import type { CommunityEvent, EventsSnapshot } from './types';
+import { localeTag, type Locale } from './i18n';
 
 export const COMMUNITY_DAY_ID = 'community-day';
 const SITE_TIMEZONE = 'Europe/Madrid';
 
-/** Minimal shape of a dated Community Day edition (see `communityDayEditions`). */
+/** Minimal shape of a dated Community Day edition (see `communityDayEventEditions`). */
 export interface CommunityDayEdition {
   year: number;
   location: string;
@@ -20,6 +21,10 @@ export const isCommunityDayEvent = (event: Pick<CommunityEvent, 'userGroupId' | 
 
 /** Calendar day (YYYY-MM-DD) of an instant in Spain. */
 export const madridDay = (iso: string): string => new Intl.DateTimeFormat('en-CA', { timeZone: SITE_TIMEZONE }).format(new Date(iso));
+
+/** "17 de octubre de 2026" for a YYYY-MM-DD edition date; empty when the edition has none. */
+export const editionDate = (date: string | undefined, locale: Locale = 'es'): string =>
+  date ? new Intl.DateTimeFormat(localeTag(locale), { day: 'numeric', month: 'long', year: 'numeric', timeZone: SITE_TIMEZONE }).format(new Date(`${date}T12:00:00Z`)) : '';
 
 /** One all-day event per edition that has a known date and city. */
 export function communityDayEvents(editions: readonly CommunityDayEdition[]): CommunityEvent[] {

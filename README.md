@@ -47,7 +47,7 @@ User Groups publish on different channels (Meetup and their own sites), which ma
 
 - **Upcoming events** discovered daily from public sources, with history since 2026.
 - **Interactive map and a card per User Group on the home page** (the directory), with the number of events in the current year; keyboard accessible and working without JavaScript.
-- **Event history**: a page per User Group (`/user-groups/<id>/`) with its past events by year, plus the current year's community-wide totals and, on `/events/`, the full history of every year (the current year open, earlier years kept). AWS Community Day appears there highlighted, with its date and city, from `config/community-day.ts`; to show a new edition, add it to `communityDayEditions` with its `date` and `location`. Like the upcoming agenda, they are refreshed in the browser from the live S3 snapshot (the static HTML is only the no-JavaScript fallback), so events move into the history as soon as they end, with no rebuild.
+- **Event history**: a page per User Group (`/user-groups/<id>/`) with its past events by year, plus the current year's community-wide totals and, on `/events/`, the full history of every year (the current year open, earlier years kept). AWS Community Day appears there highlighted, with its date and city, from `config/community-day.ts`; see the Community Day section below. Like the upcoming agenda, they are refreshed in the browser from the live S3 snapshot (the static HTML is only the no-JavaScript fallback), so events move into the history as soon as they end, with no rebuild.
 - **Private moderation**: anything ambiguous is not published; it goes to a review queue managed with a CLI.
 - **Configurable AWS Community Day promotion**, without copying content from the yearly sites.
 - **Seasonal themes** (winter, christmas, summer, autumn, community-day and Halloween) through a theme system that never alters layout or accessibility. Try `?theme=halloween`.
@@ -84,7 +84,7 @@ The site runs at `http://localhost:4321`. Main routes:
 - `http://localhost:4321/`
 - `http://localhost:4321/events/`
 - `http://localhost:4321/user-groups/madrid/` (the old `/user-groups/` index redirects to the home page section)
-- `http://localhost:4321/community-day/`
+- `http://localhost:4321/#home-community-day` (the old `/community-day/` redirects there)
 - `http://localhost:4321/about/`
 
 Full validation before pushing changes:
@@ -223,27 +223,17 @@ Up to five SNS recipients are supported. Each address must confirm once through 
 
 The Scheduler uses `cron(0 21 * * ? *)` with the `Europe/Madrid` time zone, so it runs once a day at 21:00 even across daylight-saving changes. The backfill is not part of that daily run.
 
-## Community Day promotion mode
+## Community Day
 
-[`config/community-day.ts`](config/community-day.ts) is the single configuration source:
+This site does not run AWS Community Day Spain; every edition has its own website and this one only links to it. The home page has a slim band under the hero (next edition, plus a link to relive the latest one) and, at the bottom, the list of previous editions. There is no separate `/community-day` page (it redirects to the band). Editions with a date also appear, highlighted, in the event lists and in the yearly history.
 
-```ts
-promotionMode: 'none' | 'banner' | 'hero'
-status: 'preparing' | 'announced' | 'cfp' | 'tickets' | 'agenda' | 'completed'
-```
+[`config/community-day.ts`](config/community-day.ts) is the single source:
 
-- `none`: regular community hero; Community Day appears in its own block.
-- `banner`: compact notice under the header, regular hero and the full block further down.
-- `hero`: Community Day temporarily takes over the hero; community content follows right after.
+1. Until the next edition publishes its website, `communityDay` only has the `year` and the band says the city and date are not announced yet.
+2. When the edition has a website, set `communityDay.url`; the band then links to it. Add `location` and `date` (YYYY-MM-DD) once announced and the edition also shows up in the upcoming events.
+3. After the event, move it to the top of `communityDayEditions` and set `communityDay` to the following year.
 
-`preparing` lets you say the next edition is in the works without publishing a date, city or yearly site yet. The mode **never changes automatically by date**. `status` adapts the message and `ctaUrls` can lead straight to the permanent page, CFP, tickets or agenda. The home page also links all previous editions from the Community Day block.
-
-### Adding an edition
-
-1. Update `communityDay` with year, place, date, URL and status.
-2. Add the edition to `communityDayEditions`, in descending order.
-3. Do not copy agenda, speakers or tickets into this site.
-4. Run the configuration test and the build.
+Do not copy agenda, speakers or tickets into this site. Run the configuration test and the build after changing it.
 
 ## Continuous deployment
 

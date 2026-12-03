@@ -1,0 +1,31 @@
+---
+// Every past AWS Community Day Spain edition, each linking to its own website.
+import { communityDayEditions } from '../../config/community-day';
+import { editionDate } from '../lib/community-day-events';
+import { t, type Locale } from '../lib/i18n';
+
+interface Props { locale?: Locale; }
+const { locale = 'es' } = Astro.props;
+const firstYear = communityDayEditions.at(-1)?.year;
+---
+
+<section id="home-editions" data-home-section class="section section-soft" aria-labelledby="editions-title">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">{t(locale, 'communityDayArchive', { year: firstYear ?? '' })}</p>
+        <h2 id="editions-title">{t(locale, 'previousEditions')}</h2>
+        <p>{t(locale, 'communityDayArchiveLead')}</p>
+      </div>
+    </div>
+    <div class="editions-list">
+      {communityDayEditions.map((edition, index) => (
+        <a class="edition-row" href={edition.url} target="_blank" rel="noopener noreferrer">
+          <strong>{edition.year}</strong>
+          <span>{[edition.location, editionDate(edition.date, locale), index === 0 ? t(locale, 'latestEdition') : ''].filter(Boolean).join(' · ')}</span>
+          <b>{t(locale, 'visitWebsite')} ↗</b>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

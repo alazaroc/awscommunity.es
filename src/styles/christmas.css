@@ -80,25 +80,13 @@
 [data-theme="christmas"] .empty-state { border-color: var(--line-strong); background: var(--night-wash); backdrop-filter: blur(6px); }
 [data-theme="christmas"] .legal-box { background: var(--surface-raised); border-left-color: var(--accent); }
 
-[data-theme="christmas"] .promo-banner {
-  background: linear-gradient(90deg, var(--night-panel-a), var(--night-panel-b));
-  border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(8px);
-}
-[data-theme="christmas"] .promo-banner-message strong { color: var(--ink); }
-[data-theme="christmas"] .promo-banner-message span { color: var(--accent-light); }
-[data-theme="christmas"] .promo-banner-actions a { color: var(--ink); }
-[data-theme="christmas"] .promo-banner-actions a:last-child { color: var(--ink-muted); }
-[data-theme="christmas"] .promo-block,
-[data-theme="christmas"] .promo-hero { background: var(--night-wash); }
+[data-theme="christmas"] .promo-block { background: var(--night-wash); }
 [data-theme="christmas"] .site-footer { background: var(--night-footer); backdrop-filter: blur(6px); }
-[data-theme="christmas"] .promo-art { border-color: var(--line); background: radial-gradient(circle, rgba(242, 194, 91, .2), transparent 60%); }
 
 /* Headings keep their contrast when the fixed moon or glow drifts behind them. */
 [data-theme="christmas"] .hero h1,
 [data-theme="christmas"] .section-heading h2,
 [data-theme="christmas"] .page-header h1,
-[data-theme="christmas"] .promo-copy h1,
 [data-theme="christmas"] .promo-copy h2 {
   text-shadow: 0 2px 18px rgba(var(--night-shadow), .85), 0 1px 3px rgba(var(--night-shadow), .9);
 }
@@ -208,9 +196,9 @@
 [data-theme="christmas"] .xm-assets { position: absolute; inset: 0; }
 [data-theme="christmas"] .xm-assets img { position: absolute; display: block; height: auto; user-select: none; }
 
-/* Moon: top-right, below the header and banner (same band as every other theme's corner prop). */
+/* Moon: top-right, below the header (same band as every other theme's corner prop). */
 [data-theme="christmas"] .xm-moon {
-  top: max(5.5rem, calc(var(--promo-bottom, 0px) + 1rem)); right: 1%; width: clamp(110px, 9vw, 160px);
+  top: 5.5rem; right: 1%; width: clamp(110px, 9vw, 160px);
   filter: drop-shadow(0 0 60px rgba(246, 213, 142, .4)) drop-shadow(0 0 120px rgba(80, 160, 150, .3));
 }
 /* Wishlist sign: bottom-right, the community in-joke prop (the tombstone's slot). */
@@ -224,9 +212,9 @@
 @media (max-width: 768px) {
   [data-theme="christmas"] .xm-assets .xm-elf,
   [data-theme="christmas"] .xm-assets .xm-sign { display: none; }
-  /* The sleigh stays (it only appears when motion is allowed), smaller and under the banner. */
+  /* The sleigh stays (it only appears when motion is allowed), smaller and clear of the header. */
   [data-theme="christmas"] .xm-assets .xm-sleigh { top: 26%; width: 150px; }
-  [data-theme="christmas"] .xm-assets .xm-moon { top: max(5.5rem, calc(var(--promo-bottom, 0px) + .75rem)); right: -3%; width: clamp(90px, 26vw, 110px); }
+  [data-theme="christmas"] .xm-assets .xm-moon { top: 5.5rem; right: -3%; width: clamp(90px, 26vw, 110px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

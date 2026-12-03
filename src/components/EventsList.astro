@@ -5,7 +5,7 @@ import type { CommunityEvent, EventsSnapshot } from '../lib/types';
 import { eventMonthKey, upcomingEvents } from '../lib/events';
 import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay } from '../lib/community-day-events';
 import { cityLabel } from '../lib/history';
-import { communityDayEditions } from '../../config/community-day';
+import { communityDayEventEditions } from '../../config/community-day';
 import { eventExcerpt, isRecentlyAdded } from '../lib/event-text';
 import { localizedPath, localeTag, t, type Locale } from '../lib/i18n';
 
@@ -19,7 +19,7 @@ interface Props {
 
 const { limit, variant = 'cards', groupId, locale = 'es', enableFilters = false } = Astro.props;
 const typedSnapshot = snapshot as EventsSnapshot;
-const availableEvents = upcomingEvents(groupId ? typedSnapshot : withCommunityDay(typedSnapshot, communityDayEditions), new Date(), groupId);
+const availableEvents = upcomingEvents(groupId ? typedSnapshot : withCommunityDay(typedSnapshot, communityDayEventEditions()), new Date(), groupId);
 const events = typeof limit === 'number' ? availableEvents.slice(0, limit) : availableEvents;
 const groups: Record<string, string> = { ...Object.fromEntries(userGroups.map((group) => [group.id, group.name])), [COMMUNITY_DAY_ID]: 'AWS Community Day Spain' };
 const snapshotUrl = import.meta.env.PUBLIC_EVENTS_SNAPSHOT_URL || '';
@@ -51,7 +51,7 @@ const copy = {
   data-group-id={groupId ?? ''}
   data-locale={locale}
   data-groups={JSON.stringify(groups)}
-  data-editions={JSON.stringify(communityDayEditions)}
+  data-editions={JSON.stringify(communityDayEventEditions())}
   data-static-events={JSON.stringify(availableEvents)}
   data-copy={JSON.stringify(copy)}
 >
@@ -114,7 +114,7 @@ const copy = {
             {isCommunityDayEvent(event) && <span class="community-day-badge">AWS Community Day</span>}
             <p class="event-meta"><span class="event-city">{cityLabel(event.city)}</span>{!event.allDay && <> · {time(event.startDate, event.timezone)}</>}</p>
             <h3><a href={event.url} target="_blank" rel="noopener noreferrer">{event.title}<span class="event-external" aria-hidden="true"> ↗</span></a></h3>
-            <p class="event-group"><a href={event.userGroupId === COMMUNITY_DAY_ID ? localizedPath(locale, '/community-day') : localizedPath(locale, `/user-groups/${event.userGroupId}/`)}>{groups[event.userGroupId] ?? event.userGroupId}</a></p>
+            <p class="event-group"><a href={event.userGroupId === COMMUNITY_DAY_ID ? localizedPath(locale, '/#home-community-day') : localizedPath(locale, `/user-groups/${event.userGroupId}/`)}>{groups[event.userGroupId] ?? event.userGroupId}</a></p>
             {isRecentlyAdded(event, renderedAt) && <span class="event-fresh">{t(locale, 'recentlyAdded')}</span>}
             {variant === 'timeline' && eventExcerpt(event.description) && <p class="event-description">{eventExcerpt(event.description)}</p>}
             {variant === 'timeline' && event.speakers?.length && (
@@ -359,7 +359,7 @@ const copy = {
       const group = document.createElement('p');
       group.className = 'event-group';
       const groupLink = document.createElement('a');
-      groupLink.href = event.userGroupId === COMMUNITY_DAY_ID ? localizedPath(this.locale, '/community-day') : localizedPath(this.locale, `/user-groups/${event.userGroupId}/`);
+      groupLink.href = event.userGroupId === COMMUNITY_DAY_ID ? localizedPath(this.locale, '/#home-community-day') : localizedPath(this.locale, `/user-groups/${event.userGroupId}/`);
       groupLink.textContent = this.groups[event.userGroupId] ?? event.userGroupId;
       group.append(groupLink);
       if (isCommunityDayEvent(event)) {

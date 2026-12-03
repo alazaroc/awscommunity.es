@@ -5,12 +5,12 @@ import snapshot from '../data/events.json';
 import type { EventsSnapshot } from '../lib/types';
 import { yearActivity } from '../lib/events';
 import { currentYear } from '../lib/history';
-import { communityDayEditions } from '../../config/community-day';
+import { communityDayEventEditions } from '../../config/community-day';
 import { t, tCount, type Locale } from '../lib/i18n';
 
 interface Props { locale?: Locale; }
 const { locale = 'es' } = Astro.props;
-const activity = yearActivity(snapshot as EventsSnapshot, currentYear(), new Date(), communityDayEditions);
+const activity = yearActivity(snapshot as EventsSnapshot, currentYear(), new Date(), communityDayEventEditions());
 const snapshotUrl = import.meta.env.PUBLIC_EVENTS_SNAPSHOT_URL || '';
 const copy = {
   eyebrow: locale === 'en' ? 'Activity in' : 'Actividad en',
@@ -42,7 +42,7 @@ const copy = {
 <script>
   import { yearActivity, type YearActivity as Totals } from '../lib/events';
   import { currentYear } from '../lib/history';
-  import { communityDayEditions } from '../../config/community-day';
+  import { communityDayEventEditions } from '../../config/community-day';
   import { loadSnapshot } from '../lib/snapshot-client';
   import { tCount, type Locale } from '../lib/i18n';
 
@@ -55,7 +55,7 @@ const copy = {
       const locale: Locale = this.dataset.locale === 'en' ? 'en' : 'es';
       loadSnapshot(url).then((snapshot) => {
         if (!snapshot) return;
-        const activity = yearActivity(snapshot, currentYear(), new Date(), communityDayEditions);
+        const activity = yearActivity(snapshot, currentYear(), new Date(), communityDayEventEditions());
         for (const node of this.querySelectorAll<HTMLElement>('[data-year]')) node.textContent = String(activity.year);
         for (const node of this.querySelectorAll<HTMLElement>('[data-total]')) {
           node.textContent = String(activity[node.dataset.total as TotalKey]);
