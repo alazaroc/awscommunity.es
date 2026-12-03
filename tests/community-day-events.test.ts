@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { communityDayEvents, isCommunityDayEvent, withCommunityDay } from '../src/lib/community-day-events';
+import { announcedCommunityDay, communityDayEvents, isCommunityDayEvent, withCommunityDay } from '../src/lib/community-day-events';
 import { pastEvents, upcomingEvents, yearEventTotal } from '../src/lib/events';
 import type { CommunityEvent, EventsSnapshot } from '../src/lib/types';
 
@@ -60,5 +60,13 @@ describe('Community Day as an event', () => {
   it('recognises a User Group listing of the Community Day by its title', () => {
     expect(isCommunityDayEvent(meetupEvent())).toBe(true);
     expect(isCommunityDayEvent(meetupEvent({ title: 'Serverless meetup' }))).toBe(false);
+  });
+});
+
+describe('announcedCommunityDay', () => {
+  it('shows the notice only once the next edition has a city', () => {
+    expect(announcedCommunityDay({ year: 2027 })).toBeUndefined();
+    expect(announcedCommunityDay({ year: 2027, location: '  ' })).toBeUndefined();
+    expect(announcedCommunityDay({ year: 2027, location: 'Valencia' })).toEqual({ year: 2027, location: 'Valencia' });
   });
 });

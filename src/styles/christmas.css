@@ -194,7 +194,7 @@
 
 /* Moon: top-right, below the header (same band as every other theme's corner prop). */
 [data-theme="christmas"] .xm-moon {
-  top: 5.5rem; right: 1%; width: clamp(110px, 9vw, 160px);
+  top: var(--props-top, 5.5rem); right: 1%; width: clamp(110px, 9vw, 160px);
   filter: drop-shadow(0 0 60px rgba(246, 213, 142, .4)) drop-shadow(0 0 120px rgba(80, 160, 150, .3));
 }
 /* Wishlist sign: bottom-right, the community in-joke prop (the tombstone's slot). */
@@ -210,7 +210,7 @@
   [data-theme="christmas"] .xm-assets .xm-sign { display: none; }
   /* The sleigh stays (it only appears when motion is allowed), smaller and clear of the header. */
   [data-theme="christmas"] .xm-assets .xm-sleigh { top: 26%; width: 150px; }
-  [data-theme="christmas"] .xm-assets .xm-moon { top: 5.5rem; right: -3%; width: clamp(90px, 26vw, 110px); }
+  [data-theme="christmas"] .xm-assets .xm-moon { top: var(--props-top, 5.5rem); right: -3%; width: clamp(90px, 26vw, 110px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

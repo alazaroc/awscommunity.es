@@ -79,6 +79,14 @@ p { margin: 0; }
 [data-theme="halloween"] .section-navigator:hover { background: var(--surface-raised); }
 [data-home-section] { scroll-margin-top: 96px; }
 
+.cd-announcement { position: relative; z-index: 51; color: white; background: var(--band, #101923); font-size: .9rem; }
+.cd-announcement-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem 1.25rem; min-height: 2.75rem; padding-block: .45rem; text-align: center; }
+.cd-announcement strong { color: var(--accent); }
+.cd-announcement span { color: rgba(255,255,255,.88); }
+.cd-announcement a { color: white; font-weight: 750; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+/* Fixed seasonal props (sun, moon) start lower while the notice sits above the header. */
+:root:has(.cd-announcement) { --props-top: 8.25rem; }
+@media (max-width: 640px) { :root:has(.cd-announcement) { --props-top: 9.5rem; } }
 .site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(31,45,61,.08); background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(16px); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 74px; }
 .brand { display: inline-flex; align-items: center; gap: .7rem; color: var(--ink); text-decoration: none; }

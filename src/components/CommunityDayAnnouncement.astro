@@ -1,0 +1,23 @@
+---
+// Site-wide notice above the header once the next AWS Community Day Spain has a city. It cannot be dismissed:
+// it stays until the edition is moved to the past editions in config/community-day.ts.
+import { communityDay } from '../../config/community-day';
+import { announcedCommunityDay, editionDate } from '../lib/community-day-events';
+import { localizedPath, t, type Locale } from '../lib/i18n';
+
+interface Props { locale?: Locale; }
+const { locale = 'es' } = Astro.props;
+const next = announcedCommunityDay(communityDay);
+const details = next ? [next.location, editionDate(next.date, locale)].filter(Boolean).join(' · ') : '';
+---
+
+{next && (
+  <aside class="cd-announcement" aria-label={`AWS Community Day Spain ${next.year}`}>
+    <div class="container cd-announcement-inner">
+      <p><strong>AWS Community Day Spain {next.year}</strong> <span>{details}</span></p>
+      {next.url
+        ? <a href={next.url} target="_blank" rel="noopener noreferrer">{t(locale, 'visitWebsite')} <span aria-hidden="true">↗</span></a>
+        : <a href={localizedPath(locale, '/#home-community-day')}>{t(locale, 'announcementMore')} <span aria-hidden="true">→</span></a>}
+    </div>
+  </aside>
+)}

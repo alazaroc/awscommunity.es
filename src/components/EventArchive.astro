@@ -24,6 +24,15 @@ const groupOptions = Object.entries(groups).filter(([id]) => events.some((event)
 const cityOptions = [...new Set(events.map((event) => event.city))].sort((a, b) => cityLabel(a).localeCompare(cityLabel(b), localeTag(locale)));
 const yearOptions = [...new Set(events.map(eventYear))];
 const snapshotUrl = import.meta.env.PUBLIC_EVENTS_SNAPSHOT_URL || '';
+// The no-JavaScript fallback and the first render only need what the list shows and searches, not the whole
+// snapshot: only this list's events, with a short description, keep the page light.
+const SEARCH_EXCERPT = 200;
+const staticData = {
+  generatedAt: typedSnapshot.generatedAt,
+  events: events.map(({ id, sourceId, source, userGroupId, title, startDate, endDate, timezone, city, venue, status, url, allDay, description }) => (
+    { id, sourceId, source, userGroupId, title, startDate, endDate, timezone, city, venue, status, url, allDay, description: description?.slice(0, SEARCH_EXCERPT) }
+  )),
+};
 const time = (iso: string, timezone: string) => new Intl.DateTimeFormat(localeTag(locale), { hour: '2-digit', minute: '2-digit', timeZone: timezone }).format(new Date(iso));
 const updated = new Intl.DateTimeFormat(localeTag(locale), { dateStyle: 'medium', timeZone: 'Europe/Madrid' }).format(new Date(typedSnapshot.generatedAt));
 const upcomingCount = events.filter((event) => isUpcoming(event, now)).length;
@@ -51,7 +60,7 @@ const countText = (total: number, upcoming: number) =>
   data-locale={locale}
   data-groups={JSON.stringify(groups)}
   data-editions={JSON.stringify(communityDayEventEditions())}
-  data-static={JSON.stringify(source)}
+  data-static={JSON.stringify(staticData)}
   data-copy={JSON.stringify(copy)}
 >
   <form class="archive-filters" data-archive-filters role="search">

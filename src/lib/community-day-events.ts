@@ -26,6 +26,11 @@ export const madridDay = (iso: string): string => new Intl.DateTimeFormat('en-CA
 export const editionDate = (date: string | undefined, locale: Locale = 'es'): string =>
   date ? new Intl.DateTimeFormat(localeTag(locale), { day: 'numeric', month: 'long', year: 'numeric', timeZone: SITE_TIMEZONE }).format(new Date(`${date}T12:00:00Z`)) : '';
 
+/** The next edition, once its city is announced; undefined before that. Drives the site-wide notice. */
+export function announcedCommunityDay<T extends { year: number; location?: string }>(next: T): (T & { location: string }) | undefined {
+  return next.location?.trim() ? (next as T & { location: string }) : undefined;
+}
+
 /** One all-day event per edition that has a known date and city. */
 export function communityDayEvents(editions: readonly CommunityDayEdition[]): CommunityEvent[] {
   return editions

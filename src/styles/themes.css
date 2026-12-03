@@ -222,7 +222,7 @@
    clouds, transparent background) reads cleanly on the night sky — no mask needed.
    A soft double glow blends its edges into the surrounding haze. */
 [data-theme="halloween"] .hw-moon {
-  top: 5.5rem; right: 1%; width: clamp(150px, 15vw, 250px);
+  top: var(--props-top, 5.5rem); right: 1%; width: clamp(150px, 15vw, 250px);
   filter:
     drop-shadow(0 0 60px rgba(255, 200, 120, .45))
     drop-shadow(0 0 120px rgba(150, 110, 210, .35));
@@ -254,7 +254,7 @@
   [data-theme="halloween"] .hw-assets .hw-tombstone-wrap { display: none; }
   /* Clear of the header. */
   [data-theme="halloween"] .hw-assets .hw-broom { top: 30%; width: 110px; }
-  [data-theme="halloween"] .hw-assets .hw-moon { width: clamp(90px, 26vw, 110px); top: 5.5rem; right: -3%; }
+  [data-theme="halloween"] .hw-assets .hw-moon { width: clamp(90px, 26vw, 110px); top: var(--props-top, 5.5rem); right: -3%; }
 }
 
 /* Hero: keep the interactive map as hero in halloween too (coherent with other themes). */
@@ -453,7 +453,7 @@
 [data-theme="summer"] .theme-divider-line, [data-theme="summer"] .theme-divider i { display: none; }
 
 /* Four corner slots shared by Autumn, Summer and Winter; each theme only picks the art and its shadow. */
-.season-assets .slot-tr { top: 5.5rem; right: 2%; width: clamp(70px, 7vw, 120px); }
+.season-assets .slot-tr { top: var(--props-top, 5.5rem); right: 2%; width: clamp(70px, 7vw, 120px); }
 .season-assets .slot-bl { --ar: .93; bottom: 4px; left: 4px; width: clamp(0px, min(calc(var(--corner-h) * var(--ar)), calc(var(--gutter) - 16px)), 240px); }
 [data-theme="summer"] .season-assets .slot-bl { --ar: .71; }
 [data-theme="winter"] .season-assets .slot-bl { --ar: .83; }
@@ -481,7 +481,7 @@
 
 @media (max-width: 768px) {
   /* Clear of the header. */
-  .season-assets .slot-tr { top: 5.5rem; width: clamp(56px, 15vw, 76px); }
+  .season-assets .slot-tr { top: var(--props-top, 5.5rem); width: clamp(56px, 15vw, 76px); }
 }
 
 /* On phones the strip is cropped to a fixed height, showing the most recognisable part of each scene
