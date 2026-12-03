@@ -1,7 +1,7 @@
 ---
 import snapshot from '../data/events.json';
 import { userGroups } from '../../config/user-groups';
-import type { CommunityEvent, EventsSnapshot } from '../lib/types';
+import type { EventsSnapshot } from '../lib/types';
 import { upcomingEvents } from '../lib/events';
 import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay } from '../lib/community-day-events';
 import { cityLabel } from '../lib/history';
@@ -80,6 +80,7 @@ const copy = {
   import { cityLabel } from '../lib/history';
   import { isRecentlyAdded } from '../lib/event-text';
   import { localeTag, localizedPath, type Locale } from '../lib/i18n';
+  import { loadSnapshot } from '../lib/snapshot-client';
   import type { CommunityEvent, EventsSnapshot } from '../lib/types';
 
   class CommunityEvents extends HTMLElement {
@@ -112,10 +113,10 @@ const copy = {
     }
 
     async refresh(url: string) {
-      const response = await fetch(url, { headers: { accept: 'application/json' } });
-      if (!response.ok) throw new Error('snapshot request failed');
-      const snapshot = parseEventsSnapshot(await response.json());
-      if (!snapshot || snapshot.generatedAt <= (this.dataset.generatedAt ?? '')) return;
+      // Shared request: the map, the group cards and the hero figure read the same snapshot.
+      const snapshot = await loadSnapshot(url);
+      if (!snapshot) throw new Error('snapshot request failed');
+      if (snapshot.generatedAt <= (this.dataset.generatedAt ?? '')) return;
       this.snapshot = this.dataset.groupId ? snapshot : withCommunityDay(snapshot, this.editions);
       this.dataset.generatedAt = snapshot.generatedAt;
       window.dispatchEvent(new CustomEvent('events-snapshot-updated', { detail: snapshot }));

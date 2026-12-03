@@ -322,6 +322,11 @@ deploy_site() {
   SITE_URL="$site_url" PUBLIC_EVENTS_SNAPSHOT_URL="$snapshot_url" npm run build
   # theme-override.json is operational state managed by `deploy.sh theme`: a site deploy must neither overwrite nor delete it.
   aws s3 sync dist "s3://$bucket" --delete --exclude "$THEME_OVERRIDE_KEY" --cache-control 'public,max-age=0,must-revalidate' --region "$SITE_REGION"
+  # Every page requests it, so a missing file is a 404 on every visit: publish the neutral build copy only when there is none.
+  if ! aws s3api head-object --bucket "$bucket" --key "$THEME_OVERRIDE_KEY" --region "$SITE_REGION" >/dev/null 2>&1; then
+    aws s3 cp "dist/$THEME_OVERRIDE_KEY" "s3://$bucket/$THEME_OVERRIDE_KEY" \
+      --content-type 'application/json' --cache-control 'public,max-age=60' --region "$SITE_REGION"
+  fi
   aws s3 cp dist/_astro "s3://$bucket/_astro" --recursive --cache-control 'public,max-age=31536000,immutable' --region "$SITE_REGION"
   aws cloudfront create-invalidation --distribution-id "$distribution" --paths '/*' --region "$SITE_REGION" >/dev/null
 }

@@ -6,7 +6,7 @@
 
 /* Default: clean white panel with an accent edge. */
 :root {
-  --map-card-surface: rgba(255, 255, 255, .97);
+  --map-card-surface: #ffffff;
   --map-card-line: var(--line-strong);
   --map-card-ink: var(--ink);
   --map-card-muted: var(--ink-muted);
@@ -51,7 +51,7 @@
 
 /* Christmas: dark pine card strung with coloured lights. */
 [data-theme="christmas"] {
-  --map-card-surface: rgba(14, 30, 44, .95);
+  --map-card-surface: rgb(14, 30, 44);
   --map-card-line: rgba(242, 194, 91, .5);
   --map-card-ink: #ffffff;
   --map-card-muted: rgba(255, 255, 255, .74);
@@ -62,7 +62,7 @@
 
 /* Kiroween: night card with violet glow and a cobweb in the corner. */
 [data-theme="halloween"] {
-  --map-card-surface: rgba(20, 15, 38, .96);
+  --map-card-surface: rgb(20, 15, 38);
   --map-card-line: rgba(176, 107, 255, .5);
   --map-card-ink: #ffffff;
   --map-card-muted: rgba(255, 255, 255, .74);

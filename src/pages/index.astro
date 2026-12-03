@@ -1,21 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SpainMap from '../components/SpainMap.astro';
+import HeroYearEvents from '../components/HeroYearEvents.astro';
 import EventsList from '../components/EventsList.astro';
 import GroupsStrip from '../components/GroupsStrip.astro';
 import CommunityDay from '../components/CommunityDay.astro';
 import SectionNavigator from '../components/SectionNavigator.astro';
 import ThemeDivider from '../components/ThemeDivider.astro';
-import { communityDayEventEditions } from '../../config/community-day';
 import { userGroups } from '../../config/user-groups';
-import { t, tCount } from '../lib/i18n';
-import { currentYearInSpain, yearEventTotal, upcomingGroupIds, freshlyDiscoveredGroupIds } from '../lib/events';
+import { t } from '../lib/i18n';
+import { upcomingGroupIds, freshlyDiscoveredGroupIds } from '../lib/events';
 import type { EventsSnapshot } from '../lib/types';
 import snapshot from '../data/events.json';
 const groupCount = userGroups.length;
 const activeGroupIds = upcomingGroupIds(snapshot as EventsSnapshot);
-const statsYear = currentYearInSpain();
-const yearEventCount = yearEventTotal(snapshot as EventsSnapshot, communityDayEventEditions(), statsYear);
 const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
 ---
 
@@ -29,7 +27,7 @@ const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
         <p class="hero-lead">Descubre qué está pasando en la comunidad AWS de toda España y encuentra personas con las que seguir aprendiendo.</p>
         <ul class="hero-stats" role="list" aria-label={t('es', 'heroStatsLabel')}>
           <li>{t('es', 'heroStatGroups', { count: groupCount })}</li>
-          <li>{tCount('es', 'heroStatEvents', yearEventCount, { count: yearEventCount, year: statsYear })}</li>
+          <HeroYearEvents />
         </ul>
         <div class="hero-actions">
           <a class="button button-primary" href="/events">Ver los eventos</a>

@@ -228,9 +228,10 @@
     drop-shadow(0 0 120px rgba(150, 110, 210, .35));
 }
 
-/* Tombstone: bottom-right corner. Purely decorative graveyard prop. */
+/* Tombstone: bottom-right corner, inside the gutter beside the 1180px container so it never covers copy
+   (the footer text reaches the container edge); it shrinks to nothing where that gutter is too narrow. */
 [data-theme="halloween"] .hw-tombstone-wrap {
-  --ar: .78; position: absolute; bottom: -3%; right: 1.5%; width: max(120px, min(calc(var(--corner-h) * var(--ar)), calc(var(--gutter) + 20px)));
+  --ar: .78; position: absolute; bottom: -3%; right: 0; width: clamp(0px, min(calc(var(--corner-h) * var(--ar)), calc(var(--gutter) - 8px)), 240px);
 }
 [data-theme="halloween"] .hw-tombstone-wrap .hw-tombstone {
   position: static; width: 100%;
@@ -246,14 +247,26 @@
 }
 @media (max-width: 1399px) { [data-theme="halloween"] .hw-assets .hw-ghost { display: none; } }
 
-/* Kiro on a broom crosses the sky now and then, like the Christmas sleigh: parked and invisible unless motion is allowed. */
-[data-theme="halloween"] .hw-assets .hw-broom { display: none; top: 24%; left: -20%; width: clamp(140px, 13vw, 220px); opacity: 0; filter: drop-shadow(0 0 18px rgba(176, 107, 255, .6)); will-change: transform; }
+/* Kiro on a broom crosses the empty band under the hero map now and then, so it never passes over copy.
+   It scrolls away with the hero and only exists when motion is allowed. */
+[data-theme="halloween"] .hero-visual::before { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="halloween"] .hero-visual::before {
+    content: ''; display: block; inset: auto 0; top: calc(100% + 1.5rem); height: clamp(72px, 8vw, 120px);
+    border-radius: 0; opacity: 0; pointer-events: none;
+    background: url('/halloween/broom.avif') left center / contain no-repeat;
+    filter: drop-shadow(0 0 18px rgba(176, 107, 255, .6));
+    animation: hw-broom 60s linear infinite;
+  }
+}
 
 /* ---- Mobile: keep the landscape and the moon; hide props that would sit under the copy ---- */
+@media (max-width: 900px) {
+  /* Stacked hero: the only free band is the bottom padding under the map caption. */
+  [data-theme="halloween"] .hero-visual::before { top: calc(100% + 2px); height: 36px; }
+}
 @media (max-width: 768px) {
   [data-theme="halloween"] .hw-assets .hw-tombstone-wrap { display: none; }
-  /* Clear of the header. */
-  [data-theme="halloween"] .hw-assets .hw-broom { top: 30%; width: 110px; }
   [data-theme="halloween"] .hw-assets .hw-moon { width: clamp(90px, 26vw, 110px); top: var(--props-top, 5.5rem); right: -3%; }
 }
 
@@ -292,7 +305,6 @@
   /* Artwork motion */
   [data-theme="halloween"] .hw-moon { animation: hw-moonpulse 8s ease-in-out infinite; }
   [data-theme="halloween"] .hw-ghost { animation: hw-ghost-float 6s ease-in-out infinite; }
-  [data-theme="halloween"] .hw-assets .hw-broom { display: block; animation: hw-broom 110s linear infinite; }
 
   @keyframes hw-twinkle { 0%, 100% { opacity: .9; } 50% { opacity: .18; } }
   @keyframes hw-moonpulse { 0%, 100% { opacity: 1; } 50% { opacity: .88; } }
@@ -308,12 +320,13 @@
     80% { opacity: 0; }
     100% { transform: scale(3.4); opacity: 0; }
   }
-  /* One crossing every 110s; it enters and leaves fully off-screen and fades at both ends. */
+  /* One crossing every 60s, from the left edge of the map column to past the right edge of the screen
+     (the hero clips it); translate percentages are the column width. Fades in and out at both ends. */
   @keyframes hw-broom {
-    0% { transform: translate(0, 0) rotate(-3deg); opacity: 0; }
+    0% { transform: translate(-8%, 0) rotate(-3deg); opacity: 0; }
     2% { opacity: .95; }
-    19% { opacity: .95; }
-    22%, 100% { transform: translate(140vw, -6vh) rotate(2deg); opacity: 0; }
+    20% { opacity: .95; }
+    24%, 100% { transform: translate(100%, -14%) rotate(2deg); opacity: 0; }
   }
   @keyframes hw-ghost-float {
     0%, 100% { transform: translateY(0) rotate(-2deg); }
@@ -383,7 +396,6 @@
   background: radial-gradient(circle, rgba(176, 107, 255, .3), transparent 68%);
   width: 620px; height: 620px;
 }
-[data-theme="halloween"] .hero-visual::before { display: none; }
 
 [data-theme="halloween"] .legal-box {
   background: var(--surface-raised);
@@ -529,3 +541,4 @@ html[data-theme] .site-header { position: sticky; z-index: 50; }
 [data-theme="winter"] .wi-props,
 :is([data-theme="autumn"], [data-theme="summer"]) .seasonal-props { display: block; }
 @media (min-width: 1400px) { html .atmo-props { z-index: 2; } }
+

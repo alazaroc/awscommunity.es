@@ -30,15 +30,12 @@ const asset = (file: string) => `${import.meta.env.BASE_URL}halloween/${file}`.r
   <!-- Real figurative assets -->
   <div class="hw-assets">
     <img class="hw-moon" data-theme-for="halloween" data-theme-src={asset('moon.avif')} alt="" width="512" height="512" loading="eager" fetchpriority="low" />
-    <!-- Kiro on a broom: crosses the sky now and then (CSS keyframes, only when motion is allowed). -->
-    <img class="hw-broom" data-theme-for="halloween" data-theme-src={asset('broom.avif')} alt="" width="600" height="406" loading="lazy" />
   </div>
 </div>
 
 <div class="atmo-props hw-props" aria-hidden="true">
   <div class="hw-assets">
-    <!-- Tombstone: bottom-right graveyard prop. The epitaph ("R.I.P. us-east-1",
-         a community in-joke about AWS's perennial outage region) is engraved into
+    <!-- Tombstone: bottom-right graveyard prop. The epitaph ("R.I.P. Learning alone") is engraved into
          the artwork itself — no overlaid HTML text. -->
     <div class="hw-tombstone-wrap">
       <img class="hw-tombstone" data-theme-for="halloween" data-theme-src={asset('tombstone.avif')} alt="" width="722" height="927" loading="lazy" />

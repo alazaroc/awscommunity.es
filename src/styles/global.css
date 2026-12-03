@@ -305,6 +305,8 @@ p { margin: 0; }
 .archive-filters { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-bottom: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); }
 .archive-filters label { display: grid; flex: 1 1 10rem; gap: .3rem; color: var(--ink-muted); font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .archive-filters .filter-search { flex: 3 1 16rem; }
+/* Each select is as wide as its longest option (no cut names); the search box takes the rest and the row wraps if needed. */
+.archive-filters label:has(select) { flex: 0 0 auto; }
 .archive-filters input,
 .archive-filters select { width: 100%; min-height: 42px; padding: .55rem .65rem; border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--ink); background: var(--surface); font: inherit; font-size: .88rem; letter-spacing: normal; text-transform: none; }
 .archive-filters select { padding-right: 2rem; }
@@ -386,7 +388,7 @@ p { margin: 0; }
   .group-hero-title { align-items: start; }
   .edition-row { grid-template-columns: 4.5rem 1fr; gap: .25rem 1rem; padding: .85rem 1rem; }
   .edition-row > :last-child { grid-column: 2; justify-self: start; }
-  .archive-filters label, .archive-filters .filter-search { flex: 1 1 100%; }
+  .archive-filters label, .archive-filters .filter-search, .archive-filters label:has(select) { flex: 1 1 100%; }
   .event-card, .events-cards .event-card { grid-template-columns: auto minmax(0, 1fr); min-height: 0; }
   .section-navigator { display: none; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
