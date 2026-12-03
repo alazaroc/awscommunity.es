@@ -5,6 +5,7 @@ import type { CommunityEvent } from './types';
 import { eventYear, groupByMonth } from './events';
 
 import type { Locale } from './i18n';
+import { canonicalCity } from './city';
 
 export const SITE_TIMEZONE = 'Europe/Madrid';
 
@@ -40,9 +41,8 @@ export function archiveByYear(events: CommunityEvent[], locale: Locale = 'es'): 
   }));
 }
 
-/** City as the site writes it: the Basque spelling Meetup uses for Bilbao is shown in Spanish, like the group's own name. */
-const CITY_NAMES: Record<string, string> = { Bilbo: 'Bilbao' };
-export const cityLabel = (city: string): string => CITY_NAMES[city] ?? city;
+/** City as the site writes it: one spelling per place (see canonicalCity). */
+export const cityLabel = canonicalCity;
 
 export const shortDate = (event: CommunityEvent, locale: Locale = 'es') => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'es-ES', {
   day: 'numeric', month: 'short', timeZone: event.timezone,

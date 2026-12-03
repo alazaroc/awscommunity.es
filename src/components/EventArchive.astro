@@ -9,6 +9,7 @@ import type { EventsSnapshot } from '../lib/types';
 import { archiveEvents, eventYear, isUpcoming } from '../lib/events';
 import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay } from '../lib/community-day-events';
 import { archiveByYear, cityLabel, currentYear, dayOfMonth } from '../lib/history';
+import { canonicalCity } from '../lib/city';
 import { localeTag, localizedPath, t, type Locale } from '../lib/i18n';
 
 interface Props { locale?: Locale; groupId?: string; }
@@ -21,7 +22,7 @@ const years = archiveByYear(events, locale);
 const thisYear = currentYear(now);
 const groups: Record<string, string> = { ...Object.fromEntries(userGroups.map((group) => [group.id, group.name])), [COMMUNITY_DAY_ID]: 'AWS Community Day Spain' };
 const groupOptions = Object.entries(groups).filter(([id]) => events.some((event) => event.userGroupId === id));
-const cityOptions = [...new Set(events.map((event) => event.city))].sort((a, b) => cityLabel(a).localeCompare(cityLabel(b), localeTag(locale)));
+const cityOptions = [...new Set(events.map((event) => canonicalCity(event.city)))].sort((a, b) => cityLabel(a).localeCompare(cityLabel(b), localeTag(locale)));
 const yearOptions = [...new Set(events.map(eventYear))];
 const snapshotUrl = import.meta.env.PUBLIC_EVENTS_SNAPSHOT_URL || '';
 // The no-JavaScript fallback and the first render only need what the list shows and searches, not the whole
@@ -141,6 +142,7 @@ const countText = (total: number, upcoming: number) =>
   import { archiveEvents, eventYear, filterEvents, isUpcoming, parseEventsSnapshot } from '../lib/events';
   import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay, type CommunityDayEdition } from '../lib/community-day-events';
   import { archiveByYear, cityLabel, currentYear, dayOfMonth } from '../lib/history';
+import { canonicalCity } from '../lib/city';
   import { loadSnapshot } from '../lib/snapshot-client';
   import { localeTag, localizedPath, type Locale } from '../lib/i18n';
   import type { CommunityEvent, EventsSnapshot } from '../lib/types';
@@ -215,7 +217,7 @@ const countText = (total: number, upcoming: number) =>
         select.value = values.some(([value]) => value === current) ? current : '';
       };
       fill('group', this.copy.allGroups, Object.entries(this.groups).filter(([id]) => events.some((event) => event.userGroupId === id)));
-      fill('city', this.copy.allCities, [...new Set(events.map((event) => event.city))]
+      fill('city', this.copy.allCities, [...new Set(events.map((event) => canonicalCity(event.city)))]
         .sort((a, b) => cityLabel(a).localeCompare(cityLabel(b), localeTag(this.locale)))
         .map((city) => [city, cityLabel(city)]));
       fill('year', this.copy.allYears, [...new Set(events.map(eventYear))].map((year) => [String(year), String(year)]));

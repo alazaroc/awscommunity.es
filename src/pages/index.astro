@@ -29,7 +29,6 @@ const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
         <p class="hero-lead">Descubre qué está pasando en la comunidad AWS de toda España y encuentra personas con las que seguir aprendiendo.</p>
         <ul class="hero-stats" role="list" aria-label={t('es', 'heroStatsLabel')}>
           <li>{t('es', 'heroStatGroups', { count: groupCount })}</li>
-          <li>{t('es', 'heroStatMembers')}</li>
           <li>{tCount('es', 'heroStatEvents', yearEventCount, { count: yearEventCount, year: statsYear })}</li>
         </ul>
         <div class="hero-actions">

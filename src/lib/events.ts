@@ -2,6 +2,7 @@
 
 import type { CommunityEvent, EventsSnapshot } from './types';
 import type { Locale } from './i18n';
+import { canonicalCity } from './city';
 import { isCommunityDayEvent, madridDay } from './community-day-events';
 const PUBLISHABLE = new Set(['AUTO_PUBLISHED', 'MANUAL']);
 
@@ -91,13 +92,13 @@ export function filterEvents(events: CommunityEvent[], options: EventFilterOptio
   const query = searchValue(options.query?.trim() ?? '');
   return events.filter((event) => {
     if (options.userGroupId && event.userGroupId !== options.userGroupId) return false;
-    if (options.city && event.city !== options.city) return false;
+    if (options.city && canonicalCity(event.city) !== canonicalCity(options.city)) return false;
     if (options.year && eventYear(event) !== options.year) return false;
     if (!query) return true;
     const haystack = searchValue([
       event.title,
       event.description ?? '',
-      event.city,
+      canonicalCity(event.city),
       event.venue ?? '',
       options.groupNames?.[event.userGroupId] ?? event.userGroupId,
     ].join(' '));
