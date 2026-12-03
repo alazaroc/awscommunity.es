@@ -6,12 +6,14 @@ import type { CommunityEvent } from '../src/lib/types';
 describe('canonicalCity', () => {
   it.each([
     ['Alacant', 'Alicante'], ['València', 'Valencia'], ['MADRID', 'Madrid'], ['madrid', 'Madrid'],
-    ['Bilbo', 'Bilbao'], ['Palma', 'Palma de Mallorca'], ['  Valencia ', 'Valencia'],
+    ['Bilbo', 'Bilbao'], ['Palma', 'Palma de Mallorca'],
+    ['Burjassot', 'Valencia'], ['Inca', 'Palma de Mallorca'], ['Las Palmas de Gran Canaria', 'Las Palmas'], ['  Valencia ', 'Valencia'],
   ])('writes %s as %s', (raw, expected) => expect(canonicalCity(raw)).toBe(expected));
 
   it('keeps other cities as they are', () => {
     expect(canonicalCity('Santiago de Compostela')).toBe('Santiago de Compostela');
     expect(canonicalCity('Málaga')).toBe('Málaga');
+    expect(canonicalCity('Andorra la Vella')).toBe('Andorra la Vella');
   });
 });
 
