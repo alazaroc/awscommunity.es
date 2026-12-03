@@ -38,7 +38,9 @@ const copy = {
       const currentIndex = sections.reduce((index, section, candidateIndex) => (
         section.getBoundingClientRect().top <= window.innerHeight * .35 ? candidateIndex : index
       ), -1);
-      const target = sections[currentIndex + 1] ?? sections[0];
+      // The last sections can never reach the 35% mark because the page ends first, so at the bottom the only way on is back to the top.
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      const target = atBottom ? sections[0] : sections[currentIndex + 1] ?? sections[0];
       const isTop = target === sections[0];
       const text = isTop ? navigator.dataset.topLabel : navigator.dataset.nextLabel;
       navigator.setAttribute('href', `#${target.id}`);

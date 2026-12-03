@@ -15,7 +15,6 @@
   --land: #4a2c1c;            /* chestnut */
   --beacon: #ec8b3f;          /* every group: light orange, readable on chestnut */
   --beacon-strong: #f2c14e;   /* groups with upcoming events: golden yellow */
-  --map-card-surface: rgba(47, 29, 18, .95);
   --band: #2f1d12;            /* dark bands: banner, footer, promo */
 }
 
@@ -34,7 +33,6 @@
 
 /* Cards: warm paper with an amber edge on top. */
 [data-theme="autumn"] .event-card,
-[data-theme="autumn"] .group-card,
 [data-theme="autumn"] .impact-card,
 [data-theme="autumn"] .edition-row {
   border-color: var(--line);
@@ -48,11 +46,17 @@
 [data-theme="autumn"] .button-primary { background: var(--accent-strong); }
 
 /* ---- Map: chestnut land, amber lines ---------------------------------------------- */
-[data-theme="autumn"] .spain-map .map-land,
-[data-theme="autumn"] .groups-showcase .spain-map .map-land { fill: var(--land); stroke: rgba(242, 193, 78, .45); }
+[data-theme="autumn"] .spain-map .map-land { fill: var(--land); stroke: rgba(242, 193, 78, .45); }
 [data-theme="autumn"] .spain-map .connections path { stroke: rgba(194, 100, 27, .4); }
 [data-theme="autumn"] .spain-map .connections path.lit { stroke: rgba(242, 193, 78, .8); }
-[data-theme="autumn"] .spain-map .node-dot { fill: var(--beacon); }
+/* Chestnut land swallows warm dots, so groups without an event stay quiet and groups with one light up. */
+[data-theme="autumn"] .spain-map .node-dot { fill: var(--beacon); opacity: .65; }
+[data-theme="autumn"] .spain-map .map-node:not(.has-event) .pulse { opacity: .3; }
+[data-theme="autumn"] .spain-map .map-node.has-event .node-dot { fill: #fff1b8; stroke: var(--beacon-strong); stroke-width: 2.5; opacity: 1; transform: scale(1.5); filter: drop-shadow(0 0 8px rgba(255, 214, 102, .95)); }
+[data-theme="autumn"] .spain-map .map-node.has-event .node-ring { stroke: var(--beacon-strong); stroke-width: 4; }
+[data-theme="autumn"] .spain-map .map-node.has-event .pulse { fill: rgba(255, 214, 102, .3); stroke: rgba(255, 214, 102, .85); stroke-width: 1.5; }
+[data-theme="autumn"] .spain-map .map-node.has-event:hover .node-dot,
+[data-theme="autumn"] .spain-map .map-node.has-event:focus-visible .node-dot { transform: scale(1.75); }
 
 /* ---- Falling leaves ---------------------------------------------------------------- */
 [data-theme="autumn"] .season-autumn { color: #b35b22; }

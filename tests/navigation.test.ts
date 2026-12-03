@@ -15,7 +15,7 @@ describe('header navigation', () => {
     expect(current('es', '/')).toEqual(['/']);
     expect(current('en', '/en/')).toEqual(['/en/']);
     expect(current('es', '/events/')).toEqual(['/events']);
-    expect(current('en', '/en/user-groups/madrid/')).toEqual(['/en/user-groups']);
+    expect(current('en', '/en/user-groups/madrid/')).toEqual(['/en/#home-groups']);
     expect(current('es', '/about/')).toEqual([]);
   });
 
@@ -28,12 +28,9 @@ describe('header navigation', () => {
 describe('map group page URL', () => {
   it('sends the interactive map to each group page, in both languages', () => {
     for (const group of userGroups) {
-      expect(mapGroupHref('es', group.id, true)).toBe(`/user-groups/${group.id}`);
-      expect(mapGroupHref('en', group.id, true)).toBe(`/en/user-groups/${group.id}`);
+      expect(mapGroupHref('es', group.id)).toBe(`/user-groups/${group.id}`);
+      expect(mapGroupHref('en', group.id)).toBe(`/en/user-groups/${group.id}`);
     }
   });
 
-  it('keeps the plain map pointing at the directory card', () => {
-    expect(mapGroupHref('en', 'madrid', false)).toBe('/en/user-groups#madrid');
-  });
 });

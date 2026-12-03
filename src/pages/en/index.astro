@@ -42,7 +42,7 @@ const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
           </ul>
           <div class="hero-actions">
             <a class="button button-primary" href="/en/events">Explore upcoming events</a>
-            <a class="button button-secondary" href="/en/user-groups">Find my User Group</a>
+            <a class="button button-secondary" href="/en/#home-groups">Find my User Group</a>
           </div>
         </div>
         <div class="hero-visual">
@@ -66,5 +66,5 @@ const freshGroupIds = freshlyDiscoveredGroupIds(snapshot as EventsSnapshot);
   <ThemeDivider />
   <GroupsStrip locale="en" />
 
-  {communityDay.enabled && <CommunityDayPromo variant="block" showAllEditionsLink locale="en" />}
+  {communityDay.enabled && <CommunityDayPromo variant="block" homeSection showAllEditionsLink locale="en" />}
 </BaseLayout>

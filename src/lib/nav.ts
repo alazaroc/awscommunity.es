@@ -16,14 +16,15 @@ export function isCurrentPath(currentPath: string, href: string, exact = false):
 }
 
 export function navLinks(locale: Locale, currentPath: string): NavLink[] {
-  const entries = [
+  // `path` decides which link is current; `href` is where it goes (User Groups lives on the home page).
+  const entries: Array<{ path: string; href?: string; label: string; exact: boolean }> = [
     { path: '/', label: t(locale, 'navHome'), exact: true },
     { path: '/events', label: t(locale, 'navEvents'), exact: false },
-    { path: '/user-groups', label: t(locale, 'navGroups'), exact: false },
+    { path: '/user-groups', href: '/#home-groups', label: t(locale, 'navGroups'), exact: false },
     { path: '/community-day', label: t(locale, 'navCommunityDay'), exact: false },
   ];
-  return entries.map(({ path, label, exact }) => {
-    const href = localizedPath(locale, path);
-    return { href, label, current: isCurrentPath(currentPath, href, exact) };
+  return entries.map(({ path, href: target = path, label, exact }) => {
+    const current = isCurrentPath(currentPath, localizedPath(locale, path), exact);
+    return { href: localizedPath(locale, target), label, current };
   });
 }

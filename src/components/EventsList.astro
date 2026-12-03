@@ -3,6 +3,9 @@ import snapshot from '../data/events.json';
 import { userGroups } from '../../config/user-groups';
 import type { CommunityEvent, EventsSnapshot } from '../lib/types';
 import { eventMonthKey, upcomingEvents } from '../lib/events';
+import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay } from '../lib/community-day-events';
+import { cityLabel } from '../lib/history';
+import { communityDayEditions } from '../../config/community-day';
 import { eventExcerpt, isRecentlyAdded } from '../lib/event-text';
 import { localizedPath, localeTag, t, type Locale } from '../lib/i18n';
 
@@ -16,9 +19,9 @@ interface Props {
 
 const { limit, variant = 'cards', groupId, locale = 'es', enableFilters = false } = Astro.props;
 const typedSnapshot = snapshot as EventsSnapshot;
-const availableEvents = upcomingEvents(typedSnapshot, new Date(), groupId);
+const availableEvents = upcomingEvents(groupId ? typedSnapshot : withCommunityDay(typedSnapshot, communityDayEditions), new Date(), groupId);
 const events = typeof limit === 'number' ? availableEvents.slice(0, limit) : availableEvents;
-const groups = Object.fromEntries(userGroups.map((group) => [group.id, group.name]));
+const groups: Record<string, string> = { ...Object.fromEntries(userGroups.map((group) => [group.id, group.name])), [COMMUNITY_DAY_ID]: 'AWS Community Day Spain' };
 const snapshotUrl = import.meta.env.PUBLIC_EVENTS_SNAPSHOT_URL || '';
 const renderedAt = new Date();
 const day = (date: string, timezone: string) => new Intl.DateTimeFormat(localeTag(locale), { day: '2-digit', timeZone: timezone }).format(new Date(date));
@@ -48,6 +51,7 @@ const copy = {
   data-group-id={groupId ?? ''}
   data-locale={locale}
   data-groups={JSON.stringify(groups)}
+  data-editions={JSON.stringify(communityDayEditions)}
   data-static-events={JSON.stringify(availableEvents)}
   data-copy={JSON.stringify(copy)}
 >
@@ -71,7 +75,7 @@ const copy = {
           <span>{t(locale, 'filterCity')}</span>
           <select data-filter-city>
             <option value="">{t(locale, 'allCities')}</option>
-            {cityOptions.map((city) => <option value={city}>{city}</option>)}
+            {cityOptions.map((city) => <option value={city}>{cityLabel(city)}</option>)}
           </select>
         </label>
         <label>
@@ -100,16 +104,17 @@ const copy = {
         {variant === 'timeline' && (index === 0 || monthHeading(events[index - 1].startDate, events[index - 1].timezone) !== monthHeading(event.startDate, event.timezone)) && (
           <h2 class="events-month">{monthHeading(event.startDate, event.timezone)}</h2>
         )}
-        <article class="event-card" data-group-id={event.userGroupId}>
+        <article class:list={['event-card', { 'is-community-day': isCommunityDayEvent(event) }]} data-group-id={event.userGroupId}>
           <a class="event-media" href={event.url} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
             <span aria-hidden="true">AWS COMMUNITY SPAIN</span>
             {event.imageUrl && <img src={event.imageUrl} alt="" width="676" height="380" loading="lazy" decoding="async" referrerpolicy="no-referrer" />}
           </a>
           <time class="event-date" datetime={event.startDate}><strong>{day(event.startDate, event.timezone)}</strong><span>{month(event.startDate, event.timezone)}</span></time>
           <div class="event-details">
-            <p class="event-meta">{event.city} · {time(event.startDate, event.timezone)}</p>
+            {isCommunityDayEvent(event) && <span class="community-day-badge">AWS Community Day</span>}
+            <p class="event-meta"><span class="event-city">{cityLabel(event.city)}</span>{!event.allDay && <> · {time(event.startDate, event.timezone)}</>}</p>
             <h3><a href={event.url} target="_blank" rel="noopener noreferrer">{event.title}<span class="event-external" aria-hidden="true"> ↗</span></a></h3>
-            <p class="event-group"><a href={localizedPath(locale, `/user-groups/${event.userGroupId}/`)}>{groups[event.userGroupId] ?? event.userGroupId}</a></p>
+            <p class="event-group"><a href={event.userGroupId === COMMUNITY_DAY_ID ? localizedPath(locale, '/community-day') : localizedPath(locale, `/user-groups/${event.userGroupId}/`)}>{groups[event.userGroupId] ?? event.userGroupId}</a></p>
             {isRecentlyAdded(event, renderedAt) && <span class="event-fresh">{t(locale, 'recentlyAdded')}</span>}
             {variant === 'timeline' && eventExcerpt(event.description) && <p class="event-description">{eventExcerpt(event.description)}</p>}
             {variant === 'timeline' && event.speakers?.length && (
@@ -134,6 +139,8 @@ const copy = {
 
 <script>
   import { eventMonthKey, filterEvents, parseEventsSnapshot, upcomingEvents } from '../lib/events';
+  import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay, type CommunityDayEdition } from '../lib/community-day-events';
+  import { cityLabel } from '../lib/history';
   import { eventExcerpt, isRecentlyAdded } from '../lib/event-text';
   import { localeTag, localizedPath, t, type Locale } from '../lib/i18n';
   import type { CommunityEvent, EventsSnapshot } from '../lib/types';
@@ -142,6 +149,7 @@ const copy = {
     private snapshot?: EventsSnapshot;
     private staticSnapshot?: EventsSnapshot;
     private groups: Record<string, string> = {};
+    private editions: CommunityDayEdition[] = [];
     private allEvents: CommunityEvent[] = [];
     private locale: Locale = 'es';
     private copy = { noUpcoming: '', returnSoon: '', speakers: '', recentlyAdded: '', filterResults: '', snapshotUpdated: '', snapshotUnavailable: '', noResults: '' };
@@ -149,6 +157,7 @@ const copy = {
     connectedCallback() {
       this.locale = (this.dataset.locale === 'en' ? 'en' : 'es');
       this.groups = JSON.parse(this.dataset.groups ?? '{}') as Record<string, string>;
+      this.editions = JSON.parse(this.dataset.editions ?? '[]') as CommunityDayEdition[];
       this.staticSnapshot = parseEventsSnapshot({
         generatedAt: this.dataset.generatedAt ?? '',
         events: JSON.parse(this.dataset.staticEvents ?? '[]'),
@@ -193,7 +202,7 @@ const copy = {
         .sort(([, a], [, b]) => a.localeCompare(b, localeTag(this.locale)));
       const cityOptions = [...new Set(events.map((event) => event.city))]
         .sort((a, b) => a.localeCompare(b, localeTag(this.locale)))
-        .map((city) => [city, city] as [string, string]);
+        .map((city) => [city, cityLabel(city)] as [string, string]);
       const monthOptions = [...new Map(events.map((event) => [eventMonthKey(event), new Intl.DateTimeFormat(localeTag(this.locale), { month: 'long', year: 'numeric', timeZone: event.timezone }).format(new Date(event.startDate))])).entries()];
       replaceOptions('[data-filter-group]', groupOptions);
       replaceOptions('[data-filter-city]', cityOptions);
@@ -204,11 +213,11 @@ const copy = {
       if (!response.ok) throw new Error('snapshot request failed');
       const snapshot = parseEventsSnapshot(await response.json());
       if (!snapshot || snapshot.generatedAt <= (this.dataset.generatedAt ?? '')) return;
-      this.snapshot = snapshot;
+      this.snapshot = this.dataset.groupId ? snapshot : withCommunityDay(snapshot, this.editions);
       this.dataset.generatedAt = snapshot.generatedAt;
       window.dispatchEvent(new CustomEvent('events-snapshot-updated', { detail: snapshot }));
       this.setSnapshotStatus(snapshot.generatedAt);
-      this.refreshFilterOptions(upcomingEvents(snapshot, new Date(), this.dataset.groupId || undefined));
+      this.refreshFilterOptions(upcomingEvents(this.snapshot, new Date(), this.dataset.groupId || undefined));
       this.renderFiltered();
     }
 
@@ -292,6 +301,7 @@ const copy = {
       const date = new Date(event.startDate);
       const article = document.createElement('article');
       article.className = 'event-card';
+      article.classList.toggle('is-community-day', isCommunityDayEvent(event));
       article.dataset.groupId = event.userGroupId;
       const media = document.createElement('a');
       media.className = 'event-media';
@@ -329,7 +339,11 @@ const copy = {
       details.className = 'event-details';
       const meta = document.createElement('p');
       meta.className = 'event-meta';
-      meta.textContent = `${event.city} · ${new Intl.DateTimeFormat(localeTag(this.locale), { hour: '2-digit', minute: '2-digit', timeZone: event.timezone }).format(date)}`;
+      const city = document.createElement('span');
+      city.className = 'event-city';
+      city.textContent = cityLabel(event.city);
+      meta.append(city);
+      if (!event.allDay) meta.append(` · ${new Intl.DateTimeFormat(localeTag(this.locale), { hour: '2-digit', minute: '2-digit', timeZone: event.timezone }).format(date)}`);
       const heading = document.createElement('h3');
       const link = document.createElement('a');
       link.href = event.url;
@@ -345,9 +359,15 @@ const copy = {
       const group = document.createElement('p');
       group.className = 'event-group';
       const groupLink = document.createElement('a');
-      groupLink.href = localizedPath(this.locale, `/user-groups/${event.userGroupId}/`);
+      groupLink.href = event.userGroupId === COMMUNITY_DAY_ID ? localizedPath(this.locale, '/community-day') : localizedPath(this.locale, `/user-groups/${event.userGroupId}/`);
       groupLink.textContent = this.groups[event.userGroupId] ?? event.userGroupId;
       group.append(groupLink);
+      if (isCommunityDayEvent(event)) {
+        const badge = document.createElement('span');
+        badge.className = 'community-day-badge';
+        badge.textContent = 'AWS Community Day';
+        details.append(badge);
+      }
       details.append(meta, heading, group);
 
       if (isRecentlyAdded(event)) {

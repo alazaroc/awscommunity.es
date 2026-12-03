@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CommunityDayPromo from '../components/CommunityDayPromo.astro';
 import { communityDayEditions } from '../../config/community-day';
+const editionDate = (date?: string) => date ? new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' }).format(new Date(`${date}T12:00:00Z`)) : '';
 ---
 
 <BaseLayout title="AWS Community Day Spain" description="Índice permanente de las ediciones de AWS Community Day Spain.">
@@ -20,7 +21,7 @@ import { communityDayEditions } from '../../config/community-day';
         {communityDayEditions.map((edition, index) => (
           <a class="edition-row" href={edition.url} target="_blank" rel="noopener noreferrer">
             <strong>{edition.year}</strong>
-            <span>{edition.location}{index === 0 ? ' · Última edición' : ''}</span>
+            <span>{[edition.location, editionDate(edition.date), index === 0 ? 'Última edición' : ''].filter(Boolean).join(' · ')}</span>
             <b>Visitar web ↗</b>
           </a>
         ))}

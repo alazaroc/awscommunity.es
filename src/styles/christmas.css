@@ -59,7 +59,6 @@
 [data-theme="christmas"] .event-fresh { color: #08121c; background: var(--beacon-fresh); }
 
 [data-theme="christmas"] .event-card,
-[data-theme="christmas"] .group-card,
 [data-theme="christmas"] .impact-card,
 [data-theme="christmas"] .edition-row,
 [data-theme="christmas"] .history-table-wrap {
@@ -98,21 +97,18 @@
 /* Headings keep their contrast when the fixed moon or glow drifts behind them. */
 [data-theme="christmas"] .hero h1,
 [data-theme="christmas"] .section-heading h2,
-[data-theme="christmas"] .groups-showcase h2,
 [data-theme="christmas"] .page-header h1,
 [data-theme="christmas"] .promo-copy h1,
 [data-theme="christmas"] .promo-copy h2 {
   text-shadow: 0 2px 18px rgba(var(--night-shadow), .85), 0 1px 3px rgba(var(--night-shadow), .9);
 }
 [data-theme="christmas"] .hero-lead,
-[data-theme="christmas"] .section-heading p,
-[data-theme="christmas"] .groups-showcase p {
+[data-theme="christmas"] .section-heading p {
   text-shadow: 0 1px 10px rgba(var(--night-shadow), .8);
 }
 
 /* Scalloped snow cap on every card (it only paints inside the card's rounded box). */
 [data-theme="christmas"] .event-card::after,
-[data-theme="christmas"] .group-card::after,
 [data-theme="christmas"] .impact-card::after {
   content: ''; position: absolute; top: 0; left: 0; right: 0; height: 9px; pointer-events: none;
   background:
@@ -121,21 +117,9 @@
   opacity: .92;
 }
 
-/* Selected user-group card (:target) hardcodes a white gradient in the base design. */
-[data-theme="christmas"] .group-card:target {
-  border-color: var(--accent);
-  background: linear-gradient(150deg, rgba(229, 89, 79, .22), var(--night-panel-a) 52%);
-  box-shadow: 0 0 0 3px rgba(242, 194, 91, .35), 0 20px 50px rgba(0, 0, 0, .5);
-}
-[data-theme="christmas"] .group-card:target .group-description,
-[data-theme="christmas"] .group-card:target .group-events-note,
-[data-theme="christmas"] .group-card:target .group-meta-block { color: var(--ink-muted); }
-[data-theme="christmas"] .group-card:target h2,
-[data-theme="christmas"] .group-card:target .group-location { color: var(--ink); }
 
 /* ---- Map: pine-dark land, gold beacons, red for groups with events ---------------- */
-[data-theme="christmas"] .spain-map .map-land,
-[data-theme="christmas"] .groups-showcase .spain-map .map-land {
+[data-theme="christmas"] .spain-map .map-land {
   fill: var(--land);
   stroke: rgba(160, 220, 200, .4);
   stroke-width: 1.5;
@@ -151,7 +135,6 @@
 [data-theme="christmas"] .spain-map .map-node.has-event .pulse { fill: rgba(255, 107, 94, .2); stroke: rgba(255, 107, 94, .6); }
 [data-theme="christmas"] .spain-map .map-node.is-fresh .node-dot { fill: #fff; stroke: rgba(255, 245, 210, 1); filter: drop-shadow(0 0 14px rgba(242, 194, 91, 1)) drop-shadow(0 0 4px rgba(255, 255, 255, .9)); }
 [data-theme="christmas"] .spain-map .map-node.is-fresh .fresh-wave { stroke: rgba(255, 230, 160, .9); stroke-width: 2; opacity: .9; }
-[data-theme="christmas"] .map-card { background: rgba(14, 30, 44, .94); border-color: rgba(242, 194, 91, .4); box-shadow: 0 10px 40px rgba(0, 0, 0, .55), 0 0 24px rgba(242, 194, 91, .15); }
 [data-theme="christmas"] .hero-visual { position: relative; }
 [data-theme="christmas"] .hero-visual .spain-map svg { filter: drop-shadow(0 0 24px rgba(80, 160, 150, .4)); }
 [data-theme="christmas"] .hero-visual::before { display: none; }
@@ -227,23 +210,18 @@
 
 /* Moon: top-right, below the header and banner (same band as every other theme's corner prop). */
 [data-theme="christmas"] .xm-moon {
-  top: max(8.5rem, calc(var(--promo-bottom, 0px) + 1rem)); right: 1%; width: clamp(110px, 9vw, 160px);
+  top: max(5.5rem, calc(var(--promo-bottom, 0px) + 1rem)); right: 1%; width: clamp(110px, 9vw, 160px);
   filter: drop-shadow(0 0 60px rgba(246, 213, 142, .4)) drop-shadow(0 0 120px rgba(80, 160, 150, .3));
 }
-/* Santa: bottom-left, standing on the snow. He lives in the gutter beside the 1180px container, so he never covers copy. */
-[data-theme="christmas"] .xm-santa {
-  bottom: 0; left: 0; width: clamp(0px, calc((100vw - 1180px) / 2 - 6px), 200px);
-  filter: drop-shadow(0 0 24px rgba(242, 194, 91, .3));
-}
-/* Deploy-freeze sign: bottom-right, the in-joke prop (the tombstone's slot). */
-[data-theme="christmas"] .xm-sign { bottom: -3%; right: 0; width: clamp(0px, calc((100vw - 1180px) / 2 + 30px), 190px); filter: drop-shadow(0 0 22px rgba(80, 160, 150, .35)); }
-/* Elf: small, at the foot of the sign so it never covers the lettering. */
-[data-theme="christmas"] .xm-elf { bottom: -1%; right: clamp(0px, calc((100vw - 1180px) / 3), 118px); width: clamp(0px, calc((100vw - 1180px) / 5), 72px); filter: drop-shadow(0 0 16px rgba(0, 0, 0, .45)); }
+/* Wishlist sign: bottom-right, the community in-joke prop (the tombstone's slot). */
+[data-theme="christmas"] .xm-sign { --ar: .78; bottom: -3%; right: 0; width: clamp(0px, min(calc(var(--corner-h) * var(--ar)), calc(var(--gutter) + 20px)), 240px); filter: drop-shadow(0 0 22px rgba(80, 160, 150, .35)); }
+/* Elf with a gift: the character of the bottom-left slot, in the gutter beside the 1180px container so it never covers copy.
+   Sized by height like the other mascots. */
+[data-theme="christmas"] .xm-elf { --ar: .73; bottom: 0; left: 0; width: clamp(0px, min(calc(var(--corner-h) * var(--ar)), calc(var(--gutter) - 6px)), 240px); filter: drop-shadow(0 0 24px rgba(242, 194, 91, .3)); }
 /* Sleigh crosses the sky slowly; parked out of view unless motion is allowed. */
 [data-theme="christmas"] .xm-assets .xm-sleigh { display: none; top: 22%; left: -20%; width: clamp(190px, 19vw, 320px); opacity: 0; filter: drop-shadow(0 0 16px rgba(242, 194, 91, .45)); will-change: transform; }
 
 @media (max-width: 768px) {
-  [data-theme="christmas"] .xm-assets .xm-santa,
   [data-theme="christmas"] .xm-assets .xm-elf,
   [data-theme="christmas"] .xm-assets .xm-sign { display: none; }
   /* The sleigh stays (it only appears when motion is allowed), smaller and under the banner. */
@@ -257,8 +235,8 @@
   [data-theme="christmas"] .xm-stars span:nth-child(3n) { animation-delay: 2.3s; }
   [data-theme="christmas"] .xm-snow i { top: -4vh; animation: xm-snow var(--duration) linear var(--delay) infinite; }
   [data-theme="christmas"] .xm-moon { animation: xm-glow 9s ease-in-out infinite; }
-  /* Santa's glow beats in time with the map's fresh-wave, and only while a group has new activity. */
-  [data-theme="christmas"]:has(.map-node.is-fresh) .xm-santa { animation: xm-lights 2.6s ease-out infinite; }
+  /* The elf's glow beats in time with the map's fresh-wave, and only while a group has new activity. */
+  [data-theme="christmas"]:has(.map-node.is-fresh) .xm-elf { animation: xm-lights 2.6s ease-out infinite; }
   [data-theme="christmas"] .xm-assets .xm-sleigh { display: block; animation: xm-sleigh 80s linear infinite; }
   [data-theme="christmas"] .spain-map .map-node.has-event .node-dot { animation: xm-twinkle 3.2s ease-in-out infinite; }
   [data-theme="christmas"] .spain-map .map-node.is-fresh .fresh-wave { animation: xm-fresh-wave 2.6s ease-out infinite; }
@@ -286,5 +264,5 @@
 }
 
 @media (forced-colors: active) {
-  .xm-atmo, .theme-divider-art-christmas { display: none !important; }
+  .xm-atmo, .xm-props, .theme-divider-art-christmas { display: none !important; }
 }

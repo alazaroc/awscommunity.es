@@ -41,7 +41,7 @@ export function projectMapCoordinates(coordinates: MapCoordinates): MapPoint {
   };
 }
 
-/** Where a map node leads: the group's own page for the interactive map, its directory card otherwise. */
-export function mapGroupHref(locale: Locale, groupId: string, detail: boolean): string {
-  return localizedPath(locale, detail ? `/user-groups/${groupId}` : `/user-groups#${groupId}`);
+/** Where a map node leads: the group's own page. */
+export function mapGroupHref(locale: Locale, groupId: string): string {
+  return localizedPath(locale, `/user-groups/${groupId}`);
 }

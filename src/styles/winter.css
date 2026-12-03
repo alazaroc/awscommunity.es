@@ -15,7 +15,6 @@
 }
 [data-theme="winter"] .section-soft { background: rgba(255, 255, 255, .66); }
 [data-theme="winter"] .event-card,
-[data-theme="winter"] .group-card,
 [data-theme="winter"] .impact-card,
 [data-theme="winter"] .edition-row,
 [data-theme="winter"] .history-table-wrap {
@@ -28,7 +27,6 @@
 
 /* A gentle frost cap on every card, same idea as Christmas but cooler/whiter. */
 [data-theme="winter"] .event-card::after,
-[data-theme="winter"] .group-card::after,
 [data-theme="winter"] .impact-card::after {
   content: ''; position: absolute; top: 0; left: 0; right: 0; height: 8px; pointer-events: none;
   background:
@@ -38,8 +36,7 @@
 }
 
 /* ---- Map: snowy land, blue beacons, red for groups with events ------------------- */
-[data-theme="winter"] .spain-map .map-land,
-[data-theme="winter"] .groups-showcase .spain-map .map-land { fill: var(--land); stroke: rgba(47, 127, 214, .4); stroke-width: 1.3; }
+[data-theme="winter"] .spain-map .map-land { fill: var(--land); stroke: rgba(47, 127, 214, .4); stroke-width: 1.3; }
 [data-theme="winter"] .spain-map .connections path { stroke: rgba(47, 127, 214, .32); }
 [data-theme="winter"] .spain-map .connections path.lit { stroke: rgba(214, 69, 80, .6); }
 [data-theme="winter"] .spain-map .node-dot { fill: var(--beacon); stroke: rgba(255, 255, 255, .95); filter: drop-shadow(0 0 5px rgba(47, 127, 214, .7)); }
@@ -71,7 +68,7 @@
 [data-theme="winter"] .wi-snow i {
   position: absolute; top: var(--y, -4vh); left: var(--x);
   width: var(--size); height: var(--size); border-radius: 50%;
-  background: #fff; box-shadow: 0 0 6px rgba(255, 255, 255, .9);
+  background: #fff; box-shadow: 0 0 4px 1px rgba(100, 150, 210, .6); /* blue halo: white flakes vanish on the white page */
 }
 [data-theme="winter"] .wi-snow i:nth-child(1) { --x: 5%; --y: 10%; --size: 5px; --duration: 14s; --delay: -2s; }
 [data-theme="winter"] .wi-snow i:nth-child(2) { --x: 13%; --y: 34%; --size: 3px; --duration: 18s; --delay: -11s; }
@@ -106,7 +103,7 @@
 }
 
 @media (forced-colors: active) {
-  [data-theme="winter"] .wi-atmo, .theme-divider-art-winter { display: none !important; }
+  [data-theme="winter"] .wi-atmo, [data-theme="winter"] .wi-props, .theme-divider-art-winter { display: none !important; }
 }
 
 /* Lighter blue so the dark label keeps AA contrast. */

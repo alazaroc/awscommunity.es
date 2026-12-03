@@ -46,8 +46,8 @@ User Groups publish on different channels (Meetup and their own sites), which ma
 ## What's inside
 
 - **Upcoming events** discovered daily from public sources, with history since 2026.
-- **Interactive map and cards for the 12 User Groups**, keyboard accessible and working without JavaScript.
-- **Event history**: a page per User Group (`/user-groups/<id>/`) with its past events by year, plus the current year's community-wide totals and a 12-month timeline on `/events/`. Like the upcoming agenda, they are refreshed in the browser from the live S3 snapshot (the static HTML is only the no-JavaScript fallback), so events move into the history as soon as they end, with no rebuild.
+- **Interactive map and a card per User Group on the home page** (the directory), with the number of events in the current year; keyboard accessible and working without JavaScript.
+- **Event history**: a page per User Group (`/user-groups/<id>/`) with its past events by year, plus the current year's community-wide totals and, on `/events/`, the full history of every year (the current year open, earlier years kept). AWS Community Day appears there highlighted, with its date and city, from `config/community-day.ts`; to show a new edition, add it to `communityDayEditions` with its `date` and `location`. Like the upcoming agenda, they are refreshed in the browser from the live S3 snapshot (the static HTML is only the no-JavaScript fallback), so events move into the history as soon as they end, with no rebuild.
 - **Private moderation**: anything ambiguous is not published; it goes to a review queue managed with a CLI.
 - **Configurable AWS Community Day promotion**, without copying content from the yearly sites.
 - **Seasonal themes** (winter, christmas, summer, autumn, community-day and Halloween) through a theme system that never alters layout or accessibility. Try `?theme=halloween`.
@@ -83,7 +83,7 @@ The site runs at `http://localhost:4321`. Main routes:
 
 - `http://localhost:4321/`
 - `http://localhost:4321/events/`
-- `http://localhost:4321/user-groups/`
+- `http://localhost:4321/user-groups/madrid/` (the old `/user-groups/` index redirects to the home page section)
 - `http://localhost:4321/community-day/`
 - `http://localhost:4321/about/`
 
@@ -129,7 +129,7 @@ The 12 groups live in [`config/user-groups.ts`](config/user-groups.ts), outside 
 
 `active` controls whether the backend queries the group. The UI never labels a group as inactive in public.
 
-On `/user-groups`, map points link to `#<id>`; on the home, a point opens a dialog with the group and its next event (from `events.json`, refreshed from the live snapshot) and links to the group page. Without JavaScript the home points also link to `/user-groups#<id>`. Hovering or keyboard-focusing a point shows the group name. The hash scrolls to and highlights its card, shows the «Grupo activo» label and keeps the map marker in sync, including on back/forward navigation; for example, `/user-groups#asturias`. Without JavaScript, `:target` keeps the card highlighted. Each card offers a description, official links and an expandable activity and contact panel. The geographic outline is simplified from public-domain [Natural Earth](https://www.naturalearthdata.com/) data.
+On the home, a map point opens a dialog with the group and its next event (from `events.json`, refreshed from the live snapshot) and links to the group page `/user-groups/<id>/`. Without JavaScript the points link to that page directly. Hovering or keyboard-focusing a point shows the group name. The same 12 groups are listed as cards in the home section `#home-groups`, which is the only directory (`/user-groups` redirects there). The geographic outline is simplified from public-domain [Natural Earth](https://www.naturalearthdata.com/) data.
 
 ## Moderation and manual events
 

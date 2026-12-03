@@ -64,8 +64,7 @@ const stars: [number, number, number][] = [
   [640, 150, 1.1], [610, 232, 1], [650, 320, 1.3], [40, 190, 1], [92, 300, 1.2], [300, 440, 1], [420, 470, 1.2],
   [560, 430, 1], [610, 385, 1.3], [24, 355, 1], [330, 18, 0.9],
 ];
-// With the detail popup, a node goes straight to the group page; without it, to the card in the directory.
-const groupHref = (groupId: string) => mapGroupHref(locale, groupId, detail);
+const groupHref = (groupId: string) => mapGroupHref(locale, groupId);
 const nodeLabel = (node: (typeof nodes)[number]) => {
   const statuses = [
     activeSet.has(node.id) ? t(locale, 'mapUpcoming') : '',
@@ -126,6 +125,12 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
             <g class="node-ghost" aria-hidden="true">
               <path d="M-8 8V-1A8 8 0 0 1 8 -1V8L5.3 5.6L2.7 8L0 5.6L-2.7 8L-5.3 5.6Z" />
               <circle cx="-3" cy="-1.5" r="1.4" /><circle cx="3" cy="-1.5" r="1.4" />
+            </g>
+            <!-- Kiroween only: a jack-o'-lantern marks a city with an upcoming event. -->
+            <g class="node-pumpkin" aria-hidden="true">
+              <path class="pk-body" d="M0 -6.5C-2 -8 -4.3 -7.5 -5.8 -5.8C-8.4 -5.2 -9.2 0 -7.6 3.6C-6.4 6.6 -3.2 8 0 7.2C3.2 8 6.4 6.6 7.6 3.6C9.2 0 8.4 -5.2 5.8 -5.8C4.3 -7.5 2 -8 0 -6.5Z" />
+              <path class="pk-stem" d="M-1 -6.4C-1 -8.6 0.4 -9.8 2.6 -9.6L2.4 -8.1C1.4 -8.1 1 -7.6 1 -6.4Z" />
+              <path class="pk-face" d="M-4.6 -2.4L-1.8 -2.4L-3.2 -4.4ZM1.8 -2.4L4.6 -2.4L3.2 -4.4ZM-4.4 1.2L-2.6 3.4L-1.2 2L0 3.6L1.2 2L2.6 3.4L4.4 1.2L4.4 3.4C3 5.4 -3 5.4 -4.4 3.4Z" />
             </g>
             {!detail && (
               <g class="map-tooltip" aria-hidden="true">

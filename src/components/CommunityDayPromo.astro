@@ -8,10 +8,12 @@ interface Props {
   /** Short alternative to the edition list: one link to the Community Day page with all editions. */
   showAllEditionsLink?: boolean;
   showCta?: boolean;
+  /** Registers the block as a stop of the home page's "next section" button. */
+  homeSection?: boolean;
   locale?: Locale;
 }
 
-const { variant = 'block', showEditionLinks = false, showAllEditionsLink = false, showCta = true, locale = 'es' } = Astro.props;
+const { variant = 'block', showEditionLinks = false, showAllEditionsLink = false, showCta = true, homeSection = false, locale = 'es' } = Astro.props;
 const copy = communityDayCopy(locale, communityDay.status);
 const url = getCommunityDayCtaUrl();
 const isExternalUrl = url.startsWith('http');
@@ -70,7 +72,7 @@ const dismissScript = `
   </aside>
   <script is:inline set:html={dismissScript}></script>
 ) : (
-  <section class:list={['community-day-promo', `promo-${variant}`]} aria-labelledby={`community-day-${variant}`}>
+  <section id={homeSection ? 'home-community-day' : undefined} data-home-section={homeSection ? '' : undefined} class:list={['community-day-promo', `promo-${variant}`]} aria-labelledby={`community-day-${variant}`}>
     <div class="promo-grid container">
       <div class="promo-copy">
         <p class="eyebrow">{copy.eyebrow}</p>

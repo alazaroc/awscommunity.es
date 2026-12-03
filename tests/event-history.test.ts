@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { groupByMonth, pastEvents, yearActivity } from '../src/lib/events';
-import { eventPlace, historyByYear, speakerNames, timelineStart, yearCaption } from '../src/lib/history';
+import { archiveByYear, cityLabel, eventPlace, historyByYear, speakerNames, yearCaption } from '../src/lib/history';
 import type { CommunityEvent } from '../src/lib/types';
 
 const event = (id: string, startDate: string, overrides: Partial<CommunityEvent> = {}): CommunityEvent => ({
@@ -114,7 +114,18 @@ describe('history presentation helpers', () => {
     expect(speakerNames(event('a', '2026-03-01T17:00:00.000Z'))).toBe('');
   });
 
-  it('opens the timeline window the given number of months back', () => {
-    expect(timelineStart(new Date('2026-11-10T12:00:00.000Z'), 12).toISOString()).toBe('2025-11-10T12:00:00.000Z');
+  it('keeps every year in the archive, newest first, with months inside each year', () => {
+    const years = archiveByYear([
+      event('a', '2027-02-10T17:00:00.000Z'),
+      event('b', '2026-11-20T17:00:00.000Z'),
+      event('c', '2026-03-01T17:00:00.000Z'),
+    ]);
+    expect(years.map((year) => [year.year, year.count])).toEqual([[2027, 1], [2026, 2]]);
+    expect(years[1].months.map((month) => month.events.length)).toEqual([1, 1]);
+  });
+
+  it('writes Bilbao in Spanish when Meetup uses the Basque spelling', () => {
+    expect(cityLabel('Bilbo')).toBe('Bilbao');
+    expect(cityLabel('Zaragoza')).toBe('Zaragoza');
   });
 });

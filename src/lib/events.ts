@@ -2,6 +2,7 @@
 
 import type { CommunityEvent, EventsSnapshot } from './types';
 import type { Locale } from './i18n';
+import { isCommunityDayEvent, madridDay } from './community-day-events';
 const PUBLISHABLE = new Set(['AUTO_PUBLISHED', 'MANUAL']);
 
 export function isSafeHttpsUrl(value: unknown): value is string {
@@ -208,14 +209,16 @@ function editionsOutsideSnapshot(
   editions: readonly DatedEdition[],
   year: number,
 ): (DatedEdition & { date: string })[] {
-  const snapshotHosts = new Set(
-    snapshot.events.filter((event) => eventYear(event) === year).map((event) => hostOf(event.url)),
-  );
+  const yearEvents = snapshot.events.filter((event) => eventYear(event) === year);
+  const snapshotHosts = new Set(yearEvents.map((event) => hostOf(event.url)));
+  // A User Group may list the Community Day on its own page; that event already covers the edition.
+  const communityDayDays = new Set(yearEvents.filter(isCommunityDayEvent).map((event) => madridDay(event.startDate)));
   return editions.filter(
     (edition): edition is DatedEdition & { date: string } =>
       edition.date !== undefined &&
       Number(edition.date.slice(0, 4)) === year &&
-      !snapshotHosts.has(hostOf(edition.url)),
+      !snapshotHosts.has(hostOf(edition.url)) &&
+      !communityDayDays.has(edition.date),
   );
 }
 
