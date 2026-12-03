@@ -21,7 +21,7 @@ GITHUB_REPOSITORY=""
 THEME_VALUE=""
 THEME_UNTIL=""
 # Keep in sync with the canonical theme names in config/themes.ts.
-VALID_THEMES="auto default winter summer autumn halloween christmas community-day"
+VALID_THEMES="auto default winter spring summer autumn halloween christmas community-day"
 THEME_OVERRIDE_KEY="theme-override.json"
 
 usage() {

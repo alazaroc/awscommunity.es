@@ -1,0 +1,85 @@
+/* ================================================================================
+   SPRING: fresh green paper, blossom pink and daisy yellow. Own treatment, not a recolour
+   of Summer or Autumn: leaf-green bands, a forest-green map with pink groups and daisy-yellow
+   upcoming events, green-topped cards and a few drifting petals.
+   Illustrated corner props (.season-assets) can be added later like the other seasons.
+   ============================================================================== */
+[data-theme="spring"] {
+  --surface: #f5faf1;
+  --surface-raised: #e8f2e0;
+  --line: #d6e7cb;
+  --line-strong: #a9cb98;
+  --accent: #d6457a;
+  --accent-light: #ec7aa0;
+  --accent-strong: #a3215a;
+  --accent-wash: #fde4ee;
+
+  --land: #24503a;            /* forest green */
+  --beacon: #f08fb0;          /* every group: blossom pink, readable on forest green */
+  --beacon-strong: #f7d046;   /* groups with upcoming events: daisy yellow */
+  --band: #1b3a2a;           /* dark bands: footer */
+  --glow: rgba(214, 69, 122, .28);
+
+  --map-card-surface: linear-gradient(180deg, #fffdf8, #f1f8ea);
+  --map-card-line: #8fc07a;
+  --map-card-ink: #1f3a29;
+  --map-card-muted: #4a6a55;
+  --map-card-link: #a3215a;
+}
+/* The pink accent is only 3.7:1 on the light surface: the darker tone carries the focus ring (WCAG 1.4.11). */
+[data-theme="spring"] :focus-visible { outline-color: var(--accent-strong); }
+
+[data-theme="spring"] body {
+  background:
+    radial-gradient(60% 40% at 12% 0%, rgba(250, 190, 215, .35), transparent 65%),
+    linear-gradient(180deg, #f6fbf1 0%, #f5faf1 50%, #e9f4e3 100%);
+  background-attachment: fixed;
+}
+[data-theme="spring"] .site-header { border-bottom-color: rgba(90, 160, 90, .3); }
+[data-theme="spring"] .section-dark,
+[data-theme="spring"] .site-footer { background: var(--band); }
+
+/* Cards: soft white with a leaf-green edge on top. */
+[data-theme="spring"] .event-card,
+[data-theme="spring"] .group-facts,
+[data-theme="spring"] .edition-row {
+  border-color: var(--line);
+  background: rgba(255, 255, 252, .92);
+  box-shadow: inset 0 3px 0 #8fc07a, var(--shadow-sm);
+}
+[data-theme="spring"] .button-primary { background: linear-gradient(135deg, #b8266a, #e0527f); color: #fff; }
+
+/* Map selection card: a garden tag with a green top edge. */
+[data-theme="spring"] .map-card { border-radius: 1rem; box-shadow: 0 14px 34px rgba(31, 58, 41, .28); }
+
+/* ---- Map: forest land, pink groups, daisy-yellow upcoming events ------------------ */
+[data-theme="spring"] .spain-map .map-land { fill: var(--land); stroke: rgba(247, 208, 70, .4); }
+[data-theme="spring"] .spain-map .connections path { stroke: rgba(240, 143, 176, .4); }
+[data-theme="spring"] .spain-map .connections path.lit { stroke: rgba(247, 208, 70, .85); }
+[data-theme="spring"] .spain-map .node-dot { fill: var(--beacon); }
+
+/* ---- Falling petals (pure CSS, decorative) ---------------------------------------- */
+[data-theme="spring"] .season-petals i {
+  position: absolute; top: -2rem; left: var(--x); width: 11px; height: 16px; border-radius: 100% 0 100% 0;
+  background: var(--petal); opacity: .65; transform: rotate(var(--rotate));
+}
+[data-theme="spring"] .season-petals i:nth-child(1) { --x: 8%; --petal: #f4a6c2; --rotate: 20deg; --duration: 16s; --delay: -4s; }
+[data-theme="spring"] .season-petals i:nth-child(2) { --x: 21%; --petal: #fbd0df; --rotate: 70deg; --duration: 19s; --delay: -11s; }
+[data-theme="spring"] .season-petals i:nth-child(3) { --x: 34%; --petal: #f08fb0; --rotate: 110deg; --duration: 17s; --delay: -2s; }
+[data-theme="spring"] .season-petals i:nth-child(4) { --x: 47%; --petal: #fbd0df; --rotate: 40deg; --duration: 21s; --delay: -14s; }
+[data-theme="spring"] .season-petals i:nth-child(5) { --x: 59%; --petal: #f4a6c2; --rotate: 90deg; --duration: 18s; --delay: -8s; }
+[data-theme="spring"] .season-petals i:nth-child(6) { --x: 71%; --petal: #f9bfd3; --rotate: 15deg; --duration: 20s; --delay: -6s; }
+[data-theme="spring"] .season-petals i:nth-child(7) { --x: 83%; --petal: #f08fb0; --rotate: 130deg; --duration: 17s; --delay: -13s; }
+[data-theme="spring"] .season-petals i:nth-child(8) { --x: 93%; --petal: #fbd0df; --rotate: 55deg; --duration: 22s; --delay: -9s; }
+
+@keyframes seasonal-petal {
+  0% { transform: translate3d(0, -5vh, 0) rotate(var(--rotate)); }
+  50% { transform: translate3d(-4vw, 55vh, 0) rotate(calc(var(--rotate) + 160deg)); }
+  100% { transform: translate3d(3vw, 112vh, 0) rotate(calc(var(--rotate) + 320deg)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="spring"] .season-petals i { animation: seasonal-petal var(--duration) ease-in var(--delay) infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="spring"] .season-petals { display: none; }
+}

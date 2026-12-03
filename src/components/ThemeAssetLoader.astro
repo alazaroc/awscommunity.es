@@ -1,26 +1,44 @@
 ---
-// Single loader for every seasonal image. Markup declares an asset with
-//   <img data-theme-for="halloween" data-theme-src="/halloween/moon.avif" alt="" ...>
-// (several themes may be listed, separated by spaces). The `src` is only assigned once
-// the matching theme is active, so inactive themes never download anything. Mount it once,
-// at the end of <body>, so every image already exists when it first runs.
+// Single loader for every seasonal image. Markup declares an asset with <ThemeImage> (see that component):
+//   <img data-theme-for="halloween" data-theme-src="/halloween/moon.avif" data-theme-srcset="..." data-theme-sizes="...">
+// (several themes may be listed, separated by spaces). The image gets its src only once the matching theme is active,
+// so inactive themes never download anything, and it stays hidden (CSS: [data-theme-for]:not([data-loaded])) until
+// it has loaded, so the browser's empty-image box is never painted.
+//
+// Mounted twice: right after the fixed scenes so their images start downloading before the rest of the page is
+// parsed, and again at the end of <body> to catch the images inside <main>. The second run reuses the first one's
+// observer, which keeps watching so a visitor can switch themes live without reloading.
 ---
 <script is:inline>
   (function () {
     var root = document.documentElement;
 
+    function reveal(image) { image.setAttribute('data-loaded', ''); }
+
+    function activate(image) {
+      image.addEventListener('load', function () { reveal(image); }, { once: true });
+      // sizes and srcset first: with a src already set the browser would start fetching the largest candidate.
+      var sizes = image.getAttribute('data-theme-sizes');
+      var srcset = image.getAttribute('data-theme-srcset');
+      if (sizes) image.setAttribute('sizes', sizes);
+      if (srcset) image.setAttribute('srcset', srcset);
+      image.setAttribute('src', image.getAttribute('data-theme-src'));
+      image.removeAttribute('data-theme-src');
+      if (image.complete && image.naturalWidth) reveal(image);
+    }
+
     function activateAssets() {
       var theme = root.getAttribute('data-theme');
       document.querySelectorAll('[data-theme-src]').forEach(function (image) {
         var themes = (image.getAttribute('data-theme-for') || '').split(/\s+/);
-        if (themes.indexOf(theme) === -1) return;
-        image.setAttribute('src', image.getAttribute('data-theme-src'));
-        image.removeAttribute('data-theme-src');
+        if (themes.indexOf(theme) !== -1) activate(image);
       });
     }
 
-    activateAssets();
-    // Stays connected: the visitor can switch themes live without reloading.
-    new MutationObserver(activateAssets).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    if (!window.activateThemeAssets) {
+      window.activateThemeAssets = activateAssets;
+      new MutationObserver(activateAssets).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    }
+    window.activateThemeAssets();
   })();
 </script>

@@ -142,3 +142,15 @@ export function resolveTheme(input: ResolveInput): ThemeName {
   if (input.remote) return input.remote;
   return themeForDate(input.now, input.communityDayDate);
 }
+
+/**
+ * Query string that carries a manual theme choice, so a copied link opens with the same theme.
+ * Returns the search string unchanged when it already has a `theme` parameter or there is no choice.
+ * The inline script in BaseLayout.astro mirrors this logic: keep them in sync.
+ */
+export function withThemeParam(search: string, theme: ThemeName | null): string {
+  const params = new URLSearchParams(search);
+  if (!theme || params.has('theme')) return search;
+  params.set('theme', theme);
+  return `?${params.toString()}`;
+}

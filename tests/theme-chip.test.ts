@@ -28,14 +28,14 @@ describe('theme chip names and icons', () => {
     expect(t('en', themeLabelKey('default'))).toBe('Theme');
   });
 
-  it('offers automatic plus the five themed modes in calendar order of their windows', () => {
+  it('offers automatic plus the six themed modes in calendar order of their windows', () => {
     // Fails if a window in config/themes.ts moves enough to change the order.
-    expect([...THEME_CHOICES]).toEqual(['auto', 'winter', 'summer', 'autumn', 'halloween', 'christmas']);
+    expect([...THEME_CHOICES]).toEqual(['auto', 'winter', 'spring', 'summer', 'autumn', 'halloween', 'christmas']);
   });
 
   it('puts the running theme first and then the next ones to start', () => {
-    expect(themeChoicesFromToday(new Date(2026, 10, 30), 'autumn')).toEqual(['auto', 'autumn', 'christmas', 'winter', 'summer', 'halloween']);
-    expect(themeChoicesFromToday(new Date(2026, 11, 20), 'christmas')).toEqual(['auto', 'christmas', 'winter', 'summer', 'autumn', 'halloween']);
+    expect(themeChoicesFromToday(new Date(2026, 10, 30), 'autumn')).toEqual(['auto', 'autumn', 'christmas', 'winter', 'spring', 'summer', 'halloween']);
+    expect(themeChoicesFromToday(new Date(2026, 11, 20), 'christmas')).toEqual(['auto', 'christmas', 'winter', 'spring', 'summer', 'autumn', 'halloween']);
     expect(themeChoicesFromToday(new Date(2026, 0, 3), 'christmas')[1]).toBe('christmas');
   });
 

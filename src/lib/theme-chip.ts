@@ -48,6 +48,7 @@ const THEME_ICONS: Record<ThemeName | 'auto', string> = {
   christmas: '🎄',
   winter: '❄️',
   autumn: '🍂',
+  spring: '🌸',
   summer: '☀️',
   'community-day': '🎤',
 };
@@ -59,6 +60,7 @@ const THEME_LABEL_KEYS: Record<ThemeName | 'auto', TranslationKey> = {
   christmas: 'themeChristmas',
   winter: 'themeWinter',
   autumn: 'themeAutumn',
+  spring: 'themeSpring',
   summer: 'themeSummer',
   'community-day': 'navCommunityDay',
 };

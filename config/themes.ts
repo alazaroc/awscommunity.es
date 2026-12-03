@@ -6,6 +6,7 @@
 export type ThemeName =
   | 'default'
   | 'winter'
+  | 'spring'
   | 'summer'
   | 'autumn'
   | 'halloween'
@@ -37,7 +38,10 @@ export interface ThemeDefinition {
   hasExtraAssets: boolean;
 }
 
-/** Non-thematic fallback: current look, and the state when JavaScript is unavailable. */
+/**
+ * Non-thematic fallback: the look without JavaScript and when theme resolution fails. The four seasons plus
+ * Halloween and Christmas cover every day of the year, so a visitor with JavaScript never sees it.
+ */
 export const DEFAULT_THEME: ThemeName = 'default';
 
 /** URL alias kept for existing challenge links; it is never shown in the public UI. */
@@ -68,6 +72,7 @@ export const THEMES: ThemeDefinition[] = [
 
   // Broad seasonal themes (low priority).
   { name: 'winter', windowKind: 'fixed', window: { start: '01-07', end: '03-19' }, priority: 10, hasMotion: true, hasExtraAssets: false },
+  { name: 'spring', windowKind: 'fixed', window: { start: '03-20', end: '06-20' }, priority: 10, hasMotion: true, hasExtraAssets: false },
   { name: 'summer', windowKind: 'fixed', window: { start: '06-21', end: '09-21' }, priority: 10, hasMotion: false, hasExtraAssets: false },
   { name: 'autumn', windowKind: 'fixed', window: { start: '09-22', end: '12-07' }, priority: 10, hasMotion: false, hasExtraAssets: false },
 

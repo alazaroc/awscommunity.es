@@ -10,6 +10,9 @@ import SeasonalAtmosphere from '../components/SeasonalAtmosphere.astro';
 import ThemeAssetLoader from '../components/ThemeAssetLoader.astro';
 import { communityDay } from '../../config/community-day';
 import { THEMES, THEME_ALIASES, DEFAULT_THEME, COMMUNITY_DAY_MARGIN_BEFORE, COMMUNITY_DAY_MARGIN_AFTER, THEME_REMOTE_URL, THEME_REMOTE_STORAGE_KEY } from '../../config/themes';
+import interFont from '../assets/fonts/inter-latin.woff2?url';
+import spaceGroteskFont from '../assets/fonts/space-grotesk-latin.woff2?url';
+import { themePreloadLinks } from '../lib/theme-assets';
 import { localizedPath, localeTag, switchLocalePath, t, type Locale } from '../lib/i18n';
 
 interface Props {
@@ -76,6 +79,7 @@ const themeConfig = {
   remoteKey: THEME_REMOTE_STORAGE_KEY,
   cdBefore: COMMUNITY_DAY_MARGIN_BEFORE,
   cdAfter: COMMUNITY_DAY_MARGIN_AFTER,
+  preloads: themePreloadLinks(import.meta.env.BASE_URL),
 };
 ---
 
@@ -109,6 +113,13 @@ const themeConfig = {
 
           var override = fromUrl || normalize(stored);
           if (fromUrl) { try { window.sessionStorage.setItem('theme-override', fromUrl); } catch (e) {} }
+
+          // Keep a manual choice in the address bar while navigating, so a copied link opens with the same theme.
+          // Mirrors withThemeParam() in src/lib/theme.ts.
+          if (override && !params.has('theme')) {
+            params.set('theme', override);
+            window.history.replaceState(null, '', window.location.pathname + '?' + params.toString() + window.location.hash);
+          }
 
           function mdOrdinal(m, d) { return m * 100 + d; }
           function madridYmd(date) {
@@ -165,7 +176,25 @@ const themeConfig = {
           }
           // Automatic theme = remote override (if any) > date. Manual choices are handled by callers.
           function resolveAuto() { return remoteTheme(cachedRemote()) || themeForDate(new Date()); }
+          // Start the first-screen artwork of the active theme now, instead of when the body script reaches it.
+          // Mirrors THEME_PRELOADS in src/lib/theme-assets.ts.
+          var preloaded = {};
+          function preload(theme) {
+            if (preloaded[theme]) return;
+            preloaded[theme] = true;
+            (cfg.preloads[theme] || []).forEach(function (item) {
+              var link = document.createElement('link');
+              link.rel = 'preload';
+              link.as = 'image';
+              link.type = 'image/avif';
+              link.href = item.href;
+              if (item.imagesrcset) { link.setAttribute('imagesrcset', item.imagesrcset); link.setAttribute('imagesizes', item.imagesizes); }
+              if (item.media) link.media = item.media;
+              document.head.appendChild(link);
+            });
+          }
           function apply(theme) {
+            preload(theme);
             document.documentElement.setAttribute('data-theme', theme);
             document.dispatchEvent(new CustomEvent('themechange', { detail: theme }));
           }
@@ -206,9 +235,8 @@ const themeConfig = {
     <link rel="alternate" hreflang="en" href={englishUrl} />
     <link rel="alternate" hreflang="x-default" href={spanishUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" href={interFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={spaceGroteskFont} as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AWS Community Spain" />
     <meta property="og:title" content={fullTitle} />
@@ -227,7 +255,7 @@ const themeConfig = {
     <script type="application/ld+json" set:html={JSON.stringify(schemaData)}></script>
     <script is:inline>
       (function () {
-        var colors = { default: '#1f2d3d', halloween: '#0a0713', winter: '#eaf4fd', summer: '#fdf6ee', autumn: '#f6f1ea', christmas: '#08121c', 'community-day': '#fff7ec' };
+        var colors = { default: '#1f2d3d', halloween: '#0a0713', winter: '#eaf4fd', spring: '#f4f9ef', summer: '#fdf6ee', autumn: '#f6f1ea', christmas: '#08121c', 'community-day': '#fff7ec' };
         function update() {
           var theme = document.documentElement.getAttribute('data-theme') || 'default';
           var meta = document.getElementById('theme-color');
@@ -245,6 +273,7 @@ const themeConfig = {
     <ChristmasAtmosphere />
     <WinterAtmosphere />
     <SeasonalAtmosphere />
+    <ThemeAssetLoader />
     <CommunityDayAnnouncement locale={locale} />
     <Header locale={locale} />
     <main id="main-content">

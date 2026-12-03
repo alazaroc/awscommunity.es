@@ -1,7 +1,9 @@
+@import './fonts.css';
 @import './tokens.css';
 @import './themes.css';
 @import './christmas.css';
 @import './winter.css';
+@import './spring.css';
 @import './autumn.css';
 @import './summer.css';
 @import './map-cards.css';
@@ -12,6 +14,8 @@ body { margin: 0; background: var(--surface); color: var(--ink); font-family: va
 body::before { content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .025; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); z-index: 100; }
 a { color: inherit; }
 img, svg { display: block; max-width: 100%; }
+/* Seasonal artwork stays hidden until it has loaded, so the browser's empty-image box is never painted (see ThemeAssetLoader). */
+img[data-theme-for]:not([data-loaded]) { visibility: hidden; }
 h1, h2, h3 { margin: 0; font-family: var(--font-headline); line-height: 1.08; letter-spacing: -.035em; }
 p { margin: 0; }
 :root { --page-top: clamp(2rem, 4vw, 3.25rem); }
