@@ -38,6 +38,19 @@ describe('public Meetup history discovery', () => {
     ]);
   });
 
+  it('reads event links from the JSON Meetup embeds in the page, not only from anchors', () => {
+    const json = '<html><body><a href="https://www.meetup.com/awszgz/events/">Events</a>'
+      + '<script>{"eventUrl":"https:\\u002F\\u002Fwww.meetup.com\\u002Fawszgz\\u002Fevents\\u002F316949236\\u002F"},'
+      + '{"eventUrl":"https://www.meetup.com/other-group/events/111/"}</script></body></html>';
+    expect(parseMeetupListing(json, group)).toEqual([expect.objectContaining({ sourceId: 'meetup:316949236' })]);
+  });
+
+  it('does not mark a listing without event links as completed', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(new Response('<html></html>', { status: 200 })));
+    const result = await discoverMeetupHistory(group, '2026-01-01');
+    expect(result.state.status).toBe('EMPTY');
+  });
+
   it('imports only events at or after the configured cutoff', async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response(listing, { status: 200 }))
