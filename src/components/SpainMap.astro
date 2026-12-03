@@ -294,6 +294,16 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
       pop.style.top = `${above >= 0 ? above : dot.bottom - area.top + GAP}px`;
     };
 
+    // Moving focus back to the node after closing a pinned card must not raise the hover/focus tooltip for that same
+    // node: it would stay on screen and take a second Escape to dismiss.
+    let returningFocus = false;
+    const returnFocusTo = (node: SVGAElement | null) => {
+      if (!node) return;
+      returningFocus = true;
+      node.focus();
+      returningFocus = false;
+    };
+
     const hide = () => {
       pop.hidden = true;
       delete pop.dataset.mode;
@@ -332,7 +342,7 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
     });
     figure.addEventListener('focusin', (event) => {
       const node = nodeOf(event.target);
-      if (node?.matches(':focus-visible') && pop.dataset.mode !== 'popup') show(node, 'tip');
+      if (!returningFocus && node?.matches(':focus-visible') && pop.dataset.mode !== 'popup') show(node, 'tip');
     });
     figure.addEventListener('focusout', (event) => {
       if (nodeOf(event.target) && pop.dataset.mode === 'tip') hide();
@@ -350,16 +360,19 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
       if (!(event.target as Element).closest('[data-map-close]')) return;
       const active = figure.querySelector<SVGAElement>('.map-node.is-active');
       hide();
-      active?.focus();
+      returnFocusTo(active);
     });
     document.addEventListener('pointerdown', (event) => {
       if (pop.dataset.mode === 'popup' && !pop.contains(event.target as Node) && !nodeOf(event.target)) hide();
     });
-    figure.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || pop.hidden) return;
+    // One Escape closes whatever the map shows, a pinned card or a tooltip, wherever the focus is (a tooltip raised
+    // by the mouse leaves the focus elsewhere). Menus that use Escape themselves have already handled the event.
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || pop.hidden) return;
       const active = figure.querySelector<SVGAElement>('.map-node.is-active');
+      const focusWasInside = figure.contains(document.activeElement);
       hide();
-      active?.focus();
+      if (focusWasInside) returnFocusTo(active);
     });
     window.addEventListener('resize', () => {
       const node = figure.querySelector<SVGAElement>(`.map-node[data-group-id="${pop.dataset.group}"]`);

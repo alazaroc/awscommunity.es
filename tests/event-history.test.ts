@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { groupByMonth, pastEvents, yearActivity } from '../src/lib/events';
-import { archiveByYear, cityLabel, historyByYear } from '../src/lib/history';
+import { archiveByYear, cityLabel, FOLDED_YEAR_MIN_EVENTS, historyByYear, yearStartsOpen } from '../src/lib/history';
 import type { CommunityEvent } from '../src/lib/types';
 
 const event = (id: string, startDate: string, overrides: Partial<CommunityEvent> = {}): CommunityEvent => ({
@@ -119,5 +119,14 @@ describe('history presentation helpers', () => {
   it('writes Bilbao in Spanish when Meetup uses the Basque spelling', () => {
     expect(cityLabel('Bilbo')).toBe('Bilbao');
     expect(cityLabel('Zaragoza')).toBe('Zaragoza');
+  });
+});
+
+describe('year folding in the event archive', () => {
+  it('folds a year with many events and leaves a small one open', () => {
+    expect(yearStartsOpen(FOLDED_YEAR_MIN_EVENTS - 1)).toBe(true);
+    expect(yearStartsOpen(FOLDED_YEAR_MIN_EVENTS)).toBe(false);
+    expect(yearStartsOpen(36)).toBe(false);
+    expect(yearStartsOpen(1)).toBe(true);
   });
 });

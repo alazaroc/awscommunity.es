@@ -1,0 +1,51 @@
+---
+// One month of the event archive: its heading and the events as a timeline. Used for the announced events and, per
+// year, for the held ones; the browser re-renders the same markup in EventArchive's script.
+import type { CommunityEvent } from '../lib/types';
+import { isUpcoming } from '../lib/events';
+import { COMMUNITY_DAY_ID, isCommunityDayEvent } from '../lib/community-day-events';
+import { cityLabel, dayOfMonth, showsCity } from '../lib/history';
+import { localeTag, localizedPath, type Locale } from '../lib/i18n';
+
+interface Props {
+  label: string;
+  events: CommunityEvent[];
+  /** Heading level of the month; the archive's own headings sit one level above. */
+  level: number;
+  locale: Locale;
+  now: Date;
+  groups: Record<string, string>;
+  groupId?: string;
+  groupCity?: string;
+  upcomingLabel: string;
+}
+const { label, events, level, locale, now, groups, groupId, groupCity, upcomingLabel } = Astro.props;
+const Heading = `h${level}` as 'h3';
+const time = (iso: string, timezone: string) => new Intl.DateTimeFormat(localeTag(locale), { hour: '2-digit', minute: '2-digit', timeZone: timezone }).format(new Date(iso));
+---
+<section class="history-month" aria-label={label}>
+  <Heading class="events-month">{label}</Heading>
+  <ol>
+    {events.map((event) => (
+      <li class:list={{ 'is-community-day': isCommunityDayEvent(event), 'is-upcoming': isUpcoming(event, now) }}>
+        <time class="history-day" datetime={event.startDate}>{dayOfMonth(event, locale)}</time>
+        <div>
+          {(isUpcoming(event, now) || isCommunityDayEvent(event)) && (
+            <p class="history-badges">
+              {isUpcoming(event, now) && <span class="upcoming-badge">{upcomingLabel}</span>}
+              {isCommunityDayEvent(event) && <span class="community-day-badge">AWS Community Day</span>}
+            </p>
+          )}
+          <a class="history-title" href={event.url} target="_blank" rel="noopener noreferrer">{event.title} <span aria-hidden="true">↗</span></a>
+          <p class="history-meta">
+            {showsCity(event.city, groupCity) && <span class="history-city">{cityLabel(event.city)}</span>}
+            {isUpcoming(event, now) && !event.allDay && <span>{time(event.startDate, event.timezone)}</span>}
+            {!groupId && (event.userGroupId === COMMUNITY_DAY_ID
+              ? <a href={localizedPath(locale, '/#home-community-day')}>{groups[COMMUNITY_DAY_ID]}</a>
+              : <a href={localizedPath(locale, `/user-groups/${event.userGroupId}/`)}>{groups[event.userGroupId] ?? event.userGroupId}</a>)}
+          </p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>

@@ -240,6 +240,13 @@ p { margin: 0; }
 .event-media > span { z-index: 1; max-width: 9rem; font-family: var(--font-headline); font-size: .65rem; letter-spacing: .16em; text-align: center; }
 .event-media img { position: absolute; z-index: 2; width: 100%; height: 100%; object-fit: cover; }
 .events-cards .event-media { grid-column: 1 / -1; }
+/* Fewer cards than columns: two share the row, one reads as a wide horizontal card instead of a third of an empty row. */
+@media (min-width: 901px) {
+  .events-cards:has(> .event-card:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .events-cards:has(> .event-card:only-child) { grid-template-columns: minmax(0, 46rem); }
+  .events-cards:has(> .event-card:only-child) .event-card { grid-template-columns: minmax(0, 15rem) auto minmax(0, 1fr); grid-template-rows: auto; align-items: center; }
+  .events-cards:has(> .event-card:only-child) .event-media { grid-column: auto; }
+}
 .event-date { display: grid; place-items: center; width: 54px; padding: .55rem .35rem; border-radius: var(--radius); color: var(--ink); background: var(--accent-wash); }
 .event-date strong { font-family: var(--font-headline); font-size: 1.55rem; line-height: 1; }
 .event-date span { margin-top: .25rem; font-size: .68rem; font-weight: 800; letter-spacing: .1em; }
@@ -322,6 +329,13 @@ p { margin: 0; }
 .upcoming-badge { display: inline-block; padding: .15rem .6rem; border: 1px dashed var(--line-strong); border-radius: 999px; color: var(--ink-muted); font-size: .68rem; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; }
 /* Announced events read lighter than held ones: hollow dot, muted text. */
 .history-month li.is-upcoming { color: var(--ink-muted); }
+/* Announced events get their own block above the history, so they read as the main thing, not as grey leftovers. */
+.archive-block-title { margin: 0 0 1rem; font-size: clamp(1.35rem, 2.4vw, 1.7rem); }
+.archive-upcoming { margin-bottom: 2.5rem; }
+.archive-upcoming .history-month + .history-month { margin-top: 1.25rem; }
+.archive-upcoming li.is-upcoming, .archive-upcoming li.is-upcoming .history-title { color: var(--ink); }
+.archive-upcoming-empty { padding: 1.1rem 1.25rem; border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); color: var(--ink-muted); }
+.archive-upcoming-empty strong { color: var(--ink); }
 .history-month li.is-upcoming::before { border: 2px solid var(--accent); background: var(--surface); }
 .history-month li.is-upcoming .history-title { color: var(--ink-muted); font-weight: 650; }
 .history-timeline > .empty-state { display: flex; align-items: center; gap: 1rem; padding: 2rem; border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); color: var(--ink-muted); }
@@ -331,11 +345,11 @@ p { margin: 0; }
 .page-stats strong { color: var(--accent-strong); font-family: var(--font-headline); font-size: 1.5rem; }
 
 /* User Group page */
-.group-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; align-items: start; gap: 2rem 3.5rem; }
+.group-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 .group-hero-title { display: flex; align-items: center; gap: 1.1rem; }
 .group-hero-title .eyebrow { margin-bottom: .5rem; }
-.group-facts { position: relative; display: grid; gap: 1.25rem; padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: var(--radius-lg); background: white; }
-.group-facts dl { display: grid; gap: .75rem; margin: 0; }
+.group-facts { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.5rem; width: fit-content; max-width: 100%; padding: 1rem 1.4rem; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: var(--radius-lg); background: white; }
+.group-facts dl { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin: 0; }
 .group-facts dl > div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: .6rem; }
 .group-facts dt { color: var(--ink-muted); font-size: .88rem; font-weight: 650; }
 .group-facts dd { min-width: 2.2rem; margin: 0; color: var(--accent-strong); font-family: var(--font-headline); font-size: 1.9rem; font-weight: 700; line-height: 1; }
@@ -388,7 +402,6 @@ p { margin: 0; }
   .hero h1 { font-size: clamp(2.85rem, 15vw, 4.3rem); }
   .hero-actions { flex-direction: column; }.hero-actions .button { width: 100%; }
   .events-cards { grid-template-columns: 1fr; }
-  .group-hero-grid { grid-template-columns: 1fr; }
   .group-hero-title { align-items: start; }
   .edition-row { grid-template-columns: 4.5rem 1fr; gap: .25rem 1rem; padding: .85rem 1rem; }
   .edition-row > :last-child { grid-column: 2; justify-self: start; }

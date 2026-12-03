@@ -41,6 +41,12 @@ export function archiveByYear(events: CommunityEvent[], locale: Locale = 'es'): 
   }));
 }
 
+/** A year with more events than this starts folded: the page opens on the announced events, not on a long list. */
+export const FOLDED_YEAR_MIN_EVENTS = 13;
+
+/** Whether a year of the held-events history is open before the visitor touches it. */
+export const yearStartsOpen = (eventCount: number): boolean => eventCount < FOLDED_YEAR_MIN_EVENTS;
+
 /** City as the site writes it: one spelling per place (see canonicalCity). */
 export const cityLabel = canonicalCity;
 
