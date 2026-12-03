@@ -77,8 +77,8 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
 ---
 
 <figure class="spain-map" id={id} data-detail={detail ? 'true' : undefined}>
-  <svg viewBox="0 0 680 500" role="group" aria-labelledby={`${id}-title ${id}-desc`}>
-    <title id={`${id}-title`}>{t(locale, 'mapTitle')}</title>
+  {/* aria-label instead of a <title> child: the browser would show its text as a tooltip over every city. */}
+  <svg viewBox="0 0 680 500" role="group" aria-label={t(locale, 'mapTitle')} aria-describedby={`${id}-desc`}>
     <desc id={`${id}-desc`}>{t(locale, 'mapDescription', { count: nodes.length })}</desc>
     <defs>
       <radialGradient id={`${id}-sky`} cx="50%" cy="45%" r="60%">

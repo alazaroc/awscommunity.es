@@ -6,16 +6,15 @@ import { t, type Locale } from '../lib/i18n';
 
 interface Props { locale?: Locale; }
 const { locale = 'es' } = Astro.props;
-const firstYear = communityDayEditions.at(-1)?.year;
 ---
 
 <section id="home-editions" data-home-section class="section section-soft" aria-labelledby="editions-title">
   <div class="container">
     <div class="section-heading">
       <div>
-        <p class="eyebrow">{t(locale, 'communityDayArchive', { year: firstYear ?? '' })}</p>
-        <h2 id="editions-title">{t(locale, 'previousEditions')}</h2>
-        <p>{t(locale, 'communityDayArchiveLead')}</p>
+        <p class="eyebrow">AWS Community Day Spain</p>
+        <h2 id="editions-title">{t(locale, 'communityDayEditionsTitle')}</h2>
+        <p>{t(locale, 'communityDayEditionsLead')}</p>
       </div>
     </div>
     <div class="editions-list">

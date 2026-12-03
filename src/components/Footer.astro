@@ -33,15 +33,13 @@ const language = locale === 'es' ? 'en' : 'es';
     </div>
     <div>
       <h2>{t(locale, 'footerOpenSource')}</h2>
+      <p>{t(locale, 'footerOpenSourceText')}</p>
       <a href="https://github.com/alazaroc/awscommunity.es" rel="noopener noreferrer">{t(locale, 'footerRepository')}</a>
       <a href="https://github.com/alazaroc/awscommunity.es/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">{t(locale, 'footerContribute')}</a>
     </div>
   </div>
   <div class="container footer-bottom">
-    <div class="footer-bottom-links">
-      <span>© {new Date().getFullYear()} AWS Community Spain</span>
-      <a class="footer-about" href={localizedPath(locale, '/about')}>{t(locale, 'footerAbout')}</a>
-    </div>
+    <span>© {new Date().getFullYear()} AWS Community Spain</span>
     <span>{t(locale, 'footerIndependent')}</span>
   </div>
 </footer>

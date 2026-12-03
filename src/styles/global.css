@@ -312,6 +312,7 @@ p { margin: 0; }
 .promo-band-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 3rem; }
 .promo-band .promo-copy h2 { font-size: clamp(1.7rem, 3.4vw, 2.7rem); }
 .promo-band .promo-copy > p:not(.eyebrow) { margin: .5rem 0 0; font-weight: 650; }
+.promo-band .promo-copy > .promo-what { margin-top: .6rem; color: rgba(255,255,255,.85); font-weight: 500; }
 .promo-band .promo-actions { margin-top: 0; }
 .promo-band .text-link { color: white; }
 
@@ -356,12 +357,10 @@ p { margin: 0; }
 .footer-grid > div:first-child p { max-width: 440px; margin-top: 1.2rem; }
 .footer-grid h2 { margin-bottom: 1rem; color: white; font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; }
 .footer-grid > div:not(:first-child) { display: flex; flex-direction: column; align-items: start; gap: .55rem; }
+.footer-grid > div:not(:first-child) p { max-width: 15rem; margin: 0 0 .2rem; font-size: .88rem; }
 .footer-grid a:not(.brand) { text-decoration: none; }
 .footer-grid a:hover { color: white; }
 .footer-bottom { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,.1); font-size: .75rem; }
-.footer-bottom-links { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.2rem; }
-.footer-bottom a { color: inherit; text-decoration: none; text-underline-offset: 3px; }
-.footer-bottom a:hover, .footer-bottom a:focus-visible { color: white; text-decoration: underline; }
 
 @media (max-width: 900px) {
   .desktop-nav { display: none; }.mobile-nav { display: block; }
@@ -380,7 +379,7 @@ p { margin: 0; }
   .theme-chip .chip-button { justify-content: center; min-width: 44px; padding-inline: .5rem; font-size: 1.1rem; }
   .language-chip .chip-button { gap: .3rem; padding-inline: .6rem; }
   .language-chip .chip-caret { display: none; }
-  .footer-grid a:not(.brand), .footer-bottom a { padding-block: .45rem; }
+  .footer-grid a:not(.brand) { padding-block: .45rem; }
   .container, .narrow { width: min(100% - 1.25rem, 1180px); }
   .section { padding: 4rem 0; }
   .home-section { padding: 2.5rem 0; }

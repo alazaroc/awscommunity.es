@@ -28,7 +28,7 @@ export const communityDayEditions: CommunityDayEdition[] = [
   { year: 2026, location: 'Santiago de Compostela', date: '2026-10-17', url: 'https://2026.awscommunity.es' },
   { year: 2025, location: 'Zaragoza', date: '2025-11-15', url: 'https://2025.awscommunity.es' },
   { year: 2024, location: 'Gijón', date: '2024-10-19', url: 'https://2024.awscommunity.es' },
-  { year: 2023, location: 'Barcelona', url: 'https://2023.awscommunity.es' },
+  { year: 2023, location: 'Barcelona', date: '2023-09-23', url: 'https://2023.awscommunity.es' },
 ];
 
 /** Editions that count as events in the lists: the past ones plus the next one once its city, date and website are known. */
