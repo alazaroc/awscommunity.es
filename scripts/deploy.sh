@@ -5,6 +5,8 @@ APP="awscommunity-es"
 ENVIRONMENT="${ENVIRONMENT:-prod}"
 # Optional custom domain. Empty = serve only from the CloudFront domain.
 DOMAIN="${DOMAIN:-}"
+# Optional existing ACM certificate (us-east-1) for DOMAIN. Empty = issue a new one.
+CERTIFICATE_ARN="${CERTIFICATE_ARN:-}"
 # SSM cannot store empty strings, so "no custom domain" is persisted as this marker.
 NO_DOMAIN="none"
 BACKEND_REGION="${AWS_REGION:-eu-west-1}"
@@ -197,7 +199,11 @@ configure() {
     zone_id=$(find_hosted_zone)
   fi
 
+  # Unset CERTIFICATE_ARN keeps the stored certificate.
+  [[ -n "$CERTIFICATE_ARN" ]] || CERTIFICATE_ARN=$(optional_config config/certificate-arn)
+
   ssm_put config/domain "${DOMAIN:-$NO_DOMAIN}"
+  ssm_put config/certificate-arn "${CERTIFICATE_ARN:-$NO_DOMAIN}"
   ssm_put config/backend-region "$BACKEND_REGION"
   ssm_put config/site-region "$SITE_REGION"
   ssm_put config/hosted-zone-id "$zone_id"
@@ -231,9 +237,10 @@ require_configuration() {
 }
 
 deploy_infrastructure() {
-  local domain zone_id
+  local domain zone_id certificate_arn
   domain=$(optional_config config/domain)
   zone_id=$(optional_config config/hosted-zone-id)
+  certificate_arn=$(optional_config config/certificate-arn)
   local site_tags
   read -r -a site_tags <<<"$(stack_tags cloudformation frontend)"
   remove_failed_first_stack "$SITE_STACK" "$SITE_REGION"
@@ -241,7 +248,7 @@ deploy_infrastructure() {
     --stack-name "$SITE_STACK" \
     --template-file infrastructure/site.yaml \
     --tags "${site_tags[@]}" \
-    --parameter-overrides DomainName="$domain" HostedZoneId="$zone_id" \
+    --parameter-overrides DomainName="$domain" HostedZoneId="$zone_id" CertificateArn="$certificate_arn" \
     --no-fail-on-empty-changeset \
     --region "$SITE_REGION"
 

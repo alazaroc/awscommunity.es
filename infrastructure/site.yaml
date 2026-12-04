@@ -10,11 +10,19 @@ Parameters:
     Type: String
     Default: ''
     Description: Route 53 Hosted Zone of DomainName, in this same account. Required with DomainName.
+  CertificateArn:
+    Type: String
+    Default: ''
+    Description: Optional existing ACM certificate (us-east-1) covering DomainName. Leave empty to issue a new one.
 
 Conditions:
   HasCustomDomain: !And
     - !Not [!Equals [!Ref DomainName, '']]
     - !Not [!Equals [!Ref HostedZoneId, '']]
+  HasExistingCertificate: !Not [!Equals [!Ref CertificateArn, '']]
+  CreateCertificate: !And
+    - !Condition HasCustomDomain
+    - !Not [!Condition HasExistingCertificate]
 
 Resources:
   SiteBucket:
@@ -41,7 +49,7 @@ Resources:
 
   Certificate:
     Type: AWS::CertificateManager::Certificate
-    Condition: HasCustomDomain
+    Condition: CreateCertificate
     Properties:
       DomainName: !Ref DomainName
       ValidationMethod: DNS
@@ -117,7 +125,7 @@ Resources:
             ErrorCachingMinTTL: 60
         ViewerCertificate: !If
           - HasCustomDomain
-          - AcmCertificateArn: !Ref Certificate
+          - AcmCertificateArn: !If [HasExistingCertificate, !Ref CertificateArn, !Ref Certificate]
             MinimumProtocolVersion: TLSv1.2_2021
             SslSupportMethod: sni-only
           - CloudFrontDefaultCertificate: true
