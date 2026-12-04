@@ -2,6 +2,8 @@
 
 import type { CommunityEvent, EventsSnapshot } from './types';
 import type { Locale } from './i18n';
+import { canonicalCity } from './city';
+import { isCommunityDayEvent, madridDay } from './community-day-events';
 const PUBLISHABLE = new Set(['AUTO_PUBLISHED', 'MANUAL']);
 
 export function isSafeHttpsUrl(value: unknown): value is string {
@@ -73,18 +75,10 @@ export function upcomingEvents(
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
 }
 
-/** Calendar month key in the event's own time zone, used by the month filter. */
-export function eventMonthKey(event: CommunityEvent): string {
-  const parts = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: event.timezone }).formatToParts(new Date(event.startDate));
-  const year = parts.find((part) => part.type === 'year')?.value ?? '';
-  const month = parts.find((part) => part.type === 'month')?.value ?? '';
-  return `${year}-${month}`;
-}
-
 export interface EventFilterOptions {
   userGroupId?: string;
   city?: string;
-  month?: string;
+  year?: number;
   query?: string;
   groupNames?: Record<string, string>;
 }
@@ -98,13 +92,13 @@ export function filterEvents(events: CommunityEvent[], options: EventFilterOptio
   const query = searchValue(options.query?.trim() ?? '');
   return events.filter((event) => {
     if (options.userGroupId && event.userGroupId !== options.userGroupId) return false;
-    if (options.city && event.city !== options.city) return false;
-    if (options.month && eventMonthKey(event) !== options.month) return false;
+    if (options.city && canonicalCity(event.city) !== canonicalCity(options.city)) return false;
+    if (options.year && eventYear(event) !== options.year) return false;
     if (!query) return true;
     const haystack = searchValue([
       event.title,
       event.description ?? '',
-      event.city,
+      canonicalCity(event.city),
       event.venue ?? '',
       options.groupNames?.[event.userGroupId] ?? event.userGroupId,
     ].join(' '));
@@ -168,6 +162,23 @@ export function pastEvents(
     .sort((a, b) => b.startDate.localeCompare(a.startDate));
 }
 
+/** Whether an event has not ended yet: announced and still to come (or happening now). */
+export const isUpcoming = (event: CommunityEvent, now: Date = new Date()) => !hasEnded(event, now);
+
+/**
+ * Every event the archive shows, newest first: the announced upcoming ones and those already held.
+ * Cancelled and pending-review events are left out, as in the history.
+ */
+export function archiveEvents(
+  snapshot: Pick<EventsSnapshot, 'events'>,
+  now: Date = new Date(),
+  groupId?: string,
+): CommunityEvent[] {
+  const upcoming = upcomingEvents(snapshot, now, groupId);
+  const held = pastEvents(snapshot, now, { groupId });
+  return [...upcoming, ...held].sort((a, b) => b.startDate.localeCompare(a.startDate));
+}
+
 /** Calendar year of an event's start, in the event's own time zone. */
 export function eventYear(event: CommunityEvent): number {
   return Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: event.timezone }).format(new Date(event.startDate)));
@@ -192,7 +203,7 @@ export function groupEventsInYear(snapshot: Pick<EventsSnapshot, 'events'>, grou
   ).length;
 }
 
-/** Minimal shape of an annual Community Day edition (see `communityDayEditions`). */
+/** Minimal shape of an annual Community Day edition (see `communityDayEventEditions`). */
 export interface DatedEdition {
   date?: string;
   url: string;
@@ -208,14 +219,16 @@ function editionsOutsideSnapshot(
   editions: readonly DatedEdition[],
   year: number,
 ): (DatedEdition & { date: string })[] {
-  const snapshotHosts = new Set(
-    snapshot.events.filter((event) => eventYear(event) === year).map((event) => hostOf(event.url)),
-  );
+  const yearEvents = snapshot.events.filter((event) => eventYear(event) === year);
+  const snapshotHosts = new Set(yearEvents.map((event) => hostOf(event.url)));
+  // A User Group may list the Community Day on its own page; that event already covers the edition.
+  const communityDayDays = new Set(yearEvents.filter(isCommunityDayEvent).map((event) => madridDay(event.startDate)));
   return editions.filter(
     (edition): edition is DatedEdition & { date: string } =>
       edition.date !== undefined &&
       Number(edition.date.slice(0, 4)) === year &&
-      !snapshotHosts.has(hostOf(edition.url)),
+      !snapshotHosts.has(hostOf(edition.url)) &&
+      !communityDayDays.has(edition.date),
   );
 }
 

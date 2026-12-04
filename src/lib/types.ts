@@ -30,6 +30,8 @@ export interface CommunityEvent {
   startDate: string;
   endDate?: string;
   timezone: string;
+  /** Date-only event (no start time published), such as an annual Community Day. */
+  allDay?: boolean;
   city: string;
   venue?: string;
   url: string;

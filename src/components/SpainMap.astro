@@ -5,6 +5,8 @@ import { mapGroupHref, projectMapCoordinates } from '../lib/map';
 import { currentYearInSpain, groupEventsInYear, upcomingEvents } from '../lib/events';
 import type { CommunityEvent, EventsSnapshot } from '../lib/types';
 import snapshot from '../data/events.json';
+import { communityDayEventEditions } from '../../config/community-day';
+import { withHostedCommunityDay } from '../lib/community-day-events';
 
 interface Props {
   id?: string;
@@ -49,8 +51,9 @@ const connections = connectionPairs.flatMap(([fromId, toId]) => {
   const to = nodesById.get(toId);
   return from && to ? [{ from, to }] : [];
 });
+const groupSnapshot = withHostedCommunityDay(snapshot as EventsSnapshot, communityDayEventEditions());
 const nextEventByGroup = new Map<string, CommunityEvent>();
-for (const event of upcomingEvents(snapshot as EventsSnapshot)) {
+for (const event of upcomingEvents(groupSnapshot)) {
   if (!nextEventByGroup.has(event.userGroupId)) nextEventByGroup.set(event.userGroupId, event);
 }
 const statsYear = currentYearInSpain();
@@ -64,8 +67,12 @@ const stars: [number, number, number][] = [
   [640, 150, 1.1], [610, 232, 1], [650, 320, 1.3], [40, 190, 1], [92, 300, 1.2], [300, 440, 1], [420, 470, 1.2],
   [560, 430, 1], [610, 385, 1.3], [24, 355, 1], [330, 18, 0.9],
 ];
-// With the detail popup, a node goes straight to the group page; without it, to the card in the directory.
-const groupHref = (groupId: string) => mapGroupHref(locale, groupId, detail);
+// Halloween map markers, drawn on the nodes and again in the legend so both always match.
+const GHOST_PATH = 'M-8 8V-1A8 8 0 0 1 8 -1V8L5.3 5.6L2.7 8L0 5.6L-2.7 8L-5.3 5.6Z';
+const PUMPKIN_BODY_PATH = 'M0 -6.5C-2 -8 -4.3 -7.5 -5.8 -5.8C-8.4 -5.2 -9.2 0 -7.6 3.6C-6.4 6.6 -3.2 8 0 7.2C3.2 8 6.4 6.6 7.6 3.6C9.2 0 8.4 -5.2 5.8 -5.8C4.3 -7.5 2 -8 0 -6.5Z';
+const PUMPKIN_STEM_PATH = 'M-1 -6.4C-1 -8.6 0.4 -9.8 2.6 -9.6L2.4 -8.1C1.4 -8.1 1 -7.6 1 -6.4Z';
+const PUMPKIN_FACE_PATH = 'M-4.6 -2.4L-1.8 -2.4L-3.2 -4.4ZM1.8 -2.4L4.6 -2.4L3.2 -4.4ZM-4.4 1.2L-2.6 3.4L-1.2 2L0 3.6L1.2 2L2.6 3.4L4.4 1.2L4.4 3.4C3 5.4 -3 5.4 -4.4 3.4Z';
+const groupHref = (groupId: string) => mapGroupHref(locale, groupId);
 const nodeLabel = (node: (typeof nodes)[number]) => {
   const statuses = [
     activeSet.has(node.id) ? t(locale, 'mapUpcoming') : '',
@@ -78,8 +85,8 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
 ---
 
 <figure class="spain-map" id={id} data-detail={detail ? 'true' : undefined}>
-  <svg viewBox="0 0 680 500" role="group" aria-labelledby={`${id}-title ${id}-desc`}>
-    <title id={`${id}-title`}>{t(locale, 'mapTitle')}</title>
+  {/* aria-label instead of a <title> child: the browser would show its text as a tooltip over every city. */}
+  <svg viewBox="0 0 680 500" role="group" aria-label={t(locale, 'mapTitle')} aria-describedby={`${id}-desc`}>
     <desc id={`${id}-desc`}>{t(locale, 'mapDescription', { count: nodes.length })}</desc>
     <defs>
       <radialGradient id={`${id}-sky`} cx="50%" cy="45%" r="60%">
@@ -124,8 +131,14 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
             <circle class="node-dot" r="6" style={`filter:url(#${id}-glow)`} />
             <!-- Kiroween only: a small Kiro ghost replaces the dot (the dot stays in the DOM, invisible, for card positioning). -->
             <g class="node-ghost" aria-hidden="true">
-              <path d="M-8 8V-1A8 8 0 0 1 8 -1V8L5.3 5.6L2.7 8L0 5.6L-2.7 8L-5.3 5.6Z" />
+              <path d={GHOST_PATH} />
               <circle cx="-3" cy="-1.5" r="1.4" /><circle cx="3" cy="-1.5" r="1.4" />
+            </g>
+            <!-- Kiroween only: a jack-o'-lantern marks a city with an upcoming event. -->
+            <g class="node-pumpkin" aria-hidden="true">
+              <path class="pk-body" d={PUMPKIN_BODY_PATH} />
+              <path class="pk-stem" d={PUMPKIN_STEM_PATH} />
+              <path class="pk-face" d={PUMPKIN_FACE_PATH} />
             </g>
             {!detail && (
               <g class="map-tooltip" aria-hidden="true">
@@ -161,7 +174,7 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
             <button type="button" class="map-card-close" data-map-close aria-label={t(locale, 'mapClose')}>×</button>
             <p class="map-card-region">{node.city === node.region ? node.region : `${node.city} · ${node.region}`}</p>
             <h2 class="map-card-title" id={`${id}-${node.id}-title`}>{node.name}</h2>
-            <p class="map-card-count" data-map-count>{yearEventsLabel(groupEventsInYear(snapshot as EventsSnapshot, node.id, statsYear))}</p>
+            <p class="map-card-count" data-map-count>{yearEventsLabel(groupEventsInYear(groupSnapshot, node.id, statsYear))}</p>
             <div class="map-card-event" data-map-event>
               {next ? (
                 <>
@@ -185,9 +198,23 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
   {showLegend && (
     <figcaption class="map-legend">
       <span class="map-legend-title">{t(locale, 'mapSignals')}</span>
-      <span class="map-legend-item"><i class="map-legend-dot map-legend-group"></i>{t(locale, 'mapGroup')}</span>
-      <span class="map-legend-item"><i class="map-legend-dot map-legend-event"></i>{t(locale, 'mapUpcoming')}</span>
-      <span class="map-legend-item"><i class="map-legend-dot map-legend-fresh"></i>{t(locale, 'mapFresh')}</span>
+      {/* Dots in most themes; Halloween swaps them for the ghost and pumpkin the map draws. The icons reuse the
+          .map-node state classes so the theme paints them exactly like the real markers. */}
+      <span class="map-legend-item">
+        <i class="map-legend-dot map-legend-group"></i>
+        <svg class="map-legend-icon map-node" viewBox="-10 -10 20 20" aria-hidden="true"><g class="node-ghost"><path d={GHOST_PATH} /><circle cx="-3" cy="-1.5" r="1.4" /><circle cx="3" cy="-1.5" r="1.4" /></g></svg>
+        {t(locale, 'mapGroup')}
+      </span>
+      <span class="map-legend-item">
+        <i class="map-legend-dot map-legend-event"></i>
+        <svg class="map-legend-icon map-node has-event" viewBox="-10 -10 20 20" aria-hidden="true"><g class="node-pumpkin"><path class="pk-body" d={PUMPKIN_BODY_PATH} /><path class="pk-stem" d={PUMPKIN_STEM_PATH} /><path class="pk-face" d={PUMPKIN_FACE_PATH} /></g></svg>
+        {t(locale, 'mapUpcoming')}
+      </span>
+      <span class="map-legend-item">
+        <i class="map-legend-dot map-legend-fresh"></i>
+        <svg class="map-legend-icon map-node is-fresh" viewBox="-10 -10 20 20" aria-hidden="true"><g class="node-ghost"><path d={GHOST_PATH} /><circle cx="-3" cy="-1.5" r="1.4" /><circle cx="3" cy="-1.5" r="1.4" /></g></svg>
+        {t(locale, 'mapFresh')}
+      </span>
       <span class="map-legend-status" aria-live="polite">
         {freshSet.size > 0
           ? t(locale, freshSet.size === 1 ? 'mapNewSignalOne' : 'mapNewSignalMany', { count: freshSet.size })
@@ -200,17 +227,22 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
 <script>
   import { currentYearInSpain, freshlyDiscoveredGroupIds, groupEventsInYear, upcomingEvents, upcomingGroupIds } from '../lib/events';
   import type { CommunityEvent, EventsSnapshot } from '../lib/types';
+  import { communityDayEventEditions } from '../../config/community-day';
+  import { withHostedCommunityDay } from '../lib/community-day-events';
+
+  // Each Community Day edition also counts as an event of the group of its host city.
+  const hosted = (snapshot: EventsSnapshot) => withHostedCommunityDay(snapshot, communityDayEventEditions());
 
   const NO_BREAK = ' ';
 
   const nextEvents = (snapshot: EventsSnapshot) => {
     const byGroup = new Map<string, CommunityEvent>();
-    for (const event of upcomingEvents(snapshot)) if (!byGroup.has(event.userGroupId)) byGroup.set(event.userGroupId, event);
+    for (const event of upcomingEvents(hosted(snapshot))) if (!byGroup.has(event.userGroupId)) byGroup.set(event.userGroupId, event);
     return byGroup;
   };
 
   const syncMapSignals = (snapshot: EventsSnapshot) => {
-    const active = new Set(upcomingGroupIds(snapshot));
+    const active = new Set(upcomingGroupIds(hosted(snapshot)));
     const fresh = new Set(freshlyDiscoveredGroupIds(snapshot));
     for (const node of document.querySelectorAll<SVGAElement>('.map-node[data-group-id]')) {
       const id = node.dataset.groupId ?? '';
@@ -238,7 +270,7 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
     for (const card of detail.querySelectorAll<HTMLElement>('[data-group-card]')) {
       const box = card.querySelector<HTMLElement>('[data-map-event]');
       if (!box) continue;
-      const count = groupEventsInYear(snapshot, card.dataset.groupCard ?? '', year);
+      const count = groupEventsInYear(hosted(snapshot), card.dataset.groupCard ?? '', year);
       const counter = card.querySelector<HTMLElement>('[data-map-count]');
       if (counter) counter.textContent = (count === 1 ? labelYearEventOne : labelYearEvents).replace('{count}', String(count)).replace('{year}', String(year));
       const event = next.get(card.dataset.groupCard ?? '');
@@ -289,6 +321,16 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
       pop.style.top = `${above >= 0 ? above : dot.bottom - area.top + GAP}px`;
     };
 
+    // Moving focus back to the node after closing a pinned card must not raise the hover/focus tooltip for that same
+    // node: it would stay on screen and take a second Escape to dismiss.
+    let returningFocus = false;
+    const returnFocusTo = (node: SVGAElement | null) => {
+      if (!node) return;
+      returningFocus = true;
+      node.focus();
+      returningFocus = false;
+    };
+
     const hide = () => {
       pop.hidden = true;
       delete pop.dataset.mode;
@@ -327,7 +369,7 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
     });
     figure.addEventListener('focusin', (event) => {
       const node = nodeOf(event.target);
-      if (node?.matches(':focus-visible') && pop.dataset.mode !== 'popup') show(node, 'tip');
+      if (!returningFocus && node?.matches(':focus-visible') && pop.dataset.mode !== 'popup') show(node, 'tip');
     });
     figure.addEventListener('focusout', (event) => {
       if (nodeOf(event.target) && pop.dataset.mode === 'tip') hide();
@@ -345,16 +387,19 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
       if (!(event.target as Element).closest('[data-map-close]')) return;
       const active = figure.querySelector<SVGAElement>('.map-node.is-active');
       hide();
-      active?.focus();
+      returnFocusTo(active);
     });
     document.addEventListener('pointerdown', (event) => {
       if (pop.dataset.mode === 'popup' && !pop.contains(event.target as Node) && !nodeOf(event.target)) hide();
     });
-    figure.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || pop.hidden) return;
+    // One Escape closes whatever the map shows, a pinned card or a tooltip, wherever the focus is (a tooltip raised
+    // by the mouse leaves the focus elsewhere). Menus that use Escape themselves have already handled the event.
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || pop.hidden) return;
       const active = figure.querySelector<SVGAElement>('.map-node.is-active');
+      const focusWasInside = figure.contains(document.activeElement);
       hide();
-      active?.focus();
+      if (focusWasInside) returnFocusTo(active);
     });
     window.addEventListener('resize', () => {
       const node = figure.querySelector<SVGAElement>(`.map-node[data-group-id="${pop.dataset.group}"]`);

@@ -1,0 +1,37 @@
+---
+// One seasonal image. It renders without `src`: ThemeAssetLoader assigns src/srcset/sizes only while `theme` is
+// active, so the other themes never download it. width/height and the smaller copies come from the asset manifest
+// (config/theme-assets.json, written by scripts/optimize-theme-assets.mjs). Decorative: alt is always empty.
+import { themeAssetInfo, themeSrcset } from '../lib/theme-assets';
+
+interface Props {
+  /** Theme(s) that show this image, space separated. */
+  theme: string;
+  /** Path under /public, e.g. `halloween/moon.avif`. */
+  path: string;
+  /** `sizes` for the srcset: the CSS width the image is drawn at. Required when the asset has smaller copies. */
+  sizes?: string;
+  /** Above the fold or fixed in the viewport: fetch as soon as the theme is known instead of waiting to scroll near it. */
+  eager?: boolean;
+  class?: string;
+}
+
+const { theme, path, sizes, eager = false, class: className } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const { width, height } = themeAssetInfo(path);
+const srcset = themeSrcset(path, base);
+if (srcset && !sizes) throw new Error(`ThemeImage ${path} has smaller copies: pass sizes`);
+const src = `${base}${path}`.replace(/\/{2,}/g, '/');
+---
+<img
+  class={className}
+  data-theme-for={theme}
+  data-theme-src={src}
+  data-theme-srcset={srcset}
+  data-theme-sizes={srcset ? sizes : undefined}
+  alt=""
+  width={width}
+  height={height}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+/>

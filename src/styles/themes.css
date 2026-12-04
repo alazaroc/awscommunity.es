@@ -32,10 +32,8 @@
 [data-theme="winter"] .section-dark { color: #f3f9fd; background: #22436a; }
 [data-theme="winter"] .section-soft { background: rgba(225, 237, 246, .78); }
 [data-theme="winter"] .event-card,
-[data-theme="winter"] .group-card,
-[data-theme="winter"] .impact-card,
-[data-theme="winter"] .edition-row,
-[data-theme="winter"] .history-table-wrap {
+[data-theme="winter"] .group-facts,
+[data-theme="winter"] .edition-row {
   border-color: var(--line);
   background: rgba(247, 251, 254, .82);
 }
@@ -44,7 +42,6 @@
   background: color-mix(in srgb, #edf5fb 86%, transparent);
 }
 [data-theme="winter"] .spain-map .map-land { fill: #c8deeb; stroke: rgba(36, 103, 139, .36); }
-[data-theme="winter"] .groups-showcase .spain-map .map-land { fill: #b6d2e2; }
 [data-theme="winter"] .spain-map .connections path { stroke: rgba(45, 130, 183, .35); }
 /* ================================================================================
    HALLOWEEN — expressive night theme with real artwork, map beacons and atmospheric motion.
@@ -92,17 +89,15 @@
 [data-theme="halloween"] .hero { background: transparent; }
 /* section-dark uses white text in the base design; it already reads on the night. */
 [data-theme="halloween"] .section-dark { color: var(--ink); }
-[data-theme="halloween"] .event-filters fieldset,
-[data-theme="halloween"] .event-filters select,
+[data-theme="halloween"] .archive-filters input,
+[data-theme="halloween"] .archive-filters select,
 [data-theme="halloween"] .filter-reset { border-color: var(--line); background: rgba(20, 15, 38, .72); color: var(--ink); }
-[data-theme="halloween"] .event-filters select option { color: var(--ink); background: #140f26; }
+[data-theme="halloween"] .archive-filters select option { color: var(--ink); background: #140f26; }
 [data-theme="halloween"] .event-fresh { color: #0a0713; background: var(--beacon-fresh); }
 
 [data-theme="halloween"] .event-card,
-[data-theme="halloween"] .group-card,
-[data-theme="halloween"] .impact-card,
-[data-theme="halloween"] .edition-row,
-[data-theme="halloween"] .history-table-wrap {
+[data-theme="halloween"] .group-facts,
+[data-theme="halloween"] .edition-row {
   background: linear-gradient(160deg, rgba(32, 23, 58, .82), rgba(18, 13, 34, .82));
   border-color: var(--line);
   color: var(--ink);
@@ -119,33 +114,16 @@
   border-color: var(--line);
   color: var(--ink);
 }
-/* Tables must stay horizontally scrollable on small screens. */
-[data-theme="halloween"] .history-table-wrap { overflow-x: auto; }
-[data-theme="halloween"] .impact-card { border-top-color: var(--accent); }
+[data-theme="halloween"] .group-facts { border-top-color: var(--accent); }
 [data-theme="halloween"] .button-primary { background: linear-gradient(135deg, #ff7a1a, #b06bff); color: #0a0713; }
 [data-theme="halloween"] .empty-state { border-color: var(--line-strong); background: rgba(20, 15, 38, .5); backdrop-filter: blur(6px); }
 
-/* Community Day banner: it hardcodes background:var(--ink) (light in halloween),
-   so give it a proper dark translucent panel with legible text. */
-[data-theme="halloween"] .promo-banner {
-  background: linear-gradient(90deg, rgba(32, 23, 58, .82), rgba(18, 13, 34, .82));
-  border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(8px);
-}
-[data-theme="halloween"] .promo-banner-message strong { color: var(--ink); }
-[data-theme="halloween"] .promo-banner-message span { color: var(--accent-light); }
-[data-theme="halloween"] .promo-banner-actions a { color: var(--ink); }
-[data-theme="halloween"] .promo-banner-actions a:last-child { color: var(--ink-muted); }
-/* promo block/hero + footer hardcode dark navy; make them translucent so the
+/* Community Day band + footer hardcode dark navy; make them translucent so the
    fixed night scene reads continuously behind them too. */
-[data-theme="halloween"] .promo-block,
-[data-theme="halloween"] .promo-hero { background: rgba(10, 7, 19, .55); }
 [data-theme="halloween"] .site-footer { background: rgba(7, 4, 15, .72); backdrop-filter: blur(6px); }
-[data-theme="halloween"] .promo-art { border-color: var(--line); background: radial-gradient(circle, rgba(176,107,255,.22), transparent 60%); }
 
 /* Cobweb accent in a corner of each card (pure CSS, subtle). */
-[data-theme="halloween"] .event-card::after,
-[data-theme="halloween"] .group-card::after {
+[data-theme="halloween"] .event-card::after {
   content: '';
   position: absolute;
   top: -1px; right: -1px;
@@ -165,15 +143,11 @@
    moon/glow drifts behind them (keeps WCAG contrast without darkening the scene). */
 [data-theme="halloween"] .hero h1,
 [data-theme="halloween"] .section-heading h2,
-[data-theme="halloween"] .groups-showcase h2,
-[data-theme="halloween"] .page-header h1,
-[data-theme="halloween"] .promo-copy h1,
-[data-theme="halloween"] .promo-copy h2 {
+[data-theme="halloween"] .page-header h1 {
   text-shadow: 0 2px 18px rgba(7, 4, 15, .85), 0 1px 3px rgba(7, 4, 15, .9);
 }
 [data-theme="halloween"] .hero-lead,
-[data-theme="halloween"] .section-heading p,
-[data-theme="halloween"] .groups-showcase p {
+[data-theme="halloween"] .section-heading p {
   text-shadow: 0 1px 10px rgba(7, 4, 15, .8);
 }
 
@@ -244,50 +218,58 @@
 [data-theme="halloween"] .hw-assets { position: absolute; inset: 0; }
 [data-theme="halloween"] .hw-assets img { position: absolute; display: block; height: auto; user-select: none; }
 
-/* Moon: top-right, below the header and banner (same band as every other theme's corner prop). The artwork (full moon wrapped in purple
+/* Moon: top-right, below the header (same band as every other theme's corner prop). The artwork (full moon wrapped in purple
    clouds, transparent background) reads cleanly on the night sky — no mask needed.
    A soft double glow blends its edges into the surrounding haze. */
 [data-theme="halloween"] .hw-moon {
-  top: max(8.5rem, calc(var(--promo-bottom, 0px) + 1rem)); right: 1%; width: clamp(150px, 15vw, 250px);
+  top: var(--props-top, 5.5rem); right: 1%; width: clamp(150px, 15vw, 250px);
   filter:
     drop-shadow(0 0 60px rgba(255, 200, 120, .45))
     drop-shadow(0 0 120px rgba(150, 110, 210, .35));
 }
 
-/* Dead tree: bottom-left, graveyard ground. Transparent AVIF. */
-[data-theme="halloween"] .hw-tree {
-  bottom: -2%; left: -1%; width: clamp(160px, 20vw, 320px); z-index: 0;
-  filter: drop-shadow(0 0 22px rgba(176, 107, 255, .35));
-}
-
-/* Tombstone: bottom-right corner. Purely decorative graveyard prop. */
+/* Tombstone: bottom-right corner, inside the gutter beside the 1180px container so it never covers copy
+   (the footer text reaches the container edge); it shrinks to nothing where that gutter is too narrow. */
 [data-theme="halloween"] .hw-tombstone-wrap {
-  position: absolute; bottom: -4%; right: 1.5%; width: clamp(120px, 15vw, 220px);
+  --ar: .78; position: absolute; bottom: -3%; right: 0; width: clamp(0px, min(calc(var(--corner-h) * var(--ar)), calc(var(--gutter) - 8px)), 240px);
 }
 [data-theme="halloween"] .hw-tombstone-wrap .hw-tombstone {
   position: static; width: 100%;
   filter: drop-shadow(0 0 26px rgba(120, 80, 200, .4));
 }
 
-/* Kiro ghost with pumpkin: floats top-left, in the gutter beside the 1180px container so it never covers copy or
-   the map; hidden where that gutter is too narrow. The dead tree keeps the bottom-left alone. */
+/* Kiro ghost with pumpkin: the character of the bottom-left slot, in the gutter beside the 1180px container so it
+   never covers copy or the map; hidden where that gutter is too narrow. Sized by height like the other mascots. */
 [data-theme="halloween"] .hw-ghost {
-  top: 8.5rem; left: 0; width: clamp(0px, calc((100vw - 1180px) / 2 - 10px), 150px); z-index: 1;
+  --ar: .9; bottom: 4px; left: 4px; width: clamp(0px, min(calc(var(--corner-h) * var(--ar)), calc(var(--gutter) - 16px)), 240px); z-index: 1;
   filter: drop-shadow(0 0 22px rgba(176, 107, 255, .5));
   will-change: transform;
 }
 @media (max-width: 1399px) { [data-theme="halloween"] .hw-assets .hw-ghost { display: none; } }
+/* Below 1200px the gutter leaves the tombstone no room (its width computes to 0): do not download it. */
+@media (max-width: 1199px) { [data-theme="halloween"] .hw-assets .hw-tombstone-wrap { display: none; } }
 
-/* Kiro on a broom crosses the sky now and then, like the Christmas sleigh: parked and invisible unless motion is allowed. */
-[data-theme="halloween"] .hw-assets .hw-broom { display: none; top: 24%; left: -20%; width: clamp(140px, 13vw, 220px); opacity: 0; filter: drop-shadow(0 0 18px rgba(176, 107, 255, .6)); will-change: transform; }
+/* Kiro on a broom crosses above the hero map now and then (like the Christmas sleigh crosses the sky), clear of the copy and the legend.
+   It scrolls away with the hero and only exists when motion is allowed. */
+[data-theme="halloween"] .hero-visual::before { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="halloween"] .hero-visual::before {
+    content: ''; display: block; inset: auto 0; top: -.5rem; height: clamp(56px, 6vw, 88px);
+    border-radius: 0; opacity: 0; pointer-events: none;
+    background: url('/halloween/broom.avif') left center / contain no-repeat;
+    filter: drop-shadow(0 0 18px rgba(176, 107, 255, .6));
+    animation: hw-broom 30s linear infinite;
+  }
+}
 
 /* ---- Mobile: keep the landscape and the moon; hide props that would sit under the copy ---- */
+@media (max-width: 900px) {
+  /* Stacked hero: same flight, a little smaller, above the map. */
+  [data-theme="halloween"] .hero-visual::before { top: 0; height: 48px; }
+}
 @media (max-width: 768px) {
-  [data-theme="halloween"] .hw-assets .hw-tree,
   [data-theme="halloween"] .hw-assets .hw-tombstone-wrap { display: none; }
-  /* Clear of the header and, while it is on screen, of the Community Day banner (--promo-bottom is kept up to date by the banner script). */
-  [data-theme="halloween"] .hw-assets .hw-broom { top: 30%; width: 110px; }
-  [data-theme="halloween"] .hw-assets .hw-moon { width: clamp(90px, 26vw, 110px); top: max(5.5rem, calc(var(--promo-bottom, 0px) + .75rem)); right: -3%; }
+  [data-theme="halloween"] .hw-assets .hw-moon { width: clamp(90px, 26vw, 110px); top: var(--props-top, 5.5rem); right: -3%; }
 }
 
 /* Hero: keep the interactive map as hero in halloween too (coherent with other themes). */
@@ -318,14 +300,13 @@
   [data-theme="halloween"] .hw-fog-front { animation: hw-drift-b 34s ease-in-out infinite alternate; }
   /* Map mist breathes gently (slow opacity/scale) so the graveyard fog feels alive. */
   [data-theme="halloween"] .hero-visual::after { animation: hw-mapmist 11s ease-in-out infinite; }
-  [data-theme="halloween"] .spain-map .map-node.has-event .node-ghost { animation: hw-flicker 3.2s ease-in-out infinite; }
+  [data-theme="halloween"] .spain-map .map-node.has-event .node-pumpkin { animation: hw-flicker 3.2s ease-in-out infinite; }
   /* Fresh-discovery ripple: the wave ring expands and fades outward, repeatedly. */
   [data-theme="halloween"] .spain-map .map-node.is-fresh .fresh-wave { animation: hw-fresh-wave 2.6s ease-out infinite; }
 
   /* Artwork motion */
   [data-theme="halloween"] .hw-moon { animation: hw-moonpulse 8s ease-in-out infinite; }
   [data-theme="halloween"] .hw-ghost { animation: hw-ghost-float 6s ease-in-out infinite; }
-  [data-theme="halloween"] .hw-assets .hw-broom { display: block; animation: hw-broom 70s linear infinite; }
 
   @keyframes hw-twinkle { 0%, 100% { opacity: .9; } 50% { opacity: .18; } }
   @keyframes hw-moonpulse { 0%, 100% { opacity: 1; } 50% { opacity: .88; } }
@@ -341,12 +322,13 @@
     80% { opacity: 0; }
     100% { transform: scale(3.4); opacity: 0; }
   }
-  /* One crossing every 70s; it enters and leaves fully off-screen and fades at both ends. */
+  /* One crossing every 30s (about 12s of flight), from the left edge of the map column to past the right edge of the screen
+     (the hero clips it); translate percentages are the column width. Fades in and out at both ends. */
   @keyframes hw-broom {
-    0% { transform: translate(0, 0) rotate(-3deg); opacity: 0; }
+    0% { transform: translate(-8%, 0) rotate(-3deg); opacity: 0; }
     3% { opacity: .95; }
-    30% { opacity: .95; }
-    34%, 100% { transform: translate(140vw, -6vh) rotate(2deg); opacity: 0; }
+    36% { opacity: .95; }
+    40%, 100% { transform: translate(100%, -14%) rotate(2deg); opacity: 0; }
   }
   @keyframes hw-ghost-float {
     0%, 100% { transform: translateY(0) rotate(-2deg); }
@@ -354,8 +336,7 @@
   }
 }
 
-[data-theme="halloween"] .spain-map .map-land,
-[data-theme="halloween"] .groups-showcase .spain-map .map-land {
+[data-theme="halloween"] .spain-map .map-land {
   fill: var(--land);
   stroke: rgba(176, 107, 255, .45);
   stroke-width: 1.5;
@@ -364,19 +345,27 @@
 [data-theme="halloween"] .spain-map .connections path { stroke: rgba(255, 138, 30, .3); }
 
 /* Kiroween: every group is a little Kiro ghost (the dot stays in the DOM, invisible, because the map script measures it).
-   Quiet lavender ghost = no upcoming event. Warm ghost with an orange ring and pulse = upcoming event. White ghost + ripple = fresh. */
+   Lavender ghost = no upcoming event. Glowing jack-o'-lantern = upcoming event. White ghost + ripple = fresh. */
 [data-theme="halloween"] .spain-map .node-dot { opacity: 0; }
+[data-theme="halloween"] .map-legend-dot { display: none; }
+[data-theme="halloween"] .map-legend-icon { display: inline-block; }
 [data-theme="halloween"] .spain-map .node-ring { stroke: rgba(176, 107, 255, .35); }
 [data-theme="halloween"] .spain-map .node-ghost { display: block; opacity: .8; transform-box: fill-box; transform-origin: center; transition: transform .18s ease; filter: drop-shadow(0 0 4px rgba(176, 107, 255, .6)); }
 [data-theme="halloween"] .spain-map .node-ghost path { fill: #cbb8ee; }
 [data-theme="halloween"] .spain-map .node-ghost circle { fill: #2a1747; }
-[data-theme="halloween"] .spain-map .map-node.has-event .node-ghost { opacity: 1; filter: drop-shadow(0 0 8px rgba(255, 138, 30, 1)); }
-[data-theme="halloween"] .spain-map .map-node.has-event .node-ghost path { fill: #fff1de; }
+[data-theme="halloween"] .spain-map .map-node.has-event .node-ghost { display: none; }
+[data-theme="halloween"] .spain-map .map-node.has-event .node-pumpkin { display: block; transform-box: fill-box; transform-origin: center; transition: transform .18s ease; filter: drop-shadow(0 0 7px rgba(255, 138, 30, .95)); }
+[data-theme="halloween"] .spain-map .node-pumpkin .pk-body { fill: #ff8a1e; }
+[data-theme="halloween"] .spain-map .node-pumpkin .pk-stem { fill: #7bc67b; }
+[data-theme="halloween"] .spain-map .node-pumpkin .pk-face { fill: #3a1750; }
 [data-theme="halloween"] .spain-map .map-node.is-fresh .node-ghost { filter: drop-shadow(0 0 12px rgba(255, 255, 255, .95)) drop-shadow(0 0 4px rgba(255, 138, 30, 1)); }
 [data-theme="halloween"] .spain-map .map-node.is-fresh .node-ghost path { fill: #fff; }
 [data-theme="halloween"] .spain-map .map-node:hover .node-ghost,
 [data-theme="halloween"] .spain-map .map-node:focus-visible .node-ghost,
-[data-theme="halloween"] .spain-map .map-node.is-active .node-ghost { transform: scale(1.35); }
+[data-theme="halloween"] .spain-map .map-node.is-active .node-ghost,
+[data-theme="halloween"] .spain-map .map-node:hover .node-pumpkin,
+[data-theme="halloween"] .spain-map .map-node:focus-visible .node-pumpkin,
+[data-theme="halloween"] .spain-map .map-node.is-active .node-pumpkin { transform: scale(1.35); }
 @media (prefers-reduced-motion: reduce) { [data-theme="halloween"] .spain-map .node-ghost { transition: none; } }
 [data-theme="halloween"] .spain-map .pulse { opacity: 0; }
 [data-theme="halloween"] .spain-map .map-node.has-event .pulse { opacity: 1; }
@@ -400,7 +389,6 @@
 }
 /* Lines touching a group with an event glow violet; the rest stay dim (never implies "inactive"). */
 [data-theme="halloween"] .spain-map .connections path.lit { stroke: rgba(176, 107, 255, .7); }
-[data-theme="halloween"] .map-card { background: rgba(20, 15, 38, .94); border-color: rgba(176, 107, 255, .4); box-shadow: 0 10px 40px rgba(0, 0, 0, .55), 0 0 24px rgba(176, 107, 255, .18); }
 @media (prefers-reduced-motion: no-preference) {
   [data-theme="halloween"] .map-star { animation: hw-twinkle 4s ease-in-out infinite; }
   [data-theme="halloween"] .map-star:nth-child(2n) { animation-delay: 1.3s; }
@@ -412,55 +400,25 @@
   background: radial-gradient(circle, rgba(176, 107, 255, .3), transparent 68%);
   width: 620px; height: 620px;
 }
-[data-theme="halloween"] .hero-visual::before { display: none; }
 
 [data-theme="halloween"] .legal-box {
   background: var(--surface-raised);
   border-left-color: var(--accent);
 }
 
-/* Halloween: selected user-group card (:target) hardcodes a white gradient in the base design,
-   which is unreadable on the night theme. Override with a spectral dark highlight. */
-[data-theme="halloween"] .group-card:target {
-  border-color: var(--accent);
-  background: linear-gradient(150deg, rgba(255, 122, 26, .22), rgba(32, 23, 58, .92) 52%);
-  box-shadow: 0 0 0 3px rgba(255, 138, 30, .35), 0 20px 50px rgba(0, 0, 0, .5);
-}
-[data-theme="halloween"] .group-card:target .group-description,
-[data-theme="halloween"] .group-card:target .group-events-note,
-[data-theme="halloween"] .group-card:target .group-meta-block { color: var(--ink-muted); }
-[data-theme="halloween"] .group-card:target h2,
-[data-theme="halloween"] .group-card:target .group-location { color: var(--ink); }
-
-/* ================================================================================
-   Community Day — celebratory but sober treatment around the AWS Community Day
-   Spain edition. Dynamic window (derived from communityDay.date). Only ambience:
-   it never copies agenda/speakers/tickets (annual sites stay independent).
-   ============================================================================== */
-[data-theme="community-day"] {
-  --surface: #fff7ec;
-  --surface-raised: #fdeed6;
-  --ink: #2a2113;
-  --ink-muted: #6b5c44;
-  --line: #f0dcbf;
-  --line-strong: #e0c290;
-  --accent: #ff9900;
-  --accent-light: #ffb347;
-  --accent-strong: #9a5a00;
-  --accent-wash: #ffe8c6;
-}
-[data-theme="community-day"] .spain-map .map-land { fill: #2a2113; }
-[data-theme="community-day"] .groups-showcase .spain-map .map-land { fill: #3a2f1c; }
 
 /* ==============================================================================
    Seasonal atmospheres — lightweight vector decoration shared by the calendar
    themes. Everything is decorative, inert and kept behind page content.
    ============================================================================== */
 .seasonal-atmosphere { position: fixed; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
-.seasonal-atmosphere > div { display: none; position: absolute; inset: 0; }
+.seasonal-atmosphere > div,
+.seasonal-props > div { display: none; position: absolute; inset: 0; }
 [data-theme="autumn"] .seasonal-atmosphere,
+[data-theme="spring"] .seasonal-atmosphere,
 [data-theme="summer"] .seasonal-atmosphere { z-index: 0; }
 [data-theme="autumn"] .season-autumn,
+[data-theme="spring"] .season-spring,
 [data-theme="summer"] .season-summer { display: block; }
 [data-theme="christmas"] .site-header,
 [data-theme="christmas"] main,
@@ -468,6 +426,9 @@
 [data-theme="autumn"] .site-header,
 [data-theme="autumn"] main,
 [data-theme="autumn"] .site-footer,
+[data-theme="spring"] .site-header,
+[data-theme="spring"] main,
+[data-theme="spring"] .site-footer,
 [data-theme="summer"] .site-header,
 [data-theme="summer"] main,
 [data-theme="summer"] .site-footer { position: relative; z-index: 1; }
@@ -487,16 +448,28 @@
 .season-assets img { position: absolute; display: block; height: auto; user-select: none; }
 /* Full-width landscape along the bottom, behind the corner props. Low opacity so copy scrolling over it stays readable. */
 .season-assets .season-landscape { left: 0; bottom: 0; width: 100%; opacity: .38; }
-.theme-divider-art-autumn, .theme-divider-art-summer { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
-[data-theme="autumn"] .theme-divider, [data-theme="summer"] .theme-divider { height: clamp(2.75rem, 4.5vw, 4rem); background: transparent; }
-[data-theme="autumn"] .theme-divider-art-autumn, [data-theme="summer"] .theme-divider-art-summer { display: block; object-fit: contain; object-position: center; }
+.theme-divider-art-autumn, .theme-divider-art-spring, .theme-divider-art-summer { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+[data-theme="autumn"] .theme-divider, [data-theme="spring"] .theme-divider, [data-theme="summer"] .theme-divider { height: clamp(2.75rem, 4.5vw, 4rem); background: transparent; }
+[data-theme="autumn"] .theme-divider-art-autumn, [data-theme="spring"] .theme-divider-art-spring, [data-theme="summer"] .theme-divider-art-summer { display: block; object-fit: contain; object-position: center; }
 [data-theme="autumn"] .theme-divider-line, [data-theme="autumn"] .theme-divider i,
+[data-theme="spring"] .theme-divider-line, [data-theme="spring"] .theme-divider i,
 [data-theme="summer"] .theme-divider-line, [data-theme="summer"] .theme-divider i { display: none; }
 
-/* Four corner slots shared by Autumn, Summer and Winter; each theme only picks the art and its shadow. */
-.season-assets .slot-tr { top: max(8.5rem, calc(var(--promo-bottom, 0px) + 1rem)); right: 2%; width: clamp(70px, 7vw, 120px); }
-.season-assets .slot-bl { bottom: 4px; left: 4px; width: clamp(0px, calc((100vw - 1180px) / 2 - 16px), 200px); }
-.season-assets .slot-br { bottom: 2px; right: 0; width: clamp(0px, calc((100vw - 1180px) / 2 - 10px), 190px); }
+/* Four corner slots shared by Autumn, Spring, Summer and Winter; each theme only picks the art and its shadow. */
+.season-assets .slot-tr { top: var(--props-top, 5.5rem); right: 2%; width: clamp(70px, 7vw, 120px); }
+.season-assets .slot-bl { --ar: .93; bottom: 4px; left: 4px; width: clamp(0px, min(calc(var(--corner-h) * var(--ar)), calc(var(--gutter) - 16px)), 240px); }
+[data-theme="summer"] .season-assets .slot-bl { --ar: .71; }
+[data-theme="spring"] .season-assets .slot-bl { --ar: .71; }
+[data-theme="winter"] .season-assets .slot-bl { --ar: .83; }
+/* Bottom-right props (signs, umbrella, tombstone) share one target HEIGHT so none looks bigger than the others; --ar is each
+   image's width/height. The width cap keeps the squarer ones inside the gutter. */
+:root { --corner-h: clamp(0px, calc((100vw - 1180px) * .62), 240px); --gutter: calc((100vw - 1180px) / 2); }
+.season-assets .slot-br { --ar: .73; bottom: 2px; right: 0; width: clamp(0px, min(calc(var(--corner-h) * var(--ar)), calc(var(--gutter) + 20px)), 240px); }
+[data-theme="summer"] .season-assets .slot-br { --ar: .94; }
+[data-theme="spring"] .season-assets .slot-br { --ar: .77; }
+/* Spring: the blossom branch enters from the right edge, wider than the other corner pieces so the flowers read. */
+[data-theme="spring"] .season-assets .slot-tr { right: 0; width: clamp(130px, 12vw, 220px); }
+[data-theme="spring"] .season-assets :is(.slot-bl, .slot-br) { filter: drop-shadow(0 6px 10px rgba(50, 90, 45, .3)); }
 [data-theme="summer"] .season-assets .slot-tr { filter: drop-shadow(0 0 22px rgba(255, 190, 70, .55)); }
 [data-theme="winter"] :is([data-theme="autumn"], [data-theme="summer"]) .season-assets :is(.slot-bl, .slot-br) { filter: drop-shadow(0 6px 10px rgba(120, 80, 40, .3)); }
 [data-theme="winter"] .season-assets :is(.slot-bl, .slot-br) { filter: drop-shadow(0 6px 10px rgba(90, 140, 190, .35)); }
@@ -508,17 +481,16 @@
    themed scene (visible from 1400px). Lift it above the art: the sign grows with the gutter,
    so the lift does too (measured: tallest sign is Winter, 275px at 1600px; capped with it). */
 @media (min-width: 1400px) {
-  :is([data-theme="summer"], [data-theme="autumn"], [data-theme="christmas"], [data-theme="winter"], [data-theme="halloween"]) .section-navigator {
+  :is([data-theme="summer"], [data-theme="spring"], [data-theme="autumn"], [data-theme="christmas"], [data-theme="winter"], [data-theme="halloween"]) .section-navigator {
     bottom: clamp(7rem, calc((100vw - 1180px) / 2 * 1.25 + 2rem), 18.5rem);
   }
-  /* Its tombstone is shorter than the other themes' corner signs. */
-  [data-theme="halloween"] .section-navigator { bottom: clamp(7rem, calc((100vw - 1180px) / 2 * 1.25 + 2rem), 14rem); }
 }
 
 
 @media (max-width: 768px) {
-  /* Clear of the header and, while it is on screen, of the Community Day banner (--promo-bottom is kept up to date by the banner script). */
-  .season-assets .slot-tr { top: max(5.5rem, calc(var(--promo-bottom, 0px) + .75rem)); width: clamp(56px, 15vw, 76px); }
+  /* Clear of the header. */
+  .season-assets .slot-tr { top: var(--props-top, 5.5rem); width: clamp(56px, 15vw, 76px); }
+  [data-theme="spring"] .season-assets .slot-tr { width: clamp(96px, 26vw, 130px); }
 }
 
 /* On phones the strip is cropped to a fixed height, showing the most recognisable part of each scene
@@ -529,16 +501,17 @@
   [data-theme="christmas"] .xm-village { height: 130px; object-fit: cover; object-position: center bottom; }
   .season-assets .season-landscape { opacity: .6; }
   /* The fixed landscape sits behind the second hero button on phones: give it a solid surface so it stays a button. */
-  :is([data-theme="summer"], [data-theme="autumn"], [data-theme="christmas"], [data-theme="winter"], [data-theme="halloween"]) .hero-actions .button-secondary { background: var(--surface); }
+  :is([data-theme="summer"], [data-theme="spring"], [data-theme="autumn"], [data-theme="christmas"], [data-theme="winter"], [data-theme="halloween"]) .hero-actions .button-secondary { background: var(--surface); }
   [data-theme="winter"] .season-landscape { object-position: 82% bottom; }
   [data-theme="autumn"] .season-landscape { object-position: 80% bottom; }
   [data-theme="summer"] .season-landscape { object-position: 12% bottom; }
+  [data-theme="spring"] .season-landscape { object-position: 78% bottom; }
   [data-theme="halloween"] .hw-landscape { object-position: 86% bottom; }
 }
 
 
 @media (forced-colors: active) {
-  .seasonal-atmosphere { display: none !important; }
+  .seasonal-atmosphere, .atmo-props { display: none !important; }
 }
 
 /* Themes lift <main> to z-index 1; the header must stay above it (and sticky) so the theme
@@ -548,11 +521,26 @@ html[data-theme] .site-header { position: sticky; z-index: 50; }
 /* Community illustration (home, groups section): visible on every screen size, only under the seasonal themes. */
 .theme-community { display: none; margin: 0 auto 1.5rem; max-width: 640px; }
 .theme-community img { display: none; width: 100%; height: auto; }
-[data-theme="summer"] .theme-community, [data-theme="autumn"] .theme-community, [data-theme="winter"] .theme-community,
+[data-theme="summer"] .theme-community, [data-theme="spring"] .theme-community, [data-theme="autumn"] .theme-community, [data-theme="winter"] .theme-community,
 [data-theme="christmas"] .theme-community, [data-theme="halloween"] .theme-community { display: block; }
 [data-theme="summer"] .theme-community img[data-theme-for="summer"],
+[data-theme="spring"] .theme-community img[data-theme-for="spring"],
 [data-theme="autumn"] .theme-community img[data-theme-for="autumn"],
 [data-theme="winter"] .theme-community img[data-theme-for="winter"],
 [data-theme="christmas"] .theme-community img[data-theme-for="christmas"],
 [data-theme="halloween"] .theme-community img[data-theme-for="halloween"] { display: block; }
 @media (forced-colors: active) { .theme-community { display: none !important; } }
+
+/* ---- Props layer: mascots, signs and the sun/moon corner pieces. Same fixed viewport layer as the scene, but a sibling,
+   so on wide screens (where they only occupy the side gutters) it can sit above <main> and stay visible over dark bands
+   such as the Community Day block and the footer. Below 1400px they stay behind the copy, as before. ---------------- */
+.atmo-props { display: none; position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+[data-theme="christmas"] .xm-props,
+[data-theme="halloween"] .hw-props,
+[data-theme="winter"] .wi-props,
+:is([data-theme="autumn"], [data-theme="spring"], [data-theme="summer"]) .seasonal-props { display: block; }
+@media (min-width: 1400px) { html .atmo-props { z-index: 2; } }
+
+/* Plain divider (second and later on a page): just the thin line, in every theme. */
+html[data-theme] .theme-divider.theme-divider--plain { height: clamp(1.75rem, 3vw, 2.75rem); background: transparent; }
+html[data-theme] .theme-divider--plain .theme-divider-line { display: block; }

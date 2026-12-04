@@ -1,11 +1,12 @@
 ---
+import ThemeImage from './ThemeImage.astro';
+import { THEME_IMAGE_SIZES } from '../lib/theme-assets';
 // Fixed, full-viewport Halloween atmosphere. Two layers:
 //  1. A pure-CSS night mood (deep glow, twinkling stars, drifting fog, vignette).
-//  2. Real figurative artwork (moon, ghost, tombstone, dead tree) dropped into `.hw-assets`, positioned and animated
+//  2. Real figurative artwork (moon, ghost, tombstone) dropped into `.hw-assets`, positioned and animated
 //     via themes.css.
 // All artwork lives in /public/halloween as compact AVIFs. The whole block is
 // decorative (aria-hidden) and only shown under [data-theme="halloween"] via CSS.
-const asset = (file: string) => `${import.meta.env.BASE_URL}halloween/${file}`.replace(/\/{2,}/g, '/');
 ---
 <div class="hw-atmo" aria-hidden="true">
   <!-- Twinkling star field (pure CSS) -->
@@ -25,23 +26,22 @@ const asset = (file: string) => `${import.meta.env.BASE_URL}halloween/${file}`.r
   <div class="hw-haze"></div>
   <!-- Vignette to focus the eye and add dread -->
   <div class="hw-vignette"></div>
-  <img class="hw-landscape" data-theme-for="halloween" data-theme-src={asset('landscape.avif')} alt="" width="1920" height="285" loading="lazy" />
+  <ThemeImage theme="halloween" path="halloween/landscape.avif" eager class="hw-landscape" />
 
   <!-- Real figurative assets -->
   <div class="hw-assets">
-    <img class="hw-moon" data-theme-for="halloween" data-theme-src={asset('moon.avif')} alt="" width="512" height="512" loading="eager" fetchpriority="low" />
-    <!-- Tombstone: bottom-right graveyard prop. The epitaph ("R.I.P. us-east-1",
-         a community in-joke about AWS's perennial outage region) is engraved into
-         the artwork itself — no overlaid HTML text. -->
-    <div class="hw-tombstone-wrap">
-      <img class="hw-tombstone" data-theme-for="halloween" data-theme-src={asset('tombstone.avif')} alt="" width="1254" height="1254" loading="lazy" />
-    </div>
-    <!-- Kiro ghost with pumpkin: floats top-left. -->
-    <img class="hw-ghost" data-theme-for="halloween" data-theme-src={asset('ghost.avif')} alt="" width="360" height="402" loading="lazy" />
-    <!-- Kiro on a broom: crosses the sky now and then (CSS keyframes, only when motion is allowed). -->
-    <img class="hw-broom" data-theme-for="halloween" data-theme-src={asset('broom.avif')} alt="" width="600" height="406" loading="lazy" />
-    <!-- Dead tree anchored at the bottom-left, like graveyard ground. -->
-    <img class="hw-tree" data-theme-for="halloween" data-theme-src={asset('tree.avif')} alt="" width="589" height="477" loading="lazy" />
+    <ThemeImage theme="halloween" path="halloween/moon.avif" sizes={THEME_IMAGE_SIZES.halloweenMoon} eager class="hw-moon" />
   </div>
 </div>
 
+<div class="atmo-props hw-props" aria-hidden="true">
+  <div class="hw-assets">
+    <!-- Tombstone: bottom-right graveyard prop. The epitaph ("R.I.P. Learning alone") is engraved into
+         the artwork itself — no overlaid HTML text. -->
+    <div class="hw-tombstone-wrap">
+      <ThemeImage theme="halloween" path="halloween/tombstone.avif" sizes={THEME_IMAGE_SIZES.corner} class="hw-tombstone" />
+    </div>
+    <!-- Kiro ghost with pumpkin: the Halloween character, bottom-left like the other themes' mascots. -->
+    <ThemeImage theme="halloween" path="halloween/ghost.avif" sizes={THEME_IMAGE_SIZES.corner} class="hw-ghost" />
+  </div>
+</div>

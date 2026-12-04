@@ -29,7 +29,7 @@ export interface BackfillState {
   year: number;
   from: string;
   userGroupId: string;
-  status: 'COMPLETED' | 'COMPLETED_WITH_REVIEWS' | 'PARTIAL';
+  status: 'COMPLETED' | 'COMPLETED_WITH_REVIEWS' | 'PARTIAL' | 'EMPTY';
   listingUrl: string;
   sourceIds: string[];
   visibleUrls: number;

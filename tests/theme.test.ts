@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeOverride, parseRemoteOverride, resolveTheme, themeForDate } from '../src/lib/theme';
+import { THEMES } from '../config/themes';
+import { normalizeOverride, parseRemoteOverride, resolveTheme, themeForDate, withThemeParam } from '../src/lib/theme';
 
 // Helper: a Date whose Europe/Madrid calendar day is (y, m, d) at noon, to avoid
 // DST/edge-of-day ambiguity in the tests.
@@ -25,15 +26,18 @@ describe('normalizeOverride', () => {
   });
 
   it('accepts every valid canonical theme', () => {
-    for (const name of ['default', 'winter', 'summer', 'autumn', 'halloween', 'christmas', 'community-day']) {
+    for (const name of ['default', 'winter', 'spring', 'summer', 'autumn', 'halloween', 'christmas']) {
       expect(normalizeOverride(name)).toBe(name);
     }
   });
 });
 
 describe('themeForDate (Europe/Madrid)', () => {
-  it('returns default outside any window', () => {
-    expect(themeForDate(madrid(2026, 4, 10))).toBe('default');
+  it('spring covers the dates between winter and summer', () => {
+    expect(themeForDate(madrid(2026, 4, 10))).toBe('spring');
+    expect(themeForDate(madrid(2027, 3, 20))).toBe('spring');
+    expect(themeForDate(madrid(2027, 6, 20))).toBe('spring');
+    expect(themeForDate(madrid(2027, 6, 21))).toBe('summer');
   });
 
   it('autumn fills the gap between halloween and christmas', () => {
@@ -60,44 +64,64 @@ describe('themeForDate (Europe/Madrid)', () => {
   it('winter covers the quiet season around christmas', () => {
     expect(themeForDate(madrid(2027, 1, 7))).toBe('winter');
     expect(themeForDate(madrid(2027, 3, 19))).toBe('winter');
-    expect(themeForDate(madrid(2027, 3, 20))).toBe('default');
+    expect(themeForDate(madrid(2027, 3, 20))).toBe('spring');
   });
-
 
   it('autumn runs until the day before christmas so no date is left without a theme', () => {
     expect(themeForDate(madrid(2026, 11, 28))).toBe('autumn');
     expect(themeForDate(madrid(2026, 12, 7))).toBe('autumn');
     expect(themeForDate(madrid(2026, 12, 8))).toBe('christmas');
   });
+});
 
-  it('uses the neutral theme outside curated seasonal windows', () => {
-    expect(themeForDate(madrid(2026, 12, 20))).toBe('christmas');
+describe('spring boundaries and special-theme priority', () => {
+  it('spring starts and ends on its exact days', () => {
     expect(themeForDate(madrid(2027, 3, 19))).toBe('winter');
-    expect(themeForDate(madrid(2027, 3, 20))).toBe('default');
+    expect(themeForDate(madrid(2027, 3, 20))).toBe('spring');
+    expect(themeForDate(madrid(2027, 6, 20))).toBe('spring');
+    expect(themeForDate(madrid(2027, 6, 21))).toBe('summer');
   });
 
-  it('community-day dynamic window wins when a date is present', () => {
-    const eventDate = '2026-05-15T09:00:00+02:00';
-    // Within -10/+2 of May 15 -> community-day (priority 70 beats the neutral theme).
-    expect(themeForDate(madrid(2026, 5, 10), eventDate)).toBe('community-day');
-    expect(themeForDate(madrid(2026, 5, 15), eventDate)).toBe('community-day');
-    expect(themeForDate(madrid(2026, 5, 17), eventDate)).toBe('community-day');
-    // Outside the window -> falls back to the neutral theme.
-    expect(themeForDate(madrid(2026, 5, 1), eventDate)).toBe('default');
-    expect(themeForDate(madrid(2026, 5, 18), eventDate)).toBe('default');
+  it('uses the Madrid calendar day at the edges, not UTC', () => {
+    // 23:30 UTC on 19 March is already 20 March in Madrid (CET, UTC+1).
+    expect(themeForDate(new Date('2027-03-19T23:30:00Z'))).toBe('spring');
+    // 22:30 UTC on 20 June is already 21 June in Madrid (CEST, UTC+2).
+    expect(themeForDate(new Date('2027-06-20T22:30:00Z'))).toBe('summer');
   });
 
-  it('community-day stays inactive when no date (preparing)', () => {
-    expect(themeForDate(madrid(2026, 5, 15), null)).toBe('default');
-    expect(themeForDate(madrid(2026, 5, 15), undefined)).toBe('default');
+  it('a leap day stays in winter', () => {
+    expect(themeForDate(madrid(2028, 2, 29))).toBe('winter');
   });
 
-  it('community-day outranks other themes on overlap (priority 70)', () => {
-    // An edition on 2026-11-30 overlaps autumn (09-22..12-07). community-day wins.
-    const eventDate = '2026-11-30T09:00:00+01:00';
-    expect(themeForDate(madrid(2026, 11, 30), eventDate)).toBe('community-day');
-    // One day past the +2 margin -> back to autumn.
-    expect(themeForDate(madrid(2026, 12, 3), eventDate)).toBe('autumn');
+
+
+  it('halloween and christmas never overlap spring', () => {
+    const spring = THEMES.find((theme) => theme.name === 'spring')!.window!;
+    for (const name of ['halloween', 'christmas']) {
+      const { start, end } = THEMES.find((theme) => theme.name === name)!.window!;
+      const overlaps = start <= end ? start <= spring.end && end >= spring.start : spring.end >= start || spring.start <= end;
+      expect(overlaps, name).toBe(false);
+    }
+  });
+
+  it('special themes outrank every season', () => {
+    const priority = (name: string) => THEMES.find((theme) => theme.name === name)!.priority;
+    for (const season of ['winter', 'spring', 'summer', 'autumn']) {
+      for (const special of ['christmas', 'halloween']) {
+        expect(priority(special), `${special} > ${season}`).toBeGreaterThan(priority(season));
+      }
+    }
+    expect(priority('halloween')).toBeGreaterThan(priority('christmas'));
+  });
+
+  it('the default theme is never chosen by date on any day of a leap year', () => {
+    for (let time = Date.UTC(2028, 0, 1, 12); new Date(time).getUTCFullYear() === 2028; time += 86_400_000) {
+      expect(themeForDate(new Date(time))).not.toBe('default');
+    }
+  });
+
+  it('the default theme stays reachable as an explicit override', () => {
+    expect(resolveTheme({ now: madrid(2027, 4, 10), override: 'default' })).toBe('default');
   });
 });
 
@@ -119,8 +143,8 @@ describe('resolveTheme precedence', () => {
     expect(resolveTheme({ now: madrid(2026, 11, 20), override: 'summer', remote: 'halloween' })).toBe('summer');
   });
 
-  it('falls back to default when nothing applies', () => {
-    expect(resolveTheme({ now: madrid(2026, 4, 10) })).toBe('default');
+  it('resolves to a season by date alone', () => {
+    expect(resolveTheme({ now: madrid(2026, 4, 10) })).toBe('spring');
   });
 });
 
@@ -155,7 +179,7 @@ describe('effective theme calendar of a whole year', () => {
   const CALENDAR: Array<[string, string, string]> = [
     ['01-01', '01-06', 'christmas'],
     ['01-07', '03-19', 'winter'],
-    ['03-20', '06-20', 'default'],
+    ['03-20', '06-20', 'spring'],
     ['06-21', '09-21', 'summer'],
     ['09-22', '10-17', 'autumn'],
     ['10-18', '11-02', 'halloween'],
@@ -177,4 +201,16 @@ describe('effective theme calendar of a whole year', () => {
       expect(actual).toHaveLength(year === 2028 ? 366 : 365);
     });
   }
+});
+
+describe('withThemeParam', () => {
+  it('adds the manual choice to a link without one and keeps other parameters', () => {
+    expect(withThemeParam('', 'halloween')).toBe('?theme=halloween');
+    expect(withThemeParam('?hint=1', 'spring')).toBe('?hint=1&theme=spring');
+  });
+
+  it('leaves the search untouched with no choice or when the URL already carries a theme', () => {
+    expect(withThemeParam('', null)).toBe('');
+    expect(withThemeParam('?theme=kiroween', 'halloween')).toBe('?theme=kiroween');
+  });
 });

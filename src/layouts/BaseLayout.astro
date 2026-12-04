@@ -1,14 +1,17 @@
 ---
 import '../styles/global.css';
 import Header from '../components/Header.astro';
+import CommunityDayAnnouncement from '../components/CommunityDayAnnouncement.astro';
 import Footer from '../components/Footer.astro';
 import HalloweenAtmosphere from '../components/HalloweenAtmosphere.astro';
 import ChristmasAtmosphere from '../components/ChristmasAtmosphere.astro';
 import WinterAtmosphere from '../components/WinterAtmosphere.astro';
 import SeasonalAtmosphere from '../components/SeasonalAtmosphere.astro';
 import ThemeAssetLoader from '../components/ThemeAssetLoader.astro';
-import { communityDay } from '../../config/community-day';
-import { THEMES, THEME_ALIASES, DEFAULT_THEME, COMMUNITY_DAY_MARGIN_BEFORE, COMMUNITY_DAY_MARGIN_AFTER, THEME_REMOTE_URL, THEME_REMOTE_STORAGE_KEY } from '../../config/themes';
+import { THEMES, THEME_ALIASES, DEFAULT_THEME, THEME_REMOTE_URL, THEME_REMOTE_STORAGE_KEY } from '../../config/themes';
+import interFont from '../assets/fonts/inter-latin.woff2?url';
+import spaceGroteskFont from '../assets/fonts/space-grotesk-latin.woff2?url';
+import { themePreloadLinks } from '../lib/theme-assets';
 import { localizedPath, localeTag, switchLocalePath, t, type Locale } from '../lib/i18n';
 
 interface Props {
@@ -22,7 +25,7 @@ interface Props {
 const {
   title,
   description,
-  image = '/og-image.svg',
+  image = '/og-image.png',
   locale = 'es',
   schema,
 } = Astro.props;
@@ -70,11 +73,9 @@ const themeConfig = {
   })),
   aliases: THEME_ALIASES,
   fallback: DEFAULT_THEME,
-  communityDayDate: communityDay.date ?? null,
   remoteUrl: THEME_REMOTE_URL,
   remoteKey: THEME_REMOTE_STORAGE_KEY,
-  cdBefore: COMMUNITY_DAY_MARGIN_BEFORE,
-  cdAfter: COMMUNITY_DAY_MARGIN_AFTER,
+  preloads: themePreloadLinks(import.meta.env.BASE_URL),
 };
 ---
 
@@ -109,6 +110,13 @@ const themeConfig = {
           var override = fromUrl || normalize(stored);
           if (fromUrl) { try { window.sessionStorage.setItem('theme-override', fromUrl); } catch (e) {} }
 
+          // Keep a manual choice in the address bar while navigating, so a copied link opens with the same theme.
+          // Mirrors withThemeParam() in src/lib/theme.ts.
+          if (override && !params.has('theme')) {
+            params.set('theme', override);
+            window.history.replaceState(null, '', window.location.pathname + '?' + params.toString() + window.location.hash);
+          }
+
           function mdOrdinal(m, d) { return m * 100 + d; }
           function madridYmd(date) {
             var parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date);
@@ -120,9 +128,6 @@ const themeConfig = {
             return ord >= startMd || ord <= endMd;
           }
           function parseMd(v) { var p = v.split('-'); return mdOrdinal(Number(p[0]), Number(p[1])); }
-          function dayDiff(a, b) {
-            return Math.round((Date.UTC(a.year, a.month - 1, a.day) - Date.UTC(b.year, b.month - 1, b.day)) / 86400000);
-          }
 
           function themeForDate(now) {
             var ymd = madridYmd(now);
@@ -132,12 +137,6 @@ const themeConfig = {
               var active = false;
               if (t.kind === 'fixed' && t.start && t.end) {
                 active = inFixed(ord, parseMd(t.start), parseMd(t.end));
-              } else if (t.kind === 'dynamic' && cfg.communityDayDate) {
-                var ev = new Date(cfg.communityDayDate);
-                if (!isNaN(ev.valueOf())) {
-                  var delta = dayDiff(ymd, madridYmd(ev));
-                  active = delta >= -cfg.cdBefore && delta <= cfg.cdAfter;
-                }
               }
               if (active && (!best || t.priority > best.priority)) best = t;
             });
@@ -164,7 +163,25 @@ const themeConfig = {
           }
           // Automatic theme = remote override (if any) > date. Manual choices are handled by callers.
           function resolveAuto() { return remoteTheme(cachedRemote()) || themeForDate(new Date()); }
+          // Start the first-screen artwork of the active theme now, instead of when the body script reaches it.
+          // Mirrors THEME_PRELOADS in src/lib/theme-assets.ts.
+          var preloaded = {};
+          function preload(theme) {
+            if (preloaded[theme]) return;
+            preloaded[theme] = true;
+            (cfg.preloads[theme] || []).forEach(function (item) {
+              var link = document.createElement('link');
+              link.rel = 'preload';
+              link.as = 'image';
+              link.type = 'image/avif';
+              link.href = item.href;
+              if (item.imagesrcset) { link.setAttribute('imagesrcset', item.imagesrcset); link.setAttribute('imagesizes', item.imagesizes); }
+              if (item.media) link.media = item.media;
+              document.head.appendChild(link);
+            });
+          }
           function apply(theme) {
+            preload(theme);
             document.documentElement.setAttribute('data-theme', theme);
             document.dispatchEvent(new CustomEvent('themechange', { detail: theme }));
           }
@@ -205,9 +222,8 @@ const themeConfig = {
     <link rel="alternate" hreflang="en" href={englishUrl} />
     <link rel="alternate" hreflang="x-default" href={spanishUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" href={interFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={spaceGroteskFont} as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AWS Community Spain" />
     <meta property="og:title" content={fullTitle} />
@@ -216,6 +232,8 @@ const themeConfig = {
     <meta property="og:locale" content={locale === 'en' ? 'en_GB' : 'es_ES'} />
     <meta property="og:locale:alternate" content={locale === 'en' ? 'es_ES' : 'en_GB'} />
     <meta property="og:image" content={new URL(image, site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={fullTitle} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
@@ -224,7 +242,7 @@ const themeConfig = {
     <script type="application/ld+json" set:html={JSON.stringify(schemaData)}></script>
     <script is:inline>
       (function () {
-        var colors = { default: '#1f2d3d', halloween: '#0a0713', winter: '#eaf4fd', summer: '#fdf6ee', autumn: '#f6f1ea', christmas: '#08121c', 'community-day': '#fff7ec' };
+        var colors = { default: '#1f2d3d', halloween: '#0a0713', winter: '#eaf4fd', spring: '#f4f9ef', summer: '#fdf6ee', autumn: '#f6f1ea', christmas: '#08121c' };
         function update() {
           var theme = document.documentElement.getAttribute('data-theme') || 'default';
           var meta = document.getElementById('theme-color');
@@ -242,6 +260,8 @@ const themeConfig = {
     <ChristmasAtmosphere />
     <WinterAtmosphere />
     <SeasonalAtmosphere />
+    <ThemeAssetLoader />
+    <CommunityDayAnnouncement locale={locale} />
     <Header locale={locale} />
     <main id="main-content">
       <slot />

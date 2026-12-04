@@ -1,0 +1,40 @@
+---
+// Hero figure "N eventos en YYYY". The page is built from the last snapshot, so, like the group cards and the
+// events page totals, it is refreshed from the live S3 snapshot; otherwise the hero lags behind the rest of the site.
+import { communityDayEventEditions } from '../../config/community-day';
+import { currentYearInSpain, yearEventTotal } from '../lib/events';
+import { t, tCount, type Locale } from '../lib/i18n';
+import type { EventsSnapshot } from '../lib/types';
+import snapshot from '../data/events.json';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'es' } = Astro.props;
+const year = currentYearInSpain();
+const count = yearEventTotal(snapshot as EventsSnapshot, communityDayEventEditions(), year);
+const snapshotUrl = import.meta.env.PUBLIC_EVENTS_SNAPSHOT_URL || '';
+const copy = { many: t(locale, 'heroStatEvents'), one: t(locale, 'heroStatEventsOne') };
+---
+<li data-hero-year-events data-snapshot-url={snapshotUrl} data-copy={JSON.stringify(copy)}>
+  {tCount(locale, 'heroStatEvents', count, { count, year })}
+</li>
+
+<script>
+  import { communityDayEventEditions } from '../../config/community-day';
+  import { currentYearInSpain, yearEventTotal } from '../lib/events';
+  import { loadSnapshot } from '../lib/snapshot-client';
+
+  const stat = document.querySelector<HTMLElement>('[data-hero-year-events][data-snapshot-url]');
+  const url = stat?.dataset.snapshotUrl;
+  if (stat && url) {
+    const copy = JSON.parse(stat.dataset.copy ?? '{}') as { many: string; one: string };
+    loadSnapshot(url).then((snapshot) => {
+      if (!snapshot) return;
+      const year = currentYearInSpain();
+      const count = yearEventTotal(snapshot, communityDayEventEditions(), year);
+      stat.textContent = (count === 1 ? copy.one : copy.many).replace('{count}', String(count)).replace('{year}', String(year));
+    });
+  }
+</script>

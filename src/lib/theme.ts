@@ -3,8 +3,6 @@
 // project (Intl with timeZone 'Europe/Madrid').
 
 import {
-  COMMUNITY_DAY_MARGIN_AFTER,
-  COMMUNITY_DAY_MARGIN_BEFORE,
   DEFAULT_THEME,
   THEME_ALIASES,
   THEME_NAMES,
@@ -19,8 +17,6 @@ export interface ResolveInput {
   override?: string | null;
   /** Output of parseRemoteOverride() for the remote override file; null when none applies. */
   remote?: ThemeName | null;
-  /** communityDay.date for the dynamic window; null/undefined when unannounced. */
-  communityDayDate?: string | null;
 }
 
 const TIME_ZONE = 'Europe/Madrid';
@@ -67,30 +63,11 @@ export function normalizeOverride(raw?: string | null): ThemeName | null {
   return (THEME_ALIASES[token] ?? token) as ThemeName;
 }
 
-/** UTC-based difference in whole days between two Y/M/D tuples (sign: a - b). */
-function dayDiff(
-  a: { year: number; month: number; day: number },
-  b: { year: number; month: number; day: number },
-): number {
-  const ms = Date.UTC(a.year, a.month - 1, a.day) - Date.UTC(b.year, b.month - 1, b.day);
-  return Math.round(ms / 86_400_000);
-}
-
-/** True when `now` falls within [date - before, date + after] days (Europe/Madrid). */
-function inDynamicWindow(now: Date, communityDayDate: string, before: number, after: number): boolean {
-  const parsed = new Date(communityDayDate);
-  if (Number.isNaN(parsed.valueOf())) return false;
-  const nowYmd = madridYmd(now);
-  const eventYmd = madridYmd(parsed);
-  const delta = dayDiff(nowYmd, eventYmd);
-  return delta >= -before && delta <= after;
-}
-
 /**
  * Resolve the theme that applies to `now` by date alone (Europe/Madrid).
  * Evaluates every applicable window and picks the highest priority. Worst case: 'default'.
  */
-export function themeForDate(now: Date, communityDayDate?: string | null): ThemeName {
+export function themeForDate(now: Date): ThemeName {
   const { month, day } = madridYmd(now);
   const ordinal = monthDayOrdinal(month, day);
 
@@ -99,8 +76,6 @@ export function themeForDate(now: Date, communityDayDate?: string | null): Theme
     let active = false;
     if (theme.windowKind === 'fixed' && theme.window) {
       active = inFixedWindow(ordinal, parseMonthDay(theme.window.start), parseMonthDay(theme.window.end));
-    } else if (theme.windowKind === 'dynamic' && communityDayDate) {
-      active = inDynamicWindow(now, communityDayDate, COMMUNITY_DAY_MARGIN_BEFORE, COMMUNITY_DAY_MARGIN_AFTER);
     }
     if (active && (!best || theme.priority > best.priority)) best = theme;
   }
@@ -140,5 +115,17 @@ export function resolveTheme(input: ResolveInput): ThemeName {
   const override = normalizeOverride(input.override);
   if (override) return override;
   if (input.remote) return input.remote;
-  return themeForDate(input.now, input.communityDayDate);
+  return themeForDate(input.now);
+}
+
+/**
+ * Query string that carries a manual theme choice, so a copied link opens with the same theme.
+ * Returns the search string unchanged when it already has a `theme` parameter or there is no choice.
+ * The inline script in BaseLayout.astro mirrors this logic: keep them in sync.
+ */
+export function withThemeParam(search: string, theme: ThemeName | null): string {
+  const params = new URLSearchParams(search);
+  if (!theme || params.has('theme')) return search;
+  params.set('theme', theme);
+  return `?${params.toString()}`;
 }

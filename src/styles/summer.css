@@ -16,8 +16,7 @@
   --land: #0f3b52;            /* deep sea */
   --beacon: #ffa94d;          /* every group: sun orange */
   --beacon-strong: #14a5b8;   /* groups with upcoming events: sea turquoise */
-  --map-card-surface: rgba(10, 40, 58, .95);
-  --band: #0b2f42;            /* dark bands: banner, footer, promo */
+  --band: #0b2f42;            /* dark bands: footer */
 }
 /* The orange accent is only 2.3:1 on the light surface: use the darker tone for the focus ring (WCAG 1.4.11). */
 [data-theme="summer"] :focus-visible { outline-color: var(--accent-strong); }
@@ -30,16 +29,12 @@
 }
 [data-theme="summer"] .season-summer { color: #e49a36; }
 [data-theme="summer"] .site-header { border-bottom-color: rgba(240, 138, 36, .3); }
-[data-theme="summer"] .section-dark,
-[data-theme="summer"] .promo-banner { background: var(--band); }
-[data-theme="summer"] .promo-block,
-[data-theme="summer"] .promo-hero,
+[data-theme="summer"] .section-dark { background: var(--band); }
 [data-theme="summer"] .site-footer { background: var(--band); }
 
 /* Cards: light sand with an aqua edge on top. */
 [data-theme="summer"] .event-card,
-[data-theme="summer"] .group-card,
-[data-theme="summer"] .impact-card,
+[data-theme="summer"] .group-facts,
 [data-theme="summer"] .edition-row {
   border-color: var(--line);
   background: rgba(255, 252, 247, .94);
@@ -48,8 +43,7 @@
 [data-theme="summer"] .button-primary { background: linear-gradient(135deg, #ffa94d, #f4694c); color: #1b1209; }
 
 /* ---- Map: deep-sea land, orange groups, aqua beacons for events ------------------- */
-[data-theme="summer"] .spain-map .map-land,
-[data-theme="summer"] .groups-showcase .spain-map .map-land { fill: var(--land); stroke: rgba(120, 220, 232, .5); }
+[data-theme="summer"] .spain-map .map-land { fill: var(--land); stroke: rgba(120, 220, 232, .5); }
 [data-theme="summer"] .spain-map .connections path { stroke: rgba(255, 169, 77, .4); }
 [data-theme="summer"] .spain-map .connections path.lit { stroke: rgba(70, 205, 222, .85); }
 [data-theme="summer"] .spain-map .node-dot { fill: var(--beacon); }

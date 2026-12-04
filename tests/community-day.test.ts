@@ -1,28 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { communityDay, getCommunityDayCopy, getCommunityDayCtaUrl, validateCommunityDay } from '../config/community-day';
+import { communityDay, communityDayEditions, communityDayEventEditions, validateCommunityDay } from '../config/community-day';
 
 describe('Community Day configuration', () => {
-  it('keeps promotion mode under explicit organizer control', () => {
-    expect(['none', 'banner', 'hero']).toContain(communityDay.promotionMode);
+  it('is valid as shipped', () => {
     expect(validateCommunityDay(communityDay)).toEqual([]);
   });
 
-  it('adapts copy and URL to status', () => {
-    const config = { ...communityDay, status: 'cfp' as const, ctaUrls: { cfp: 'https://2027.awscommunity.es/cfp' } };
-    expect(getCommunityDayCopy(config).cta).toBe('Enviar una charla');
-    expect(getCommunityDayCtaUrl(config)).toBe('https://2027.awscommunity.es/cfp');
-  });
-
   it('describes an unannounced edition without inventing details', () => {
-    expect(communityDay.status).toBe('preparing');
     expect(communityDay.location).toBeUndefined();
     expect(communityDay.date).toBeUndefined();
-    expect(getCommunityDayCopy().message).toContain('Todavía no hay fecha ni ciudad anunciadas');
+    expect(communityDay.url).toBeUndefined();
   });
 
-  it('accepts site-relative destinations and rejects malformed URLs', () => {
-    expect(validateCommunityDay({ ...communityDay, url: '/community-day' })).toEqual([]);
-    expect(validateCommunityDay({ ...communityDay, url: 'not-a-url' }))
-      .toContain('url must be absolute or site-relative');
+  it('lists only past editions as events until the next one has a city, a date and a website', () => {
+    expect(communityDayEventEditions()).toEqual(communityDayEditions);
+    expect(communityDayEventEditions({ year: 2027, url: 'https://2027.awscommunity.es' })).toEqual(communityDayEditions);
+    const announced = { year: 2027, location: 'Valencia', date: '2027-10-16', url: 'https://2027.awscommunity.es' };
+    expect(communityDayEventEditions(announced)[0]).toEqual(announced);
+  });
+
+  it('rejects a website that is not an absolute https URL and a malformed date', () => {
+    expect(validateCommunityDay({ year: 2027, url: 'not-a-url' })).toContain('url must be absolute');
+    expect(validateCommunityDay({ year: 2027, url: 'http://2027.awscommunity.es' })).toContain('url must be https');
+    expect(validateCommunityDay({ year: 2027, date: '17/10/2027' })).toContain('date must be YYYY-MM-DD');
   });
 });

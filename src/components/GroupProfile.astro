@@ -1,0 +1,102 @@
+---
+// One User Group page: who they are, how to reach them and a few figures, then every event of the group
+// (announced and held) in the same archive as /events. Shared by the Spanish and English pages.
+import GroupMark from './GroupMark.astro';
+import EventArchive from './EventArchive.astro';
+import ThemeDivider from './ThemeDivider.astro';
+import snapshot from '../data/events.json';
+import type { EventsSnapshot, UserGroup } from '../lib/types';
+import { archiveEvents, currentYearInSpain, groupEventsInYear } from '../lib/events';
+import { communityDayEventEditions } from '../../config/community-day';
+import { withHostedCommunityDay } from '../lib/community-day-events';
+import { groupChannels, groupLocation } from '../lib/groups';
+import { localizedPath, t, type Locale } from '../lib/i18n';
+
+interface Props { group: UserGroup; locale?: Locale; description: string; }
+const { group, locale = 'es', description } = Astro.props;
+const year = currentYearInSpain();
+const groupSnapshot = withHostedCommunityDay(snapshot as EventsSnapshot, communityDayEventEditions());
+const yearCount = groupEventsInYear(groupSnapshot, group.id, year);
+const totalCount = archiveEvents(groupSnapshot, new Date(), group.id).length;
+const snapshotUrl = import.meta.env.PUBLIC_EVENTS_SNAPSHOT_URL || '';
+const channels = groupChannels(group, { website: t(locale, 'groupWebsite'), meetup: 'Meetup' });
+---
+
+<header class="page-header group-hero">
+  <div class="container">
+    <a class="back-link" href={localizedPath(locale, '/#home-groups')}>← {t(locale, 'groupBack')}</a>
+    <div class="group-hero-grid">
+      <div>
+        <div class="group-hero-title">
+          <GroupMark groupId={group.id} />
+          <div>
+            <p class="eyebrow">{groupLocation(group)}</p>
+            <h1>{group.name}</h1>
+          </div>
+        </div>
+        <p class="group-page-description">{description}</p>
+        <div class="group-links">
+          {channels.map((channel) => <a class="button button-secondary" href={channel.url} target="_blank" rel="noopener noreferrer">{channel.label} <span aria-hidden="true">↗</span></a>)}
+          {Object.entries(group.socialLinks ?? {}).map(([network, url]) => (
+            <a class="button button-secondary" href={url} target="_blank" rel="noopener noreferrer">{network} <span aria-hidden="true">↗</span></a>
+          ))}
+        </div>
+      </div>
+      <aside class="group-facts" aria-label={t(locale, 'groupFacts')} data-group-id={group.id} data-snapshot-url={snapshotUrl}>
+        <dl>
+          <div><dt>{t(locale, 'groupFactYear', { year })}</dt><dd data-group-fact="year">{yearCount}</dd></div>
+          <div><dt>{t(locale, 'groupFactTotal')}</dt><dd data-group-fact="total">{totalCount}</dd></div>
+        </dl>
+        {group.organizers?.length && (
+          <div class="group-meta-block">
+            <strong>{t(locale, 'groupOrganizers')}</strong>
+            <ul>
+              {group.organizers.map((organizer) => (
+                <li>{organizer.url ? <a href={organizer.url} target="_blank" rel="noopener noreferrer">{organizer.name} ↗</a> : organizer.name}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {group.contact && (
+          <div class="group-meta-block"><strong>{t(locale, 'groupContact')}</strong><a href={group.contact.url}>{group.contact.label}</a></div>
+        )}
+      </aside>
+    </div>
+  </div>
+</header>
+
+<ThemeDivider />
+<section class="section" aria-labelledby="group-events-heading">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">{t(locale, 'groupEventsEyebrow')}</p>
+        <h2 id="group-events-heading">{t(locale, 'groupEventsTitle')}</h2>
+        <p>{t(locale, 'groupEventsLead')}</p>
+      </div>
+    </div>
+    <EventArchive groupId={group.id} locale={locale} headingLevel={3} />
+  </div>
+</section>
+
+<script>
+  import { archiveEvents, currentYearInSpain, groupEventsInYear } from '../lib/events';
+  import { communityDayEventEditions } from '../../config/community-day';
+  import { withHostedCommunityDay } from '../lib/community-day-events';
+  import { loadSnapshot } from '../lib/snapshot-client';
+
+  // Same live snapshot as the event list below, so the figures and the list always agree.
+  const facts = document.querySelector<HTMLElement>('.group-facts[data-snapshot-url]');
+  const url = facts?.dataset.snapshotUrl;
+  const groupId = facts?.dataset.groupId ?? '';
+  if (facts && url) {
+    loadSnapshot(url).then((live) => {
+      if (!live) return;
+      const snapshot = withHostedCommunityDay(live, communityDayEventEditions());
+      const year = facts.querySelector('[data-group-fact="year"]');
+      const total = facts.querySelector('[data-group-fact="total"]');
+      if (year) year.textContent = String(groupEventsInYear(snapshot, groupId, currentYearInSpain()));
+      if (total) total.textContent = String(archiveEvents(snapshot, new Date(), groupId).length);
+    });
+  }
+</script>

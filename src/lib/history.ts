@@ -2,23 +2,16 @@
 // browser refresh so both always render the same values.
 
 import type { CommunityEvent } from './types';
-import { eventYear } from './events';
+import { eventYear, groupByMonth } from './events';
 
 import type { Locale } from './i18n';
+import { canonicalCity } from './city';
 
 export const SITE_TIMEZONE = 'Europe/Madrid';
-export const TIMELINE_MONTHS = 12;
 
 /** Current calendar year in the site's time zone. */
 export function currentYear(now: Date = new Date()): number {
   return Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: SITE_TIMEZONE }).format(now));
-}
-
-/** Start of the recent-activity window: the same instant `months` months ago. */
-export function timelineStart(now: Date = new Date(), months = TIMELINE_MONTHS): Date {
-  const start = new Date(now);
-  start.setMonth(start.getMonth() - months);
-  return start;
 }
 
 /** Splits a newest-first history into years, preserving order. */
@@ -33,10 +26,32 @@ export function historyByYear(events: CommunityEvent[]): { year: number; events:
   return years;
 }
 
-export const yearCaption = (year: number, count: number, locale: Locale = 'es') => {
-  if (locale === 'en') return `${year} · ${count} ${count === 1 ? 'event' : 'events'}`;
-  return `${year} · ${count} ${count === 1 ? 'evento' : 'eventos'}`;
-};
+export interface ArchiveYear {
+  year: number;
+  count: number;
+  months: { label: string; events: CommunityEvent[] }[];
+}
+
+/** Newest-first events split into years and, inside each year, months. Nothing ages out: every year stays. */
+export function archiveByYear(events: CommunityEvent[], locale: Locale = 'es'): ArchiveYear[] {
+  return historyByYear(events).map(({ year, events: yearEvents }) => ({
+    year,
+    count: yearEvents.length,
+    months: groupByMonth(yearEvents, locale),
+  }));
+}
+
+/** A year with more events than this starts folded: the page opens on the announced events, not on a long list. */
+export const FOLDED_YEAR_MIN_EVENTS = 13;
+
+/** Whether a year of the held-events history is open before the visitor touches it. */
+export const yearStartsOpen = (eventCount: number): boolean => eventCount < FOLDED_YEAR_MIN_EVENTS;
+
+/** City as the site writes it: one spelling per place (see canonicalCity). */
+export const cityLabel = canonicalCity;
+
+/** On a group's own page the group's city is implied, so only events held elsewhere name their city. */
+export const showsCity = (eventCity: string, groupCity?: string): boolean => !groupCity || canonicalCity(eventCity) !== canonicalCity(groupCity);
 
 export const shortDate = (event: CommunityEvent, locale: Locale = 'es') => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'es-ES', {
   day: 'numeric', month: 'short', timeZone: event.timezone,
@@ -45,8 +60,3 @@ export const shortDate = (event: CommunityEvent, locale: Locale = 'es') => new I
 export const dayOfMonth = (event: CommunityEvent, locale: Locale = 'es') => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'es-ES', {
   day: '2-digit', timeZone: event.timezone,
 }).format(new Date(event.startDate));
-
-export const eventPlace = (event: CommunityEvent) => [event.venue, event.city].filter(Boolean).join(' · ');
-
-/** Speaker names as published; empty when the source provided none (never inferred). */
-export const speakerNames = (event: CommunityEvent) => event.speakers?.map((speaker) => speaker.name).join(', ') ?? '';

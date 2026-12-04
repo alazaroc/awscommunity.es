@@ -16,7 +16,7 @@ const FIXED_THEMES_IN_CALENDAR_ORDER = THEMES
 
 /**
  * Manual choices offered by the menu: 'auto' (follows the date), then the fixed-window
- * themes in calendar order, derived from config/themes.ts. The dynamic community-day theme is not listed.
+ * themes in calendar order, derived from config/themes.ts.
  */
 export const THEME_CHOICES = ['auto', ...FIXED_THEMES_IN_CALENDAR_ORDER] as ['auto', ...ThemeName[]];
 export type ThemeChoice = 'auto' | ThemeName;
@@ -48,8 +48,8 @@ const THEME_ICONS: Record<ThemeName | 'auto', string> = {
   christmas: '🎄',
   winter: '❄️',
   autumn: '🍂',
+  spring: '🌸',
   summer: '☀️',
-  'community-day': '🎤',
 };
 
 const THEME_LABEL_KEYS: Record<ThemeName | 'auto', TranslationKey> = {
@@ -59,8 +59,8 @@ const THEME_LABEL_KEYS: Record<ThemeName | 'auto', TranslationKey> = {
   christmas: 'themeChristmas',
   winter: 'themeWinter',
   autumn: 'themeAutumn',
+  spring: 'themeSpring',
   summer: 'themeSummer',
-  'community-day': 'navCommunityDay',
 };
 
 export const THEME_HINT_STORAGE_KEY = 'theme-hint-seen';

@@ -1,0 +1,221 @@
+{
+  "autumn/divider.avif": {
+    "width": 1050,
+    "height": 137,
+    "variants": [
+      525
+    ]
+  },
+  "autumn/fox.avif": {
+    "width": 480,
+    "height": 515,
+    "variants": [
+      240
+    ]
+  },
+  "autumn/landscape.avif": {
+    "width": 1920,
+    "height": 311
+  },
+  "autumn/sign.avif": {
+    "width": 510,
+    "height": 700,
+    "variants": [
+      240
+    ]
+  },
+  "christmas/elf.avif": {
+    "width": 300,
+    "height": 413
+  },
+  "christmas/garland.avif": {
+    "width": 1200,
+    "height": 145,
+    "variants": [
+      600
+    ]
+  },
+  "christmas/moon.avif": {
+    "width": 320,
+    "height": 320,
+    "variants": [
+      160
+    ]
+  },
+  "christmas/sign.avif": {
+    "width": 480,
+    "height": 614,
+    "variants": [
+      240
+    ]
+  },
+  "christmas/sleigh.avif": {
+    "width": 700,
+    "height": 338,
+    "variants": [
+      350
+    ]
+  },
+  "christmas/village.avif": {
+    "width": 1920,
+    "height": 325
+  },
+  "community/autumn.avif": {
+    "width": 1000,
+    "height": 480,
+    "variants": [
+      640
+    ]
+  },
+  "community/christmas.avif": {
+    "width": 1000,
+    "height": 465,
+    "variants": [
+      640
+    ]
+  },
+  "community/kiroween.avif": {
+    "width": 984,
+    "height": 545,
+    "variants": [
+      640
+    ]
+  },
+  "community/spring.avif": {
+    "width": 1252,
+    "height": 296,
+    "variants": [
+      640
+    ]
+  },
+  "community/summer.avif": {
+    "width": 1000,
+    "height": 475,
+    "variants": [
+      640
+    ]
+  },
+  "community/winter.avif": {
+    "width": 1000,
+    "height": 467,
+    "variants": [
+      640
+    ]
+  },
+  "halloween/broom.avif": {
+    "width": 420,
+    "height": 284
+  },
+  "halloween/ghost.avif": {
+    "width": 360,
+    "height": 402,
+    "variants": [
+      240
+    ]
+  },
+  "halloween/landscape.avif": {
+    "width": 1920,
+    "height": 285
+  },
+  "halloween/moon.avif": {
+    "width": 500,
+    "height": 500,
+    "variants": [
+      256
+    ]
+  },
+  "halloween/tombstone.avif": {
+    "width": 480,
+    "height": 616,
+    "variants": [
+      240
+    ]
+  },
+  "halloween/vine-divider.avif": {
+    "width": 1600,
+    "height": 185,
+    "variants": [
+      830
+    ]
+  },
+  "spring/branch.avif": {
+    "width": 362,
+    "height": 200
+  },
+  "spring/divider.avif": {
+    "width": 1381,
+    "height": 69
+  },
+  "spring/landscape.avif": {
+    "width": 1920,
+    "height": 305
+  },
+  "spring/sign.avif": {
+    "width": 480,
+    "height": 621,
+    "variants": [
+      240
+    ]
+  },
+  "spring/stork.avif": {
+    "width": 480,
+    "height": 680,
+    "variants": [
+      240
+    ]
+  },
+  "summer/divider.avif": {
+    "width": 700,
+    "height": 138,
+    "variants": [
+      350
+    ]
+  },
+  "summer/flamingo.avif": {
+    "width": 480,
+    "height": 677,
+    "variants": [
+      240
+    ]
+  },
+  "summer/landscape.avif": {
+    "width": 1920,
+    "height": 302
+  },
+  "summer/sun.avif": {
+    "width": 240,
+    "height": 232
+  },
+  "summer/umbrella.avif": {
+    "width": 440,
+    "height": 467,
+    "variants": [
+      240
+    ]
+  },
+  "winter/drift-divider.avif": {
+    "width": 1250,
+    "height": 132,
+    "variants": [
+      625
+    ]
+  },
+  "winter/landscape.avif": {
+    "width": 1920,
+    "height": 310
+  },
+  "winter/sign.avif": {
+    "width": 503,
+    "height": 700,
+    "variants": [
+      240
+    ]
+  },
+  "winter/snowman.avif": {
+    "width": 480,
+    "height": 581,
+    "variants": [
+      240
+    ]
+  }
+}

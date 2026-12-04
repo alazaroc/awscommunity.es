@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { CommunityEvent } from '../../src/lib/types';
 import type { RawEvent } from '../sources/types';
+import { canonicalCity } from '../../src/lib/city';
 
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 const clean = (value?: unknown, maxLength = 10_000) => typeof value === 'string'
@@ -38,8 +39,9 @@ export function normalizeEvent(raw: RawEvent, now = new Date()): CommunityEvent 
   if (raw.endDate !== undefined && (typeof raw.endDate !== 'string' || !/(?:Z|[+-]\d{2}:?\d{2}|GMT|UTC)$/i.test(raw.endDate))) throw new Error(`Event endDate must include a timezone for ${title}`);
   const end = raw.endDate ? new Date(raw.endDate) : undefined;
   if (end && (Number.isNaN(end.valueOf()) || end < start)) throw new Error(`Invalid end date for ${title}`);
-  const city = clean(raw.city);
-  if (!city) throw new Error(`Event city is required for ${title}`);
+  const rawCity = clean(raw.city);
+  if (!rawCity) throw new Error(`Event city is required for ${title}`);
+  const city = canonicalCity(rawCity);
   const timezone = raw.timezone || 'Europe/Madrid';
   try { new Intl.DateTimeFormat('en', { timeZone: timezone }).format(start); }
   catch { throw new Error(`Invalid timezone for ${title}`); }
@@ -58,7 +60,7 @@ export function normalizeEvent(raw: RawEvent, now = new Date()): CommunityEvent 
     speakers,
     startDate,
     endDate: end?.toISOString(),
-    city: clean(raw.city),
+    city,
     venue: clean(raw.venue),
     url,
     status,

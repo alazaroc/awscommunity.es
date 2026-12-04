@@ -14,6 +14,7 @@ SSM_NAMESPACE="community-spain"
 PREFIX="/${SSM_NAMESPACE}/${ENVIRONMENT}"
 BACKEND_STACK="${APP}-events"
 SITE_STACK="${APP}-site"
+REPOSITORY_URL="${REPOSITORY_URL:-https://github.com/alazaroc/awscommunity.es}"
 DRY_RUN=false
 FORCE_BACKFILL=false
 ALERT_EMAIL=""
@@ -21,8 +22,15 @@ GITHUB_REPOSITORY=""
 THEME_VALUE=""
 THEME_UNTIL=""
 # Keep in sync with the canonical theme names in config/themes.ts.
-VALID_THEMES="auto default winter summer autumn halloween christmas community-day"
+VALID_THEMES="auto default winter spring summer autumn halloween christmas"
 THEME_OVERRIDE_KEY="theme-override.json"
+
+# Standard tags of every stack (CloudFormation propagates them to its resources): iac tool and stack type vary.
+stack_tags() {
+  local version
+  version=$(node -p "require('./package.json').version")
+  echo "environment=$ENVIRONMENT iac=$1 project=$APP repository=$REPOSITORY_URL type=$2 version=$version"
+}
 
 usage() {
   cat <<'USAGE'
@@ -226,10 +234,13 @@ deploy_infrastructure() {
   local domain zone_id
   domain=$(optional_config config/domain)
   zone_id=$(optional_config config/hosted-zone-id)
+  local site_tags
+  read -r -a site_tags <<<"$(stack_tags cloudformation frontend)"
   remove_failed_first_stack "$SITE_STACK" "$SITE_REGION"
   aws cloudformation deploy \
     --stack-name "$SITE_STACK" \
     --template-file infrastructure/site.yaml \
+    --tags "${site_tags[@]}" \
     --parameter-overrides DomainName="$domain" HostedZoneId="$zone_id" \
     --no-fail-on-empty-changeset \
     --region "$SITE_REGION"
@@ -266,6 +277,7 @@ deploy_backend() {
   sam build --template-file infrastructure/template.yaml
   sam deploy \
     --stack-name "$BACKEND_STACK" \
+    --tags "$(stack_tags sam backend)" \
     --resolve-s3 \
     --capabilities CAPABILITY_IAM \
     --no-confirm-changeset \
@@ -322,6 +334,11 @@ deploy_site() {
   SITE_URL="$site_url" PUBLIC_EVENTS_SNAPSHOT_URL="$snapshot_url" npm run build
   # theme-override.json is operational state managed by `deploy.sh theme`: a site deploy must neither overwrite nor delete it.
   aws s3 sync dist "s3://$bucket" --delete --exclude "$THEME_OVERRIDE_KEY" --cache-control 'public,max-age=0,must-revalidate' --region "$SITE_REGION"
+  # Every page requests it, so a missing file is a 404 on every visit: publish the neutral build copy only when there is none.
+  if ! aws s3api head-object --bucket "$bucket" --key "$THEME_OVERRIDE_KEY" --region "$SITE_REGION" >/dev/null 2>&1; then
+    aws s3 cp "dist/$THEME_OVERRIDE_KEY" "s3://$bucket/$THEME_OVERRIDE_KEY" \
+      --content-type 'application/json' --cache-control 'public,max-age=60' --region "$SITE_REGION"
+  fi
   aws s3 cp dist/_astro "s3://$bucket/_astro" --recursive --cache-control 'public,max-age=31536000,immutable' --region "$SITE_REGION"
   aws cloudfront create-invalidation --distribution-id "$distribution" --paths '/*' --region "$SITE_REGION" >/dev/null
 }
@@ -358,9 +375,12 @@ bootstrap_github() {
   elif ! aws iam get-open-id-connect-provider --open-id-connect-provider-arn "$provider_arn" >/dev/null 2>&1; then
     provider_arn=""
   fi
+  local oidc_tags
+  read -r -a oidc_tags <<<"$(stack_tags cloudformation shared)"
   aws cloudformation deploy \
     --stack-name "${APP}-github-oidc" \
     --template-file infrastructure/github-oidc.yaml \
+    --tags "${oidc_tags[@]}" \
     --capabilities CAPABILITY_NAMED_IAM \
     --parameter-overrides \
       GitHubRepository="$GITHUB_REPOSITORY" \

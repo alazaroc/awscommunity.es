@@ -15,8 +15,14 @@ describe('header navigation', () => {
     expect(current('es', '/')).toEqual(['/']);
     expect(current('en', '/en/')).toEqual(['/en/']);
     expect(current('es', '/events/')).toEqual(['/events']);
-    expect(current('en', '/en/user-groups/madrid/')).toEqual(['/en/user-groups']);
+    expect(current('en', '/en/user-groups/madrid/')).toEqual(['/en/#home-groups']);
     expect(current('es', '/about/')).toEqual([]);
+  });
+
+  it('uses hash-only section links on the home page so the current query is kept', () => {
+    expect(navLinks('es', '/').map((link) => link.href)).toEqual(['/', '#home-groups', '/events', '#home-community-day']);
+    expect(navLinks('en', '/en/').map((link) => link.href)).toEqual(['/en/', '#home-groups', '/en/events', '#home-community-day']);
+    expect(navLinks('es', '/events/').map((link) => link.href)).toContain('/#home-groups');
   });
 
   it('does not confuse the Spanish home with English pages', () => {
@@ -28,12 +34,9 @@ describe('header navigation', () => {
 describe('map group page URL', () => {
   it('sends the interactive map to each group page, in both languages', () => {
     for (const group of userGroups) {
-      expect(mapGroupHref('es', group.id, true)).toBe(`/user-groups/${group.id}`);
-      expect(mapGroupHref('en', group.id, true)).toBe(`/en/user-groups/${group.id}`);
+      expect(mapGroupHref('es', group.id)).toBe(`/user-groups/${group.id}`);
+      expect(mapGroupHref('en', group.id)).toBe(`/en/user-groups/${group.id}`);
     }
   });
 
-  it('keeps the plain map pointing at the directory card', () => {
-    expect(mapGroupHref('en', 'madrid', false)).toBe('/en/user-groups#madrid');
-  });
 });

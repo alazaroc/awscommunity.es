@@ -3,18 +3,25 @@ import { userGroups } from '../../config/user-groups';
 import GroupMark from './GroupMark.astro';
 import ThemeCommunity from './ThemeCommunity.astro';
 import { localizedPath, t, type Locale } from '../lib/i18n';
-import { upcomingEvents } from '../lib/events';
+import { currentYearInSpain, groupEventsInYear, upcomingEvents } from '../lib/events';
 import { shortDate } from '../lib/history';
 import type { CommunityEvent, EventsSnapshot } from '../lib/types';
 import snapshot from '../data/events.json';
+import { communityDayEventEditions } from '../../config/community-day';
+import { withHostedCommunityDay } from '../lib/community-day-events';
 
 interface Props {
   locale?: Locale;
 }
 
 const { locale = 'es' } = Astro.props;
+const year = currentYearInSpain();
+const yearUnit = (count: number) => t(locale, count === 1 ? 'yearEventsUnitOne' : 'yearEventsUnit', { year });
+const snapshotUrl = import.meta.env.PUBLIC_EVENTS_SNAPSHOT_URL || '';
+const unitCopy = { unit: yearUnit(2), unitOne: yearUnit(1), next: t(locale, 'groupsStripNext') };
+const groupSnapshot = withHostedCommunityDay(snapshot as EventsSnapshot, communityDayEventEditions());
 const nextByGroup = new Map<string, CommunityEvent>();
-for (const event of upcomingEvents(snapshot as EventsSnapshot)) {
+for (const event of upcomingEvents(groupSnapshot)) {
   if (!nextByGroup.has(event.userGroupId)) nextByGroup.set(event.userGroupId, event);
 }
 ---
@@ -25,20 +32,24 @@ for (const event of upcomingEvents(snapshot as EventsSnapshot)) {
       <div>
         <p class="eyebrow">{t(locale, 'groupsStripEyebrow')}</p>
         <h2 id="groups-strip-title">{t(locale, 'groupsStripTitle')}</h2>
+        <p>{t(locale, 'groupsStripLead')}</p>
       </div>
-      <a class="text-link" href={localizedPath(locale, '/user-groups')}>{t(locale, 'groupsStripAll')}</a>
     </div>
     <ThemeCommunity />
-    <ul class="groups-strip" role="list">
+    <ul class="groups-strip" role="list" data-snapshot-url={snapshotUrl} data-year={year} data-locale={locale} data-copy={JSON.stringify(unitCopy)}>
       {userGroups.map((group) => {
         const next = nextByGroup.get(group.id);
+        const count = groupEventsInYear(groupSnapshot, group.id, year);
         return (
           <li>
             <a class="groups-strip-card" href={localizedPath(locale, `/user-groups/${group.id}`)}>
               <GroupMark groupId={group.id} />
-              <strong>{group.city}</strong>
-              {group.region !== group.city && (<><span class="sr-only">, </span><small>{group.region}</small></>)}
-              {next && <span class="groups-strip-next">{`${t(locale, 'groupsStripNext')} · ${shortDate(next, locale)}`}</span>}
+              <span class="groups-strip-text">
+                <strong>{group.city}</strong>
+                <small>{group.region !== group.city ? group.region : group.name}</small>
+                <span class="groups-strip-count" data-group-count={group.id}><b>{count}</b> <span>{yearUnit(count)}</span></span>
+                <span class="groups-strip-extra" data-group-extra={group.id}>{next ? `${t(locale, 'groupsStripNext')} · ${shortDate(next, locale)}` : ''}</span>
+              </span>
             </a>
           </li>
         );
@@ -46,3 +57,33 @@ for (const event of upcomingEvents(snapshot as EventsSnapshot)) {
     </ul>
   </div>
 </section>
+
+<script>
+  import { currentYearInSpain, groupEventsInYear, upcomingEvents } from '../lib/events';
+  import { shortDate } from '../lib/history';
+  import { communityDayEventEditions } from '../../config/community-day';
+  import { withHostedCommunityDay } from '../lib/community-day-events';
+  import { loadSnapshot } from '../lib/snapshot-client';
+
+  // The page is built from the last snapshot; refresh the yearly counts from the live one.
+  const strip = document.querySelector<HTMLElement>('.groups-strip[data-snapshot-url]');
+  const url = strip?.dataset.snapshotUrl;
+  if (strip && url) {
+    const copy = JSON.parse(strip.dataset.copy ?? '{}') as { unit: string; unitOne: string; next: string };
+    const locale = strip.dataset.locale === 'en' ? 'en' : 'es';
+    const year = currentYearInSpain();
+    loadSnapshot(url).then((live) => {
+      if (!live) return;
+      const snapshot = withHostedCommunityDay(live, communityDayEventEditions());
+      for (const node of strip.querySelectorAll<HTMLElement>('[data-group-count]')) {
+        const count = groupEventsInYear(snapshot, node.dataset.groupCount ?? '', year);
+        node.querySelector('b')!.textContent = String(count);
+        node.querySelector('span')!.textContent = count === 1 ? copy.unitOne : copy.unit;
+        const groupId = node.dataset.groupCount ?? '';
+        const next = upcomingEvents(snapshot).find((event) => event.userGroupId === groupId);
+        const extra = strip.querySelector<HTMLElement>(`[data-group-extra="${groupId}"]`);
+        if (extra) extra.textContent = next ? `${copy.next} · ${shortDate(next, locale)}` : '';
+      }
+    });
+  }
+</script>

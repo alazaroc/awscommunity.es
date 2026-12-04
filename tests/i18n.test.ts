@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { groupDescription, localizedPath, localeFromPath, switchLocalePath, t } from '../src/lib/i18n';
-import { shortDate, yearCaption } from '../src/lib/history';
+import { shortDate } from '../src/lib/history';
 
 import type { CommunityEvent } from '../src/lib/types';
 
@@ -31,7 +31,6 @@ describe('localization', () => {
   });
 
   it('uses localized dates and group descriptions', () => {
-    expect(yearCaption(2026, 2, 'en')).toBe('2026 · 2 events');
     expect(shortDate(event, 'en')).toBe('10 Nov');
     expect(groupDescription('madrid', 'en', 'fallback')).toContain('AWS users');
     expect(groupDescription('madrid', 'es', 'fallback')).toBe('fallback');

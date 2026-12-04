@@ -10,7 +10,13 @@ const FETCH_CONCURRENCY = 3;
 const decodeAttribute = (value: string) => value
   .replaceAll('&amp;', '&')
   .replaceAll('&#x2F;', '/')
-  .replaceAll('&#47;', '/');
+  .replaceAll('&#47;', '/')
+  .replaceAll('\\u002F', '/')
+  .replaceAll('\\/', '/');
+
+// Meetup renders the past events as JSON inside the page, not as <a> links, so both sources are read.
+const ANCHOR_PATTERN = /<a\b[^>]*?\shref\s*=\s*["']([^"']+)["'][^>]*>/gi;
+const EVENT_URL_PATTERN = /"eventUrl"\s*:\s*"([^"]+)"/g;
 
 export function meetupPastEventsUrl(group: UserGroup): string {
   return `https://www.meetup.com/${meetupGroupSlug(group)}/events/?type=past`;
@@ -19,8 +25,8 @@ export function meetupPastEventsUrl(group: UserGroup): string {
 export function parseMeetupListing(html: string, group: UserGroup): MeetupEventReference[] {
   const listingUrl = meetupPastEventsUrl(group);
   const references = new Map<string, MeetupEventReference>();
-  const pattern = /<a\b[^>]*?\shref\s*=\s*["']([^"']+)["'][^>]*>/gi;
-  for (const match of html.matchAll(pattern)) {
+  const candidates = [...html.matchAll(ANCHOR_PATTERN), ...html.matchAll(EVENT_URL_PATTERN)];
+  for (const match of candidates) {
     try {
       const absolute = new URL(decodeAttribute(match[1]), listingUrl).toString();
       const reference = meetupEventReference(absolute, group);
@@ -121,9 +127,12 @@ export async function discoverMeetupHistory(
       year: Number(from.slice(0, 4)),
       from,
       userGroupId: group.id,
-      status: failedUrls.length
-        ? 'PARTIAL'
-        : reviewCandidates.length ? 'COMPLETED_WITH_REVIEWS' : 'COMPLETED',
+      // A listing with no event links is a parsing or blocking problem, never a finished backfill: keep it retryable.
+      status: references.length === 0
+        ? 'EMPTY'
+        : failedUrls.length
+          ? 'PARTIAL'
+          : reviewCandidates.length ? 'COMPLETED_WITH_REVIEWS' : 'COMPLETED',
       listingUrl,
       sourceIds: references.map((reference) => reference.sourceId),
       visibleUrls: references.length,
