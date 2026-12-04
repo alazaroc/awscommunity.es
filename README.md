@@ -4,7 +4,7 @@
 
 **The living activity of the AWS community in Spain, all year round.** Upcoming events and User Groups on one static website, with minimal manual upkeep and no doubtful data ever published.
 
-🌐 [Live site](https://d2izxpataldjql.cloudfront.net/en/) · 📚 [Docs](docs/) · 🤝 [Contributing](CONTRIBUTING.md)
+🌐 [Live site](https://awscommunity.es/en/) · 📚 [Docs](docs/) · 🤝 [Contributing](CONTRIBUTING.md)
 
 [![CI/CD Pipeline](https://github.com/alazaroc/awscommunity.es/actions/workflows/pipeline.yml/badge.svg)](https://github.com/alazaroc/awscommunity.es/actions/workflows/pipeline.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
