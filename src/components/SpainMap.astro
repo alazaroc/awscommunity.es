@@ -5,6 +5,8 @@ import { mapGroupHref, projectMapCoordinates } from '../lib/map';
 import { currentYearInSpain, groupEventsInYear, upcomingEvents } from '../lib/events';
 import type { CommunityEvent, EventsSnapshot } from '../lib/types';
 import snapshot from '../data/events.json';
+import { communityDayEventEditions } from '../../config/community-day';
+import { withHostedCommunityDay } from '../lib/community-day-events';
 
 interface Props {
   id?: string;
@@ -49,8 +51,9 @@ const connections = connectionPairs.flatMap(([fromId, toId]) => {
   const to = nodesById.get(toId);
   return from && to ? [{ from, to }] : [];
 });
+const groupSnapshot = withHostedCommunityDay(snapshot as EventsSnapshot, communityDayEventEditions());
 const nextEventByGroup = new Map<string, CommunityEvent>();
-for (const event of upcomingEvents(snapshot as EventsSnapshot)) {
+for (const event of upcomingEvents(groupSnapshot)) {
   if (!nextEventByGroup.has(event.userGroupId)) nextEventByGroup.set(event.userGroupId, event);
 }
 const statsYear = currentYearInSpain();
@@ -166,7 +169,7 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
             <button type="button" class="map-card-close" data-map-close aria-label={t(locale, 'mapClose')}>×</button>
             <p class="map-card-region">{node.city === node.region ? node.region : `${node.city} · ${node.region}`}</p>
             <h2 class="map-card-title" id={`${id}-${node.id}-title`}>{node.name}</h2>
-            <p class="map-card-count" data-map-count>{yearEventsLabel(groupEventsInYear(snapshot as EventsSnapshot, node.id, statsYear))}</p>
+            <p class="map-card-count" data-map-count>{yearEventsLabel(groupEventsInYear(groupSnapshot, node.id, statsYear))}</p>
             <div class="map-card-event" data-map-event>
               {next ? (
                 <>
@@ -205,17 +208,22 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
 <script>
   import { currentYearInSpain, freshlyDiscoveredGroupIds, groupEventsInYear, upcomingEvents, upcomingGroupIds } from '../lib/events';
   import type { CommunityEvent, EventsSnapshot } from '../lib/types';
+  import { communityDayEventEditions } from '../../config/community-day';
+  import { withHostedCommunityDay } from '../lib/community-day-events';
+
+  // Each Community Day edition also counts as an event of the group of its host city.
+  const hosted = (snapshot: EventsSnapshot) => withHostedCommunityDay(snapshot, communityDayEventEditions());
 
   const NO_BREAK = ' ';
 
   const nextEvents = (snapshot: EventsSnapshot) => {
     const byGroup = new Map<string, CommunityEvent>();
-    for (const event of upcomingEvents(snapshot)) if (!byGroup.has(event.userGroupId)) byGroup.set(event.userGroupId, event);
+    for (const event of upcomingEvents(hosted(snapshot))) if (!byGroup.has(event.userGroupId)) byGroup.set(event.userGroupId, event);
     return byGroup;
   };
 
   const syncMapSignals = (snapshot: EventsSnapshot) => {
-    const active = new Set(upcomingGroupIds(snapshot));
+    const active = new Set(upcomingGroupIds(hosted(snapshot)));
     const fresh = new Set(freshlyDiscoveredGroupIds(snapshot));
     for (const node of document.querySelectorAll<SVGAElement>('.map-node[data-group-id]')) {
       const id = node.dataset.groupId ?? '';
@@ -243,7 +251,7 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
     for (const card of detail.querySelectorAll<HTMLElement>('[data-group-card]')) {
       const box = card.querySelector<HTMLElement>('[data-map-event]');
       if (!box) continue;
-      const count = groupEventsInYear(snapshot, card.dataset.groupCard ?? '', year);
+      const count = groupEventsInYear(hosted(snapshot), card.dataset.groupCard ?? '', year);
       const counter = card.querySelector<HTMLElement>('[data-map-count]');
       if (counter) counter.textContent = (count === 1 ? labelYearEventOne : labelYearEvents).replace('{count}', String(count)).replace('{year}', String(year));
       const event = next.get(card.dataset.groupCard ?? '');

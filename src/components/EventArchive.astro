@@ -8,7 +8,7 @@ import { userGroups } from '../../config/user-groups';
 import { communityDayEventEditions } from '../../config/community-day';
 import type { EventsSnapshot } from '../lib/types';
 import { archiveEvents, eventYear, groupByMonth, isUpcoming } from '../lib/events';
-import { COMMUNITY_DAY_ID, withCommunityDay } from '../lib/community-day-events';
+import { COMMUNITY_DAY_ID, withCommunityDay, withHostedCommunityDay } from '../lib/community-day-events';
 import { archiveByYear, cityLabel, yearStartsOpen } from '../lib/history';
 import ArchiveMonth from './ArchiveMonth.astro';
 import { canonicalCity } from '../lib/city';
@@ -23,7 +23,7 @@ interface Props {
 const { locale = 'es', groupId, headingLevel = 2 } = Astro.props;
 const BlockHeading = `h${headingLevel}` as 'h2';
 const typedSnapshot = snapshot as EventsSnapshot;
-const source = groupId ? typedSnapshot : withCommunityDay(typedSnapshot, communityDayEventEditions());
+const source = groupId ? withHostedCommunityDay(typedSnapshot, communityDayEventEditions()) : withCommunityDay(typedSnapshot, communityDayEventEditions());
 const groupCity = userGroups.find((group) => group.id === groupId)?.city;
 const now = new Date();
 const events = archiveEvents(source, now, groupId);
@@ -51,7 +51,7 @@ const copy = {
   upcomingTitle: t(locale, 'archiveUpcomingTitle'),
   historyTitle: t(locale, 'archiveHistoryTitle'),
   noUpcoming: t(locale, 'noUpcoming'),
-  returnSoon: t(locale, 'returnSoon'),
+  returnSoon: t(locale, groupId ? 'groupReturnSoon' : 'returnSoon'),
   count: t(locale, 'filterResults'),
   countOne: t(locale, 'filterResultsOne'),
   countUpcoming: t(locale, 'archiveUpcomingCount'),
@@ -146,7 +146,7 @@ const countText = (total: number, upcoming: number) =>
 
 <script>
   import { archiveEvents, eventYear, filterEvents, groupByMonth, isUpcoming, parseEventsSnapshot } from '../lib/events';
-  import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay, type CommunityDayEdition } from '../lib/community-day-events';
+  import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay, withHostedCommunityDay, type CommunityDayEdition } from '../lib/community-day-events';
   import { archiveByYear, cityLabel, dayOfMonth, showsCity, yearStartsOpen } from '../lib/history';
   import { canonicalCity } from '../lib/city';
   import { loadSnapshot } from '../lib/snapshot-client';
@@ -199,7 +199,7 @@ const countText = (total: number, upcoming: number) =>
       const editions = JSON.parse(this.dataset.editions ?? '[]') as CommunityDayEdition[];
       loadSnapshot(url).then((snapshot) => {
         if (!snapshot) return;
-        this.source = this.groupId ? snapshot : withCommunityDay(snapshot, editions);
+        this.source = this.groupId ? withHostedCommunityDay(snapshot, editions) : withCommunityDay(snapshot, editions);
         const updated = this.querySelector<HTMLTimeElement>('[data-archive-updated]');
         if (updated) {
           updated.dateTime = snapshot.generatedAt;

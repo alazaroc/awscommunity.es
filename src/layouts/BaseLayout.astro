@@ -8,8 +8,7 @@ import ChristmasAtmosphere from '../components/ChristmasAtmosphere.astro';
 import WinterAtmosphere from '../components/WinterAtmosphere.astro';
 import SeasonalAtmosphere from '../components/SeasonalAtmosphere.astro';
 import ThemeAssetLoader from '../components/ThemeAssetLoader.astro';
-import { communityDay } from '../../config/community-day';
-import { THEMES, THEME_ALIASES, DEFAULT_THEME, COMMUNITY_DAY_MARGIN_BEFORE, COMMUNITY_DAY_MARGIN_AFTER, THEME_REMOTE_URL, THEME_REMOTE_STORAGE_KEY } from '../../config/themes';
+import { THEMES, THEME_ALIASES, DEFAULT_THEME, THEME_REMOTE_URL, THEME_REMOTE_STORAGE_KEY } from '../../config/themes';
 import interFont from '../assets/fonts/inter-latin.woff2?url';
 import spaceGroteskFont from '../assets/fonts/space-grotesk-latin.woff2?url';
 import { themePreloadLinks } from '../lib/theme-assets';
@@ -74,11 +73,8 @@ const themeConfig = {
   })),
   aliases: THEME_ALIASES,
   fallback: DEFAULT_THEME,
-  communityDayDate: communityDay.date ?? null,
   remoteUrl: THEME_REMOTE_URL,
   remoteKey: THEME_REMOTE_STORAGE_KEY,
-  cdBefore: COMMUNITY_DAY_MARGIN_BEFORE,
-  cdAfter: COMMUNITY_DAY_MARGIN_AFTER,
   preloads: themePreloadLinks(import.meta.env.BASE_URL),
 };
 ---
@@ -132,9 +128,6 @@ const themeConfig = {
             return ord >= startMd || ord <= endMd;
           }
           function parseMd(v) { var p = v.split('-'); return mdOrdinal(Number(p[0]), Number(p[1])); }
-          function dayDiff(a, b) {
-            return Math.round((Date.UTC(a.year, a.month - 1, a.day) - Date.UTC(b.year, b.month - 1, b.day)) / 86400000);
-          }
 
           function themeForDate(now) {
             var ymd = madridYmd(now);
@@ -144,12 +137,6 @@ const themeConfig = {
               var active = false;
               if (t.kind === 'fixed' && t.start && t.end) {
                 active = inFixed(ord, parseMd(t.start), parseMd(t.end));
-              } else if (t.kind === 'dynamic' && cfg.communityDayDate) {
-                var ev = new Date(cfg.communityDayDate);
-                if (!isNaN(ev.valueOf())) {
-                  var delta = dayDiff(ymd, madridYmd(ev));
-                  active = delta >= -cfg.cdBefore && delta <= cfg.cdAfter;
-                }
               }
               if (active && (!best || t.priority > best.priority)) best = t;
             });
@@ -255,7 +242,7 @@ const themeConfig = {
     <script type="application/ld+json" set:html={JSON.stringify(schemaData)}></script>
     <script is:inline>
       (function () {
-        var colors = { default: '#1f2d3d', halloween: '#0a0713', winter: '#eaf4fd', spring: '#f4f9ef', summer: '#fdf6ee', autumn: '#f6f1ea', christmas: '#08121c', 'community-day': '#fff7ec' };
+        var colors = { default: '#1f2d3d', halloween: '#0a0713', winter: '#eaf4fd', spring: '#f4f9ef', summer: '#fdf6ee', autumn: '#f6f1ea', christmas: '#08121c' };
         function update() {
           var theme = document.documentElement.getAttribute('data-theme') || 'default';
           var meta = document.getElementById('theme-color');

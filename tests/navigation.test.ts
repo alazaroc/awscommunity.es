@@ -19,6 +19,12 @@ describe('header navigation', () => {
     expect(current('es', '/about/')).toEqual([]);
   });
 
+  it('uses hash-only section links on the home page so the current query is kept', () => {
+    expect(navLinks('es', '/').map((link) => link.href)).toEqual(['/', '#home-groups', '/events', '#home-community-day']);
+    expect(navLinks('en', '/en/').map((link) => link.href)).toEqual(['/en/', '#home-groups', '/en/events', '#home-community-day']);
+    expect(navLinks('es', '/events/').map((link) => link.href)).toContain('/#home-groups');
+  });
+
   it('does not confuse the Spanish home with English pages', () => {
     expect(isCurrentPath('/en/events', '/', true)).toBe(false);
     expect(isCurrentPath('/en/', '/en/', true)).toBe(true);

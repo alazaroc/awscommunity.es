@@ -7,14 +7,17 @@ import ThemeDivider from './ThemeDivider.astro';
 import snapshot from '../data/events.json';
 import type { EventsSnapshot, UserGroup } from '../lib/types';
 import { archiveEvents, currentYearInSpain, groupEventsInYear } from '../lib/events';
+import { communityDayEventEditions } from '../../config/community-day';
+import { withHostedCommunityDay } from '../lib/community-day-events';
 import { groupChannels, groupLocation } from '../lib/groups';
 import { localizedPath, t, type Locale } from '../lib/i18n';
 
 interface Props { group: UserGroup; locale?: Locale; description: string; }
 const { group, locale = 'es', description } = Astro.props;
 const year = currentYearInSpain();
-const yearCount = groupEventsInYear(snapshot as EventsSnapshot, group.id, year);
-const totalCount = archiveEvents(snapshot as EventsSnapshot, new Date(), group.id).length;
+const groupSnapshot = withHostedCommunityDay(snapshot as EventsSnapshot, communityDayEventEditions());
+const yearCount = groupEventsInYear(groupSnapshot, group.id, year);
+const totalCount = archiveEvents(groupSnapshot, new Date(), group.id).length;
 const snapshotUrl = import.meta.env.PUBLIC_EVENTS_SNAPSHOT_URL || '';
 const channels = groupChannels(group, { website: t(locale, 'groupWebsite'), meetup: 'Meetup' });
 ---
@@ -78,6 +81,8 @@ const channels = groupChannels(group, { website: t(locale, 'groupWebsite'), meet
 
 <script>
   import { archiveEvents, currentYearInSpain, groupEventsInYear } from '../lib/events';
+  import { communityDayEventEditions } from '../../config/community-day';
+  import { withHostedCommunityDay } from '../lib/community-day-events';
   import { loadSnapshot } from '../lib/snapshot-client';
 
   // Same live snapshot as the event list below, so the figures and the list always agree.
@@ -85,8 +90,9 @@ const channels = groupChannels(group, { website: t(locale, 'groupWebsite'), meet
   const url = facts?.dataset.snapshotUrl;
   const groupId = facts?.dataset.groupId ?? '';
   if (facts && url) {
-    loadSnapshot(url).then((snapshot) => {
-      if (!snapshot) return;
+    loadSnapshot(url).then((live) => {
+      if (!live) return;
+      const snapshot = withHostedCommunityDay(live, communityDayEventEditions());
       const year = facts.querySelector('[data-group-fact="year"]');
       const total = facts.querySelector('[data-group-fact="total"]');
       if (year) year.textContent = String(groupEventsInYear(snapshot, groupId, currentYearInSpain()));

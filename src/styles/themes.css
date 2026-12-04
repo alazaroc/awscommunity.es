@@ -249,23 +249,23 @@
 /* Below 1200px the gutter leaves the tombstone no room (its width computes to 0): do not download it. */
 @media (max-width: 1199px) { [data-theme="halloween"] .hw-assets .hw-tombstone-wrap { display: none; } }
 
-/* Kiro on a broom crosses the empty band under the hero map now and then, so it never passes over copy.
+/* Kiro on a broom crosses above the hero map now and then (like the Christmas sleigh crosses the sky), clear of the copy and the legend.
    It scrolls away with the hero and only exists when motion is allowed. */
 [data-theme="halloween"] .hero-visual::before { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   [data-theme="halloween"] .hero-visual::before {
-    content: ''; display: block; inset: auto 0; top: calc(100% + 1.5rem); height: clamp(72px, 8vw, 120px);
+    content: ''; display: block; inset: auto 0; top: -.5rem; height: clamp(56px, 6vw, 88px);
     border-radius: 0; opacity: 0; pointer-events: none;
     background: url('/halloween/broom.avif') left center / contain no-repeat;
     filter: drop-shadow(0 0 18px rgba(176, 107, 255, .6));
-    animation: hw-broom 60s linear infinite;
+    animation: hw-broom 30s linear infinite;
   }
 }
 
 /* ---- Mobile: keep the landscape and the moon; hide props that would sit under the copy ---- */
 @media (max-width: 900px) {
-  /* Stacked hero: the only free band is the bottom padding under the map caption. */
-  [data-theme="halloween"] .hero-visual::before { top: calc(100% + 2px); height: 36px; }
+  /* Stacked hero: same flight, a little smaller, above the map. */
+  [data-theme="halloween"] .hero-visual::before { top: 0; height: 48px; }
 }
 @media (max-width: 768px) {
   [data-theme="halloween"] .hw-assets .hw-tombstone-wrap { display: none; }
@@ -322,13 +322,13 @@
     80% { opacity: 0; }
     100% { transform: scale(3.4); opacity: 0; }
   }
-  /* One crossing every 60s, from the left edge of the map column to past the right edge of the screen
+  /* One crossing every 30s (about 12s of flight), from the left edge of the map column to past the right edge of the screen
      (the hero clips it); translate percentages are the column width. Fades in and out at both ends. */
   @keyframes hw-broom {
     0% { transform: translate(-8%, 0) rotate(-3deg); opacity: 0; }
-    2% { opacity: .95; }
-    20% { opacity: .95; }
-    24%, 100% { transform: translate(100%, -14%) rotate(2deg); opacity: 0; }
+    3% { opacity: .95; }
+    36% { opacity: .95; }
+    40%, 100% { transform: translate(100%, -14%) rotate(2deg); opacity: 0; }
   }
   @keyframes hw-ghost-float {
     0%, 100% { transform: translateY(0) rotate(-2deg); }
@@ -404,25 +404,6 @@
   border-left-color: var(--accent);
 }
 
-
-/* ================================================================================
-   Community Day — celebratory but sober treatment around the AWS Community Day
-   Spain edition. Dynamic window (derived from communityDay.date). Only ambience:
-   it never copies agenda/speakers/tickets (annual sites stay independent).
-   ============================================================================== */
-[data-theme="community-day"] {
-  --surface: #fff7ec;
-  --surface-raised: #fdeed6;
-  --ink: #2a2113;
-  --ink-muted: #6b5c44;
-  --line: #f0dcbf;
-  --line-strong: #e0c290;
-  --accent: #ff9900;
-  --accent-light: #ffb347;
-  --accent-strong: #9a5a00;
-  --accent-wash: #ffe8c6;
-}
-[data-theme="community-day"] .spain-map .map-land { fill: #2a2113; }
 
 /* ==============================================================================
    Seasonal atmospheres — lightweight vector decoration shared by the calendar

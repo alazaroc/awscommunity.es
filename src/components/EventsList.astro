@@ -3,7 +3,7 @@ import snapshot from '../data/events.json';
 import { userGroups } from '../../config/user-groups';
 import type { EventsSnapshot } from '../lib/types';
 import { upcomingEvents } from '../lib/events';
-import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay } from '../lib/community-day-events';
+import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay, withHostedCommunityDay } from '../lib/community-day-events';
 import { cityLabel } from '../lib/history';
 import { communityDayEventEditions } from '../../config/community-day';
 import { isRecentlyAdded } from '../lib/event-text';
@@ -17,7 +17,7 @@ interface Props {
 
 const { limit, groupId, locale = 'es' } = Astro.props;
 const typedSnapshot = snapshot as EventsSnapshot;
-const availableEvents = upcomingEvents(groupId ? typedSnapshot : withCommunityDay(typedSnapshot, communityDayEventEditions()), new Date(), groupId);
+const availableEvents = upcomingEvents(groupId ? withHostedCommunityDay(typedSnapshot, communityDayEventEditions()) : withCommunityDay(typedSnapshot, communityDayEventEditions()), new Date(), groupId);
 const events = typeof limit === 'number' ? availableEvents.slice(0, limit) : availableEvents;
 const groups: Record<string, string> = { ...Object.fromEntries(userGroups.map((group) => [group.id, group.name])), [COMMUNITY_DAY_ID]: 'AWS Community Day Spain' };
 const snapshotUrl = import.meta.env.PUBLIC_EVENTS_SNAPSHOT_URL || '';
@@ -76,7 +76,7 @@ const copy = {
 
 <script>
   import { parseEventsSnapshot, upcomingEvents } from '../lib/events';
-  import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay, type CommunityDayEdition } from '../lib/community-day-events';
+  import { COMMUNITY_DAY_ID, isCommunityDayEvent, withCommunityDay, withHostedCommunityDay, type CommunityDayEdition } from '../lib/community-day-events';
   import { cityLabel } from '../lib/history';
   import { isRecentlyAdded } from '../lib/event-text';
   import { localeTag, localizedPath, type Locale } from '../lib/i18n';
@@ -117,7 +117,7 @@ const copy = {
       const snapshot = await loadSnapshot(url);
       if (!snapshot) throw new Error('snapshot request failed');
       if (snapshot.generatedAt <= (this.dataset.generatedAt ?? '')) return;
-      this.snapshot = this.dataset.groupId ? snapshot : withCommunityDay(snapshot, this.editions);
+      this.snapshot = this.dataset.groupId ? withHostedCommunityDay(snapshot, this.editions) : withCommunityDay(snapshot, this.editions);
       this.dataset.generatedAt = snapshot.generatedAt;
       window.dispatchEvent(new CustomEvent('events-snapshot-updated', { detail: snapshot }));
       this.setSnapshotStatus(snapshot.generatedAt);

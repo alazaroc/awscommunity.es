@@ -2,7 +2,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EventArchive from '../../components/EventArchive.astro';
 import YearActivity from '../../components/YearActivity.astro';
-import ThemeDivider from '../../components/ThemeDivider.astro';
 import snapshot from '../../data/events.json';
 import type { EventsSnapshot } from '../../lib/types';
 import { upcomingEvents } from '../../lib/events';
@@ -21,7 +20,6 @@ const schema = upcomingEventsSchema(upcomingEvents(snapshot as EventsSnapshot), 
     </div>
   </header>
 
-  <ThemeDivider />
   <section class="section">
     <div class="container">
       <EventArchive locale="en" />

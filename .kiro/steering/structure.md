@@ -46,7 +46,6 @@ src/                     Astro website
   data/events.json       Versioned fallback snapshot
 
 tests/                   Vitest for frontend, sources, backfill and snapshots
-docs/                    Kiroween 2026 analysis and submission
 ```
 
 ## Conventions

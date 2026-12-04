@@ -7,7 +7,7 @@ import { t, type Locale } from '../lib/i18n';
 
 interface Props { locale?: Locale; }
 const { locale = 'es' } = Astro.props;
-const next = [communityDay.location, editionDate(communityDay.date, locale)].filter(Boolean).join(' · ') || t(locale, 'communityDayTbd');
+const next = [communityDay.location, editionDate(communityDay.date, locale)].filter(Boolean).join(' · ');
 ---
 
 <section id="home-community-day" data-home-section class="section home-section" aria-labelledby="community-day-title">
@@ -22,7 +22,7 @@ const next = [communityDay.location, editionDate(communityDay.date, locale)].fil
     <ol class="editions-list" role="list">
       <li class="edition-row is-next">
         <strong>{communityDay.year}</strong>
-        <span><b>{t(locale, 'nextEdition')}</b> · {next}</span>
+        <span><b>{t(locale, 'nextEdition')}</b> · {next || <>{t(locale, 'communityDayTbd')} <a href="mailto:hello@awscommunity.es">hello@awscommunity.es</a></>}</span>
         {communityDay.url
           ? <a class="button button-accent" href={communityDay.url} target="_blank" rel="noopener noreferrer">{t(locale, 'visitWebsite')} <span aria-hidden="true">↗</span></a>
           : <i aria-hidden="true"></i>}

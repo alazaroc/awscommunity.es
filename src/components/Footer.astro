@@ -1,35 +1,20 @@
 ---
-import BrandMark from './BrandMark.astro';
-import { localizedPath, switchLocalePath, t, type Locale } from '../lib/i18n';
+import { localizedPath, t, type Locale } from '../lib/i18n';
 
 interface Props {
   locale?: Locale;
 }
 
 const { locale = 'es' } = Astro.props;
-const language = locale === 'es' ? 'en' : 'es';
 ---
 <footer class="site-footer">
   <div class="container footer-grid">
-    <div>
-      <a class="brand brand-light" href={localizedPath(locale, '/')}>
-      <BrandMark />
-        <span><strong>AWS Community</strong><small>Spain</small></span>
-      </a>
-      <p>{t(locale, 'footerTagline')}</p>
-    </div>
-    <div>
-      <h2>{t(locale, 'footerExplore')}</h2>
-      <a href={localizedPath(locale, '/events')}>{t(locale, 'footerUpcoming')}</a>
-      <a href={localizedPath(locale, '/#home-groups')}>{t(locale, 'footerGroups')}</a>
-      <a href={localizedPath(locale, '/#home-community-day')}>{t(locale, 'navCommunityDay')}</a>
-    </div>
+    <p class="footer-tagline">{t(locale, 'footerTagline')}</p>
     <div>
       <h2>{t(locale, 'footerCommunity')}</h2>
       <a href="mailto:hello@awscommunity.es">{t(locale, 'footerContact')}</a>
       <a href="https://www.linkedin.com/company/awscommspain/" rel="me noreferrer">LinkedIn</a>
       <a href="https://www.youtube.com/@AWSCommunitySpain" rel="me noreferrer">YouTube</a>
-      <a class="footer-language" href={switchLocalePath(Astro.url.pathname, language)} lang={language} hreflang={language}>{language === 'en' ? 'English' : 'Español'}</a>
     </div>
     <div>
       <h2>{t(locale, 'footerOpenSource')}</h2>

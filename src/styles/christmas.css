@@ -202,14 +202,11 @@
 /* Elf with a gift: the character of the bottom-left slot, in the gutter beside the 1180px container so it never covers copy.
    Sized by height like the other mascots. */
 [data-theme="christmas"] .xm-elf { --ar: .73; bottom: 0; left: 0; width: clamp(0px, min(calc(var(--corner-h) * var(--ar)), calc(var(--gutter) - 6px)), 240px); filter: drop-shadow(0 0 24px rgba(242, 194, 91, .3)); }
-/* Sleigh crosses the sky slowly; parked out of view unless motion is allowed. */
-[data-theme="christmas"] .xm-assets .xm-sleigh { display: none; top: 22%; left: -20%; width: clamp(190px, 19vw, 320px); opacity: 0; filter: drop-shadow(0 0 16px rgba(242, 194, 91, .45)); will-change: transform; }
+
 
 @media (max-width: 768px) {
   [data-theme="christmas"] .xm-assets .xm-elf,
   [data-theme="christmas"] .xm-assets .xm-sign { display: none; }
-  /* The sleigh stays (it only appears when motion is allowed), smaller and clear of the header. */
-  [data-theme="christmas"] .xm-assets .xm-sleigh { top: 26%; width: 150px; }
   [data-theme="christmas"] .xm-assets .xm-moon { top: var(--props-top, 5.5rem); right: -3%; width: clamp(90px, 26vw, 110px); }
 }
 
@@ -221,7 +218,14 @@
   [data-theme="christmas"] .xm-moon { animation: xm-glow 9s ease-in-out infinite; }
   /* The elf's glow beats in time with the map's fresh-wave, and only while a group has new activity. */
   [data-theme="christmas"]:has(.map-node.is-fresh) .xm-elf { animation: xm-lights 2.6s ease-out infinite; }
-  [data-theme="christmas"] .xm-assets .xm-sleigh { display: block; animation: xm-sleigh 80s linear infinite; }
+  /* Santa's sleigh crosses above the hero map every 30s (the Kiroween broom flies the same route), clear of the copy and the legend. */
+  [data-theme="christmas"] .hero-visual::before {
+    content: ''; display: block; position: absolute; inset: auto 0; top: -.5rem; height: clamp(56px, 6vw, 88px);
+    border-radius: 0; opacity: 0; pointer-events: none;
+    background: url('/christmas/sleigh.avif') left center / contain no-repeat;
+    filter: drop-shadow(0 0 16px rgba(242, 194, 91, .45));
+    animation: xm-sleigh 30s linear infinite;
+  }
   [data-theme="christmas"] .spain-map .map-node.has-event .node-dot { animation: xm-twinkle 3.2s ease-in-out infinite; }
   [data-theme="christmas"] .spain-map .map-node.is-fresh .fresh-wave { animation: xm-fresh-wave 2.6s ease-out infinite; }
 
@@ -233,12 +237,13 @@
     25% { filter: drop-shadow(0 0 22px rgba(242, 194, 91, .75)) drop-shadow(0 0 6px rgba(255, 245, 210, .6)); }
     100% { filter: drop-shadow(0 0 24px rgba(242, 194, 91, .3)); }
   }
-  /* One crossing every 80s: it enters and leaves fully off-screen and fades at both ends, so it is never seen half-cut at rest. */
+  @media (max-width: 900px) { [data-theme="christmas"] .hero-visual::before { top: 0; height: 48px; } }
+  /* One crossing of the map column every 30s (about 12s of flight), fading in and out at both ends. */
   @keyframes xm-sleigh {
-    0% { transform: translate(0, 0) rotate(-4deg); opacity: 0; }
-    3% { opacity: .9; }
-    30% { opacity: .9; }
-    34%, 100% { transform: translate(140vw, -3vh) rotate(-3deg); opacity: 0; }
+    0% { transform: translate(-8%, 0) rotate(-3deg); opacity: 0; }
+    3% { opacity: .95; }
+    36% { opacity: .95; }
+    40%, 100% { transform: translate(100%, -14%) rotate(2deg); opacity: 0; }
   }
   @keyframes xm-fresh-wave {
     0% { transform: scale(1); opacity: .9; }

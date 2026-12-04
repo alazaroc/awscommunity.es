@@ -26,7 +26,7 @@ describe('normalizeOverride', () => {
   });
 
   it('accepts every valid canonical theme', () => {
-    for (const name of ['default', 'winter', 'spring', 'summer', 'autumn', 'halloween', 'christmas', 'community-day']) {
+    for (const name of ['default', 'winter', 'spring', 'summer', 'autumn', 'halloween', 'christmas']) {
       expect(normalizeOverride(name)).toBe(name);
     }
   });
@@ -72,30 +72,6 @@ describe('themeForDate (Europe/Madrid)', () => {
     expect(themeForDate(madrid(2026, 12, 7))).toBe('autumn');
     expect(themeForDate(madrid(2026, 12, 8))).toBe('christmas');
   });
-
-  it('community-day dynamic window wins when a date is present', () => {
-    const eventDate = '2026-05-15T09:00:00+02:00';
-    // Within -10/+2 of May 15 -> community-day (priority 70 beats spring).
-    expect(themeForDate(madrid(2026, 5, 10), eventDate)).toBe('community-day');
-    expect(themeForDate(madrid(2026, 5, 15), eventDate)).toBe('community-day');
-    expect(themeForDate(madrid(2026, 5, 17), eventDate)).toBe('community-day');
-    // Outside the window -> back to the season.
-    expect(themeForDate(madrid(2026, 5, 1), eventDate)).toBe('spring');
-    expect(themeForDate(madrid(2026, 5, 18), eventDate)).toBe('spring');
-  });
-
-  it('community-day stays inactive when no date (preparing)', () => {
-    expect(themeForDate(madrid(2026, 5, 15), null)).toBe('spring');
-    expect(themeForDate(madrid(2026, 5, 15), undefined)).toBe('spring');
-  });
-
-  it('community-day outranks other themes on overlap (priority 70)', () => {
-    // An edition on 2026-11-30 overlaps autumn (09-22..12-07). community-day wins.
-    const eventDate = '2026-11-30T09:00:00+01:00';
-    expect(themeForDate(madrid(2026, 11, 30), eventDate)).toBe('community-day');
-    // One day past the +2 margin -> back to autumn.
-    expect(themeForDate(madrid(2026, 12, 3), eventDate)).toBe('autumn');
-  });
 });
 
 describe('spring boundaries and special-theme priority', () => {
@@ -117,22 +93,7 @@ describe('spring boundaries and special-theme priority', () => {
     expect(themeForDate(madrid(2028, 2, 29))).toBe('winter');
   });
 
-  it('community-day wins when its window crosses the winter/spring boundary', () => {
-    const eventDate = '2027-03-25T09:00:00+01:00'; // window 03-15 .. 03-27
-    expect(themeForDate(madrid(2027, 3, 15), eventDate)).toBe('community-day');
-    expect(themeForDate(madrid(2027, 3, 19), eventDate)).toBe('community-day');
-    expect(themeForDate(madrid(2027, 3, 27), eventDate)).toBe('community-day');
-    expect(themeForDate(madrid(2027, 3, 14), eventDate)).toBe('winter');
-    expect(themeForDate(madrid(2027, 3, 28), eventDate)).toBe('spring');
-  });
 
-  it('community-day wins when its window crosses the spring/summer boundary', () => {
-    const eventDate = '2027-06-25T09:00:00+02:00'; // window 06-15 .. 06-27
-    expect(themeForDate(madrid(2027, 6, 14), eventDate)).toBe('spring');
-    expect(themeForDate(madrid(2027, 6, 20), eventDate)).toBe('community-day');
-    expect(themeForDate(madrid(2027, 6, 21), eventDate)).toBe('community-day');
-    expect(themeForDate(madrid(2027, 6, 28), eventDate)).toBe('summer');
-  });
 
   it('halloween and christmas never overlap spring', () => {
     const spring = THEMES.find((theme) => theme.name === 'spring')!.window!;
@@ -146,11 +107,10 @@ describe('spring boundaries and special-theme priority', () => {
   it('special themes outrank every season', () => {
     const priority = (name: string) => THEMES.find((theme) => theme.name === name)!.priority;
     for (const season of ['winter', 'spring', 'summer', 'autumn']) {
-      for (const special of ['christmas', 'halloween', 'community-day']) {
+      for (const special of ['christmas', 'halloween']) {
         expect(priority(special), `${special} > ${season}`).toBeGreaterThan(priority(season));
       }
     }
-    expect(priority('community-day')).toBeGreaterThan(priority('halloween'));
     expect(priority('halloween')).toBeGreaterThan(priority('christmas'));
   });
 

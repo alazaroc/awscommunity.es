@@ -13,6 +13,7 @@ export interface CommunityDayEdition {
   location: string;
   date?: string;
   url: string;
+  userGroupId?: string;
 }
 
 /** True for the national Community Day, whether it is ours or a User Group's own listing of it. */
@@ -31,8 +32,8 @@ export function announcedCommunityDay<T extends { year: number; location?: strin
   return next.location?.trim() ? (next as T & { location: string }) : undefined;
 }
 
-/** One all-day event per edition that has a known date and city. */
-export function communityDayEvents(editions: readonly CommunityDayEdition[]): CommunityEvent[] {
+/** One all-day event per edition that has a known date and city. `asGroupId` files them under a User Group instead of the national listing. */
+export function communityDayEvents(editions: readonly CommunityDayEdition[], asGroupId?: string): CommunityEvent[] {
   return editions
     .filter((edition) => edition.date && edition.location)
     .map((edition) => {
@@ -42,7 +43,7 @@ export function communityDayEvents(editions: readonly CommunityDayEdition[]): Co
         id: `${COMMUNITY_DAY_ID}:${edition.year}`,
         sourceId: `${COMMUNITY_DAY_ID}:${edition.year}`,
         source: 'manual',
-        userGroupId: COMMUNITY_DAY_ID,
+        userGroupId: asGroupId ?? COMMUNITY_DAY_ID,
         title: `AWS Community Day Spain ${edition.year}`,
         startDate,
         timezone: SITE_TIMEZONE,
@@ -65,4 +66,26 @@ export function withCommunityDay(snapshot: EventsSnapshot, editions: readonly Co
   const listed = new Set(snapshot.events.filter((event) => isCommunityDayEvent(event)).map((event) => madridDay(event.startDate)));
   const missing = communityDayEvents(editions).filter((event) => !listed.has(madridDay(event.startDate)));
   return missing.length ? { ...snapshot, events: [...snapshot.events, ...missing] } : snapshot;
+}
+
+/**
+ * The snapshot as each User Group sees it: an edition also counts as an event of the group of its host city
+ * (highlighted by its title, like in the national lists). The co-listings of that day on other groups' Meetup
+ * pages are left out of their views, and the host's own listing, when it has one, is not repeated.
+ */
+export function withHostedCommunityDay(snapshot: EventsSnapshot, editions: readonly CommunityDayEdition[]): EventsSnapshot {
+  // Many groups co-list the national event on their own Meetup page, but it belongs to the host city only.
+  const hostByDay = new Map(editions.filter((edition) => edition.date && edition.userGroupId).map((edition) => [edition.date as string, edition.userGroupId as string]));
+  const kept = snapshot.events.filter((event) => {
+    if (!isCommunityDayEvent(event) || event.userGroupId === COMMUNITY_DAY_ID) return true;
+    const host = hostByDay.get(madridDay(event.startDate));
+    return !host || host === event.userGroupId;
+  });
+  // Per host group: another group's listing of the same day does not stand in for the host's own entry.
+  const listed = new Set(kept.filter((event) => isCommunityDayEvent(event)).map((event) => `${event.userGroupId}|${madridDay(event.startDate)}`));
+  const hosted = editions
+    .filter((edition) => edition.userGroupId)
+    .flatMap((edition) => communityDayEvents([edition], edition.userGroupId))
+    .filter((event) => !listed.has(`${event.userGroupId}|${madridDay(event.startDate)}`));
+  return hosted.length || kept.length !== snapshot.events.length ? { ...snapshot, events: [...kept, ...hosted] } : snapshot;
 }

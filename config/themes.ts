@@ -10,8 +10,7 @@ export type ThemeName =
   | 'summer'
   | 'autumn'
   | 'halloween'
-  | 'christmas'
-  | 'community-day';
+  | 'christmas';
 
 export interface ThemeWindow {
   /** Inclusive annual window in Europe/Madrid, formatted MM-DD. May wrap year-end (end < start). */
@@ -24,10 +23,9 @@ export interface ThemeDefinition {
   /**
    * How the active window is determined:
    *  - 'fixed'   : uses `window` (annual MM-DD range).
-   *  - 'dynamic' : derived at runtime (community-day, from communityDay.date).
    *  - undefined : theme is only reachable via URL override (e.g. 'default').
    */
-  windowKind?: 'fixed' | 'dynamic';
+  windowKind?: 'fixed';
   /** Required when windowKind === 'fixed'. */
   window?: ThemeWindow;
   /** Higher wins on overlap. Bounded-event themes outrank broad seasonal ones. */
@@ -59,13 +57,9 @@ export const THEME_REMOTE_URL = '/theme-override.json';
 /** localStorage key caching the last remote override, so it applies before first paint. */
 export const THEME_REMOTE_STORAGE_KEY = 'theme-remote';
 
-/** Margin (in days) around communityDay.date that defines the dynamic window. */
-export const COMMUNITY_DAY_MARGIN_BEFORE = 10;
-export const COMMUNITY_DAY_MARGIN_AFTER = 2;
-
 /**
- * All themes. `default` has no window (fallback/override only). `community-day` is dynamic.
- * Priorities: bounded events (halloween/community-day/christmas) outrank the broad seasonal themes.
+ * All themes. `default` has no window (fallback/override only).
+ * Priorities: bounded events (halloween/christmas) outrank the broad seasonal themes.
  */
 export const THEMES: ThemeDefinition[] = [
   { name: 'default', priority: 0, hasMotion: false, hasExtraAssets: false },
@@ -79,7 +73,6 @@ export const THEMES: ThemeDefinition[] = [
   // Bounded-event themes (high priority; win over seasons on overlap).
   { name: 'halloween', windowKind: 'fixed', window: { start: '10-18', end: '11-02' }, priority: 50, hasMotion: true, hasExtraAssets: true },
   { name: 'christmas', windowKind: 'fixed', window: { start: '12-08', end: '01-06' }, priority: 40, hasMotion: true, hasExtraAssets: true },
-  { name: 'community-day', windowKind: 'dynamic', priority: 70, hasMotion: false, hasExtraAssets: false },
 ];
 
 /** Valid override tokens: canonical theme names and legacy aliases. */

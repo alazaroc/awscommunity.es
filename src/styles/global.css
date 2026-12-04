@@ -142,6 +142,7 @@ p { margin: 0; }
 .hero-stats li::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .hero-visual { position: relative; }
+@media (min-width: 901px) { .hero-visual { width: 114%; margin-left: -14%; } } /* more room for the map: it grows into the gap between the columns */
 .hero-visual::before { content: ''; position: absolute; inset: 10% 8%; border-radius: 50%; background: rgba(255,153,0,.08); filter: blur(28px); }
 .spain-map { position: relative; margin: 0; }
 .spain-map svg { width: 100%; overflow: visible; }
@@ -362,13 +363,11 @@ p { margin: 0; }
 .legal-box { margin-top: 3rem; padding: 1.5rem; border-left: 3px solid var(--accent); background: white; }
 .prose .legal-box h2 { margin-top: 0; }
 .site-footer { padding: 4.5rem 0 1.5rem; color: rgba(255,255,255,.7); background: #101923; }
-.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem; }
-.brand-light { color: white; }
-.brand-light small { color: rgba(255,255,255,.72); }
-.footer-grid > div:first-child p { max-width: 440px; margin-top: 1.2rem; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4rem; }
+.footer-tagline { max-width: 440px; margin: 0; font-size: 1.05rem; line-height: 1.6; }
 .footer-grid h2 { margin-bottom: 1rem; color: white; font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; }
-.footer-grid > div:not(:first-child) { display: flex; flex-direction: column; align-items: start; gap: .55rem; }
-.footer-grid > div:not(:first-child) p { max-width: 15rem; margin: 0 0 .2rem; font-size: .88rem; }
+.footer-grid > div { display: flex; flex-direction: column; align-items: start; gap: .55rem; }
+.footer-grid > div p { max-width: 15rem; margin: 0 0 .2rem; font-size: .88rem; }
 .footer-grid a:not(.brand) { text-decoration: none; }
 .footer-grid a:hover { color: white; }
 .footer-github { display: inline-flex; align-items: center; gap: .45rem; }
@@ -384,7 +383,7 @@ p { margin: 0; }
   .hero-grid { grid-template-columns: 1fr; }
   .hero-visual { width: min(100%, 620px); margin-inline: auto; }
   .events-cards { grid-template-columns: repeat(2, 1fr); }
-  .footer-grid { grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 2rem; }
+  .footer-grid { grid-template-columns: 1.5fr 1fr 1fr; gap: 2rem; }
 }
 @media (max-width: 640px) {
   .theme-chip .chip-name, .theme-chip .chip-caret { display: none; }
@@ -398,7 +397,9 @@ p { margin: 0; }
   .section-heading { align-items: start; flex-direction: column; margin-bottom: 2rem; }
   .hero { padding: 2rem 0 3rem; }
   .hero-grid { gap: 1.25rem; }
-  .hero-visual { width: min(88%, 360px); }
+  .hero-visual { width: 100%; }
+  /* The map's viewBox leaves a wide empty strip beside the peninsula (Canarias sits there): widen the drawing and shift it left so the peninsula fills the screen. The hero clips the overflow. */
+  .hero-visual .spain-map svg { width: 128%; max-width: none; margin-left: -10%; }
   .hero h1 { font-size: clamp(2.85rem, 15vw, 4.3rem); }
   .hero-actions { flex-direction: column; }.hero-actions .button { width: 100%; }
   .events-cards { grid-template-columns: 1fr; }
@@ -408,8 +409,9 @@ p { margin: 0; }
   .archive-filters label, .archive-filters .filter-search, .archive-filters label:has(select) { flex: 1 1 100%; }
   .event-card, .events-cards .event-card { grid-template-columns: auto minmax(0, 1fr); min-height: 0; }
   .section-navigator { display: none; }
-  .footer-grid { grid-template-columns: 1fr 1fr; }
-  .footer-grid > div:first-child { grid-column: 1 / -1; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem 1.25rem; }
+  .footer-tagline { grid-column: 1 / -1; }
+  .footer-bottom { margin-top: 2rem; }
   .footer-bottom { align-items: start; flex-direction: column; }
 }
 
@@ -425,5 +427,6 @@ p { margin: 0; }
 .page-header .group-mark { width: 4rem; height: 4rem; }
 .groups-strip-count { display: flex; align-items: baseline; gap: .3rem; margin-top: .3rem; color: var(--ink-muted); font-size: .78rem; font-weight: 650; }
 .groups-strip-count b { color: var(--accent-strong); font-family: var(--font-headline); font-size: 1rem; line-height: 1; }
-.groups-strip-next { margin-top: .1rem; color: var(--accent-strong); font-size: .76rem; font-weight: 750; }
+.groups-strip-extra { margin-top: .1rem; color: var(--accent-strong); font-size: .76rem; font-weight: 750; }
+.groups-strip-extra:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .groups-strip-card { transition: none; } .groups-strip-card:hover { transform: none; } }

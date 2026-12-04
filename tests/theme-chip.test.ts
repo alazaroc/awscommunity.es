@@ -39,9 +39,6 @@ describe('theme chip names and icons', () => {
     expect(themeChoicesFromToday(new Date(2026, 0, 3), 'christmas')[1]).toBe('christmas');
   });
 
-  it('does not list the dynamic community-day theme', () => {
-    expect(THEME_CHOICES).not.toContain('community-day');
-  });
 });
 
 describe('formatThemeWindow', () => {
@@ -56,7 +53,6 @@ describe('formatThemeWindow', () => {
 
   it('returns null for themes without a fixed window', () => {
     expect(formatThemeWindow('default', 'es')).toBeNull();
-    expect(formatThemeWindow('community-day', 'es')).toBeNull();
   });
 });
 
