@@ -50,6 +50,7 @@
 [data-theme="autumn"] .spain-map .node-dot { fill: var(--beacon); opacity: .65; }
 [data-theme="autumn"] .spain-map .map-node:not(.has-event) .pulse { opacity: .3; }
 [data-theme="autumn"] .spain-map .map-node.has-event .node-dot { fill: #fff1b8; stroke: var(--beacon-strong); stroke-width: 2.5; opacity: 1; transform: scale(1.5); filter: drop-shadow(0 0 8px rgba(255, 214, 102, .95)); }
+[data-theme="autumn"] .map-legend-event { background: #fff1b8; box-shadow: 0 0 0 2px var(--beacon-strong); }
 [data-theme="autumn"] .spain-map .map-node.has-event .node-ring { stroke: var(--beacon-strong); stroke-width: 4; }
 [data-theme="autumn"] .spain-map .map-node.has-event .pulse { fill: rgba(255, 214, 102, .3); stroke: rgba(255, 214, 102, .85); stroke-width: 1.5; }
 [data-theme="autumn"] .spain-map .map-node.has-event:hover .node-dot,

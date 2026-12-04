@@ -67,6 +67,11 @@ const stars: [number, number, number][] = [
   [640, 150, 1.1], [610, 232, 1], [650, 320, 1.3], [40, 190, 1], [92, 300, 1.2], [300, 440, 1], [420, 470, 1.2],
   [560, 430, 1], [610, 385, 1.3], [24, 355, 1], [330, 18, 0.9],
 ];
+// Halloween map markers, drawn on the nodes and again in the legend so both always match.
+const GHOST_PATH = 'M-8 8V-1A8 8 0 0 1 8 -1V8L5.3 5.6L2.7 8L0 5.6L-2.7 8L-5.3 5.6Z';
+const PUMPKIN_BODY_PATH = 'M0 -6.5C-2 -8 -4.3 -7.5 -5.8 -5.8C-8.4 -5.2 -9.2 0 -7.6 3.6C-6.4 6.6 -3.2 8 0 7.2C3.2 8 6.4 6.6 7.6 3.6C9.2 0 8.4 -5.2 5.8 -5.8C4.3 -7.5 2 -8 0 -6.5Z';
+const PUMPKIN_STEM_PATH = 'M-1 -6.4C-1 -8.6 0.4 -9.8 2.6 -9.6L2.4 -8.1C1.4 -8.1 1 -7.6 1 -6.4Z';
+const PUMPKIN_FACE_PATH = 'M-4.6 -2.4L-1.8 -2.4L-3.2 -4.4ZM1.8 -2.4L4.6 -2.4L3.2 -4.4ZM-4.4 1.2L-2.6 3.4L-1.2 2L0 3.6L1.2 2L2.6 3.4L4.4 1.2L4.4 3.4C3 5.4 -3 5.4 -4.4 3.4Z';
 const groupHref = (groupId: string) => mapGroupHref(locale, groupId);
 const nodeLabel = (node: (typeof nodes)[number]) => {
   const statuses = [
@@ -126,14 +131,14 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
             <circle class="node-dot" r="6" style={`filter:url(#${id}-glow)`} />
             <!-- Kiroween only: a small Kiro ghost replaces the dot (the dot stays in the DOM, invisible, for card positioning). -->
             <g class="node-ghost" aria-hidden="true">
-              <path d="M-8 8V-1A8 8 0 0 1 8 -1V8L5.3 5.6L2.7 8L0 5.6L-2.7 8L-5.3 5.6Z" />
+              <path d={GHOST_PATH} />
               <circle cx="-3" cy="-1.5" r="1.4" /><circle cx="3" cy="-1.5" r="1.4" />
             </g>
             <!-- Kiroween only: a jack-o'-lantern marks a city with an upcoming event. -->
             <g class="node-pumpkin" aria-hidden="true">
-              <path class="pk-body" d="M0 -6.5C-2 -8 -4.3 -7.5 -5.8 -5.8C-8.4 -5.2 -9.2 0 -7.6 3.6C-6.4 6.6 -3.2 8 0 7.2C3.2 8 6.4 6.6 7.6 3.6C9.2 0 8.4 -5.2 5.8 -5.8C4.3 -7.5 2 -8 0 -6.5Z" />
-              <path class="pk-stem" d="M-1 -6.4C-1 -8.6 0.4 -9.8 2.6 -9.6L2.4 -8.1C1.4 -8.1 1 -7.6 1 -6.4Z" />
-              <path class="pk-face" d="M-4.6 -2.4L-1.8 -2.4L-3.2 -4.4ZM1.8 -2.4L4.6 -2.4L3.2 -4.4ZM-4.4 1.2L-2.6 3.4L-1.2 2L0 3.6L1.2 2L2.6 3.4L4.4 1.2L4.4 3.4C3 5.4 -3 5.4 -4.4 3.4Z" />
+              <path class="pk-body" d={PUMPKIN_BODY_PATH} />
+              <path class="pk-stem" d={PUMPKIN_STEM_PATH} />
+              <path class="pk-face" d={PUMPKIN_FACE_PATH} />
             </g>
             {!detail && (
               <g class="map-tooltip" aria-hidden="true">
@@ -193,9 +198,23 @@ const nodeLabel = (node: (typeof nodes)[number]) => {
   {showLegend && (
     <figcaption class="map-legend">
       <span class="map-legend-title">{t(locale, 'mapSignals')}</span>
-      <span class="map-legend-item"><i class="map-legend-dot map-legend-group"></i>{t(locale, 'mapGroup')}</span>
-      <span class="map-legend-item"><i class="map-legend-dot map-legend-event"></i>{t(locale, 'mapUpcoming')}</span>
-      <span class="map-legend-item"><i class="map-legend-dot map-legend-fresh"></i>{t(locale, 'mapFresh')}</span>
+      {/* Dots in most themes; Halloween swaps them for the ghost and pumpkin the map draws. The icons reuse the
+          .map-node state classes so the theme paints them exactly like the real markers. */}
+      <span class="map-legend-item">
+        <i class="map-legend-dot map-legend-group"></i>
+        <svg class="map-legend-icon map-node" viewBox="-10 -10 20 20" aria-hidden="true"><g class="node-ghost"><path d={GHOST_PATH} /><circle cx="-3" cy="-1.5" r="1.4" /><circle cx="3" cy="-1.5" r="1.4" /></g></svg>
+        {t(locale, 'mapGroup')}
+      </span>
+      <span class="map-legend-item">
+        <i class="map-legend-dot map-legend-event"></i>
+        <svg class="map-legend-icon map-node has-event" viewBox="-10 -10 20 20" aria-hidden="true"><g class="node-pumpkin"><path class="pk-body" d={PUMPKIN_BODY_PATH} /><path class="pk-stem" d={PUMPKIN_STEM_PATH} /><path class="pk-face" d={PUMPKIN_FACE_PATH} /></g></svg>
+        {t(locale, 'mapUpcoming')}
+      </span>
+      <span class="map-legend-item">
+        <i class="map-legend-dot map-legend-fresh"></i>
+        <svg class="map-legend-icon map-node is-fresh" viewBox="-10 -10 20 20" aria-hidden="true"><g class="node-ghost"><path d={GHOST_PATH} /><circle cx="-3" cy="-1.5" r="1.4" /><circle cx="3" cy="-1.5" r="1.4" /></g></svg>
+        {t(locale, 'mapFresh')}
+      </span>
       <span class="map-legend-status" aria-live="polite">
         {freshSet.size > 0
           ? t(locale, freshSet.size === 1 ? 'mapNewSignalOne' : 'mapNewSignalMany', { count: freshSet.size })

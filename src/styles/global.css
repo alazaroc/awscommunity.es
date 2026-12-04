@@ -151,7 +151,8 @@ p { margin: 0; }
 .map-legend-item { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
 .map-legend-dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--beacon); box-shadow: 0 0 0 2px color-mix(in srgb, var(--beacon) 22%, transparent); }
 .map-legend-event { background: var(--beacon-strong); box-shadow: 0 0 0 2px color-mix(in srgb, var(--beacon-strong) 22%, transparent); }
-.map-legend-fresh { background: var(--beacon-fresh); box-shadow: 0 0 0 2px color-mix(in srgb, var(--beacon-fresh) 38%, transparent); }
+.map-legend-fresh { background: var(--beacon-fresh); box-shadow: 0 0 0 2px var(--beacon-strong); } /* white dot inside the --beacon-strong wave ring, as on the map */
+.map-legend-icon { display: none; width: 1.2rem; height: 1.2rem; overflow: visible; cursor: default; } /* themes with their own map markers show these instead of the dots */
 .map-legend-status { flex-basis: 100%; color: var(--ink-muted); font-size: .7rem; font-style: italic; }
 .map-land { fill: var(--ink); stroke: rgba(255,255,255,.4); stroke-width: 1.5; stroke-linejoin: round; }
 .map-land.island { opacity: .88; }

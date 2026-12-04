@@ -118,6 +118,7 @@
 [data-theme="christmas"] .spain-map .map-node.has-event .node-ring { stroke: rgba(255, 107, 94, .7); stroke-width: 3; }
 [data-theme="christmas"] .spain-map .map-node.has-event .pulse { fill: rgba(255, 107, 94, .2); stroke: rgba(255, 107, 94, .6); }
 [data-theme="christmas"] .spain-map .map-node.is-fresh .node-dot { fill: #fff; stroke: rgba(255, 245, 210, 1); filter: drop-shadow(0 0 14px rgba(242, 194, 91, 1)) drop-shadow(0 0 4px rgba(255, 255, 255, .9)); }
+[data-theme="christmas"] .map-legend-fresh { box-shadow: 0 0 0 2px rgba(255, 230, 160, .9); }
 [data-theme="christmas"] .spain-map .map-node.is-fresh .fresh-wave { stroke: rgba(255, 230, 160, .9); stroke-width: 2; opacity: .9; }
 [data-theme="christmas"] .hero-visual { position: relative; }
 [data-theme="christmas"] .hero-visual .spain-map svg { filter: drop-shadow(0 0 24px rgba(80, 160, 150, .4)); }

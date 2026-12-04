@@ -44,7 +44,7 @@
 [data-theme="winter"] .spain-map .map-node.has-event .node-dot { fill: var(--beacon-strong); stroke: #fff; filter: drop-shadow(0 0 8px rgba(214, 69, 80, .9)); }
 [data-theme="winter"] .spain-map .map-node.has-event .node-ring { stroke: rgba(214, 69, 80, .6); stroke-width: 3; }
 [data-theme="winter"] .spain-map .map-node.has-event .pulse { fill: rgba(214, 69, 80, .16); stroke: rgba(214, 69, 80, .5); }
-[data-theme="winter"] .spain-map .map-node.is-fresh .node-dot { fill: #d64550; stroke: #fff; filter: drop-shadow(0 0 12px rgba(214, 69, 80, .9)); }
+[data-theme="winter"] .spain-map .map-node.is-fresh .node-dot { fill: var(--beacon-fresh); stroke: var(--beacon-strong); stroke-width: 3; filter: drop-shadow(0 0 12px rgba(214, 69, 80, .9)); }
 [data-theme="winter"] .spain-map .map-node.is-fresh .fresh-wave { stroke: rgba(214, 69, 80, .8); stroke-width: 2; opacity: .9; }
 
 /* ---- Divider: a ribbon of snowdrifts with icicles (AVIF) ------------------------- */
