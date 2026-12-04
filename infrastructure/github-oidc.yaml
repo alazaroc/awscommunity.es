@@ -100,6 +100,7 @@ Resources:
                   - ssm:GetParameter
                   - ssm:GetParameters
                   - ssm:PutParameter
+                  - ssm:AddTagsToResource
                 Resource: !Sub 'arn:${AWS::Partition}:ssm:*:${AWS::AccountId}:parameter/community-spain/prod/*'
 
 Outputs:

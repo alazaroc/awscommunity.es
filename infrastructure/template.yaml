@@ -145,9 +145,18 @@ Resources:
             Action: s3:GetObject
             Resource: !Sub '${SnapshotBucket.Arn}/events.json'
 
+  DiscoveryLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-discovery'
+      RetentionInDays: 30
+
   DiscoveryFunction:
     Type: AWS::Serverless::Function
     Properties:
+      FunctionName: !Sub '${AWS::StackName}-discovery'
+      LoggingConfig:
+        LogGroup: !Ref DiscoveryLogGroup
       CodeUri: ../
       Handler: backend/handlers/discover.handler
       Runtime: nodejs26.x
@@ -185,9 +194,18 @@ Resources:
         Sourcemap: true
         Target: es2022
 
+  AdminLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-admin'
+      RetentionInDays: 30
+
   AdminFunction:
     Type: AWS::Serverless::Function
     Properties:
+      FunctionName: !Sub '${AWS::StackName}-admin'
+      LoggingConfig:
+        LogGroup: !Ref AdminLogGroup
       CodeUri: ../
       Handler: backend/handlers/admin.handler
       Runtime: nodejs26.x

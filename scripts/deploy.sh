@@ -144,6 +144,15 @@ ssm_put() {
     --type "$type" \
     --overwrite \
     --region "$BACKEND_REGION" >/dev/null
+  # put-parameter cannot combine --tags with --overwrite, so tag in a second call.
+  local tags tag_args=() pair
+  read -r -a tags <<<"$(stack_tags script shared)"
+  for pair in "${tags[@]}"; do tag_args+=("Key=${pair%%=*},Value=${pair#*=}"); done
+  aws ssm add-tags-to-resource \
+    --resource-type Parameter \
+    --resource-id "$PREFIX/$name" \
+    --tags "${tag_args[@]}" \
+    --region "$BACKEND_REGION" >/dev/null
 }
 
 stack_output() {

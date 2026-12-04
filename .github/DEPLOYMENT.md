@@ -9,7 +9,7 @@ Local requirements:
 - Node.js 22, npm, AWS CLI and AWS SAM CLI.
 - An AWS session with permissions for CloudFormation, IAM, S3, CloudFront, Lambda, DynamoDB, EventBridge Scheduler, SNS and SSM (plus ACM and Route 53 if you use a custom domain).
 
-No domain is required: by default the site is served from its CloudFront domain (`https://dxxxxxxxx.cloudfront.net`).
+The site is served at `https://awscommunity.es`. A custom domain is optional for forks: without `DOMAIN`, the site is served from its generated CloudFront domain.
 
 The full deployment is:
 

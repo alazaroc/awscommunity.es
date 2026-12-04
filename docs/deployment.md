@@ -45,4 +45,4 @@ There is no need to duplicate the email, bucket, snapshot URL or CloudFront ID i
 
 ## Resource tags
 
-`scripts/deploy.sh` tags every stack, and CloudFormation propagates the tags to its resources: `environment`, `iac` (`sam` or `cloudformation`), `project` (`awscommunity-es`), `repository` (override with `REPOSITORY_URL` in a fork), `type` (`backend`, `frontend` or `shared`) and `version` (from `package.json`).
+`scripts/deploy.sh` tags every stack, and CloudFormation propagates the tags to its resources: `environment`, `iac` (`sam` or `cloudformation`), `project` (`awscommunity-es`), `repository` (override with `REPOSITORY_URL` in a fork), `type` (`backend`, `frontend` or `shared`) and `version` (from `package.json`). The SSM parameters created by the script get the same tags (`iac=script`, `type=shared`).
