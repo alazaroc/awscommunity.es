@@ -42,3 +42,7 @@ The `pipeline.yml` workflow (lint, tests, build and production deploy) is includ
 The workflow assumes the AWS role through GitHub OIDC and then reuses the configuration stored in SSM. The `production` Environment only needs the `AWS_ROLE_FOR_GITHUB_DEPLOYMENTS` variable (role ARN). The region (`eu-west-1`) is pinned in the workflow.
 
 There is no need to duplicate the email, bucket, snapshot URL or CloudFront ID in GitHub. The permanent frontend and its AWS resources are independent from `2026.awscommunity.es` and every future edition.
+
+## Resource tags
+
+`scripts/deploy.sh` tags every stack, and CloudFormation propagates the tags to its resources: `environment`, `iac` (`sam` or `cloudformation`), `project` (`awscommunity-es`), `repository` (override with `REPOSITORY_URL` in a fork), `type` (`backend`, `frontend` or `shared`) and `version` (from `package.json`).
