@@ -34,6 +34,15 @@ User Groups publish on different channels (Meetup, their own sites), so it is ha
 
 ![Event archive with search, group, city and year filters](docs/images/events.jpg)
 
+### Seasonal themes
+
+The home page changes with the calendar. Add `?theme=<name>` to any URL to preview one, or `?theme=auto` to go back.
+
+<table>
+<tr><td align="center" width="33%"><img src="docs/images/themes/winter.jpg" alt="Home page in the Winter theme"><br><sub><b>Winter</b> · 7 Jan – 19 Mar</sub></td><td align="center" width="33%"><img src="docs/images/themes/spring.jpg" alt="Home page in the Spring theme"><br><sub><b>Spring</b> · 20 Mar – 20 Jun</sub></td><td align="center" width="33%"><img src="docs/images/themes/summer.jpg" alt="Home page in the Summer theme"><br><sub><b>Summer</b> · 21 Jun – 21 Sep</sub></td></tr>
+<tr><td align="center" width="33%"><img src="docs/images/themes/autumn.jpg" alt="Home page in the Autumn theme"><br><sub><b>Autumn</b> · 22 Sep – 7 Dec</sub></td><td align="center" width="33%"><img src="docs/images/themes/christmas.jpg" alt="Home page in the Christmas theme"><br><sub><b>Christmas</b> · 8 Dec – 6 Jan</sub></td><td align="center" width="33%"><img src="docs/images/themes/kiroween.jpg" alt="Home page in the Kiroween theme"><br><sub><b>Kiroween</b> · 18 Oct – 2 Nov</sub></td></tr>
+</table>
+
 ## How it works
 
 ![Architecture: EventBridge Scheduler triggers the discovery Lambda, which reads public Meetup sources and writes to DynamoDB and an S3 snapshot; a static site on S3 and CloudFront reads the snapshot](docs/images/architecture.png)
